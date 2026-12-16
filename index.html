@@ -3541,12 +3541,12 @@
       };
       const SNAP_AT = "2026-12-15T20:32:44Z";
       // ===== KONFIGURACJA =====
-      // Wklej tutaj swój klucz "Client side" z https://developers.faceit.com (App Studio → API Keys).
-      const FACEIT_API_KEY = "a30c8c7d-c876-4286-94a9-1df9cd8026ab";
+      // Wklej tutaj adres swojego Cloudflare Workera (bez ukośnika na końcu), np. https://fc-stats.twojanazwa.workers.dev
+      const WORKER_URL = "https://fc-stats.fifa-21.workers.dev/";
       const NICK = "Zborson";
       // ========================
 
-      const API = "https://open.faceit.com/data/v4";
+      const API = String(WORKER_URL).replace(/\/+$/, "");
       const DATA = {};
       const calcs = {},
         draws = {};
@@ -3608,9 +3608,7 @@
       };
       const num = (v) => (v == null ? null : +String(v).replace(",", "."));
       async function get(path) {
-        const r = await fetch(API + path, {
-          headers: { Authorization: "Bearer " + FACEIT_API_KEY },
-        });
+        const r = await fetch(API + path);
         if (!r.ok) throw new Error(path + " → HTTP " + r.status);
         return r.json();
       }
@@ -3754,12 +3752,9 @@
       }
 
       async function loadLive() {
-        if (
-          !FACEIT_API_KEY ||
-          FACEIT_API_KEY === "a30c8c7d-c876-4286-94a9-1df9cd8026ab"
-        ) {
+        if (!/^https:\/\//.test(WORKER_URL)) {
           useSnapshot(
-            "Wklej klucz API FACEIT w pliku, żeby dane odświeżały się same.",
+            "Wpisz w pliku adres Cloudflare Workera, żeby dane odświeżały się same.",
           );
           return;
         }
