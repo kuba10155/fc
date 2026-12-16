@@ -4552,18 +4552,45 @@
           return;
         }
         try {
-          const p = await get(
-            "/players?nickname=" + encodeURIComponent(NICK) + "&game=cs2",
-          );
+          // 1. baza Workera (bez zapytań do FACEIT); 2. FACEIT tylko gdy bazy brak; 3. ostatnie udane dane z tej przeglądarki
+          const store = await get("/data").catch(() => null);
+          STORE = store && !store.error && store.matches ? store : null;
+          STORE_ERR = store && store.error ? store.error : null;
+          let p,
+            st,
+            at = null;
+          if (STORE && STORE.profile && STORE.profile.p && STORE.profile.st) {
+            p = STORE.profile.p;
+            st = STORE.profile.st;
+            at = STORE.profile.at;
+          } else {
+            try {
+              p = await get(
+                "/players?nickname=" + encodeURIComponent(NICK) + "&game=cs2",
+              );
+              st = await get(`/players/${p.player_id}/stats/cs2`);
+              at = Date.now();
+            } catch (err) {
+              let c = null;
+              try {
+                c = JSON.parse(localStorage.getItem("fc-cache-prof") || "null");
+              } catch (e) {}
+              if (c && STORE) {
+                p = c.p;
+                st = c.st;
+                at = c.at;
+              } else throw err;
+            }
+          }
+          try {
+            localStorage.setItem(
+              "fc-cache-prof",
+              JSON.stringify({ p, st, at }),
+            );
+          } catch (e) {}
           const id = p.player_id,
             cs = (p.games && p.games.cs2) || {};
           window.PID = id;
-          const [st, store] = await Promise.all([
-            get(`/players/${id}/stats/cs2`),
-            get("/data").catch(() => null),
-          ]);
-          STORE = store && !store.error && store.matches ? store : null;
-          STORE_ERR = store && store.error ? store.error : null;
           let all;
           if (STORE && STORE.backfilled && Object.keys(STORE.matches).length) {
             all = Object.values(STORE.matches)
@@ -4654,12 +4681,16 @@
           runAll();
           loadCsgo();
           loadRanking(id, cs.region || "EU");
+          const upd =
+            STORE && STORE.updated && (!at || STORE.updated > at)
+              ? STORE.updated
+              : at;
           setStatus(
-            "Dane na żywo z FACEIT, pobrane " +
-              fmtTime(new Date()) +
+            "Dane z FACEIT, zaktualizowane " +
+              fmtTime(new Date(upd || Date.now())) +
               "." +
               (STORE
-                ? ""
+                ? " Odświeżają się same co kilka minut."
                 : " Baza historii w Workerze nie jest jeszcze gotowa – część sekcji pokazuje tylko ostatnie mecze."),
           );
         } catch (e) {
@@ -4676,8 +4707,13 @@
         rt = setTimeout(runAll, 150);
       });
       for (const b of document.querySelectorAll("#fc-reload"))
-        b.addEventListener("click", () => {
-          setStatus("Odświeżam…");
+        b.addEventListener("click", async () => {
+          setStatus("Sprawdzam nowe mecze na FACEIT…");
+          b.disabled = true;
+          try {
+            await fetch(API + "/sync");
+          } catch (e) {}
+          b.disabled = false;
           loadLive();
         });
 
@@ -6212,7 +6248,16 @@
           CSGO.status = "loading";
           runDraw("csgo");
           try {
-            CSGO.s = await playerSummary(NICK, "csgo");
+            CSGO.s =
+              STORE && STORE.profile && STORE.profile.p
+                ? summary(
+                    STORE.profile.p,
+                    await get(
+                      `/players/${STORE.profile.p.player_id}/stats/csgo`,
+                    ),
+                    "csgo",
+                  )
+                : await playerSummary(NICK, "csgo");
             CSGO.status = "ok";
           } catch (e) {
             CSGO.status = "error";
