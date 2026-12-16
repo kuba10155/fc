@@ -1447,8 +1447,8 @@
             Oficjalne API FACEIT nie podaje ratingu meczu, ale strona FACEIT
             pokazuje go zalogowanym graczom. Tym przyciskiem przeniesiesz
             prawdziwe ratingi (i dokładne zmiany ELO) z całej historii CS2 oraz
-            całą historię CS:GO do swojej strony. Po nowych meczach kliknij
-            „Nowe ratingi CS2” i powtórz kroki 3–4. Jeśli FACEIT każe zwolnić,
+            ELO z CS:GO do swojej strony. Po nowych meczach kliknij „Nowe
+            ratingi CS2” i powtórz kroki 3–4. Jeśli FACEIT każe zwolnić,
             przycisk sam odczeka.
           </p>
           <ol class="fc-steps">
@@ -1461,8 +1461,8 @@
               >
               <a
                 class="fc-bm"
-                href="javascript:(async()=>{const%20NICK=%27Zborson%27;if(!/faceit%5C.com%24/.test(location.hostname)){alert(%27Kliknij%20ten%20przycisk%20na%20stronie%20faceit.com%20(zalogowany).%27);return}const%20box=document.createElement(%27div%27);box.style.cssText=%27position:fixed;inset:24px;z-index:2147483647;background:%2316171a;color:%23fff;padding:18px;border-radius:12px;font:15px/1.4%20system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0%2010px%2040px%20rgba(0,0,0,.6)%27;const%20msg=document.createElement(%27b%27);msg.textContent=%27Start%E2%80%A6%27;box.append(msg);document.body.append(box);const%20close=document.createElement(%27button%27);close.textContent=%27Zamknij%27;close.style.cssText=%27align-self:flex-end;padding:8px%2014px;border-radius:8px;border:0;background:%23333;color:%23fff;cursor:pointer%27;close.onclick=()=>box.remove();box.prepend(close);const%20sleep=ms=>new%20Promise(x=>setTimeout(x,ms));const%20get=async(url,label)=>{let%20r,wait=5;for(let%20a=0;a%3C8;a%2B%2B){r=await%20fetch(url,{credentials:%27include%27});if(r.status!==429%26%26r.status!==403)return%20r;for(let%20s=wait;s>0;s--){msg.textContent=label%2B%27%20FACEIT%20kaza%C5%82%20zwolni%C4%87,%20czekam%20%27%2Bs%2B%27%20s%27;await%20sleep(1000)}wait=Math.min(wait*2,60)}return%20r};const%20done=(text,data)=>{msg.textContent=text;const%20ta=document.createElement(%27textarea%27);ta.value=JSON.stringify(data);ta.readOnly=true;ta.style.cssText=%27flex:1;width:100%25;background:%23000;color:%239f9;border:1px%20solid%20%23444;border-radius:8px;padding:8px;font:12px%20monospace%27;const%20cp=document.createElement(%27button%27);cp.textContent=%27Kopiuj%27;cp.style.cssText=%27align-self:flex-start;padding:10px%2018px;border-radius:8px;border:0;background:%23ff5500;color:%23fff;font-weight:700;cursor:pointer%27;cp.onclick=async()=>{ta.select();try{await%20navigator.clipboard.writeText(ta.value)}catch(e){document.execCommand(%27copy%27)}cp.textContent=%27Skopiowano%20%E2%9C%93%27};box.append(cp,ta)};try{const%20u=await%20fetch(%27/api/users/v1/nicknames/%27%2BNICK,{credentials:%27include%27}).then(r=>r.json());const%20id=(u.payload%7C%7Cu).id;if(!id)throw%20new%20Error(%27nie%20znaleziono%20gracza%27);const%20cs=%5B%5D,seen=new%20Set();let%20to=null,partial=null;for(let%20i=0;i%3C40;i%2B%2B){const%20r=await%20get(%60/api/stats/v1/stats/time/users/%24{id}/games/csgo?size=100%60%2B(to?%27%26to=%27%2Bto:%27%26page=0%27),%27CS:GO:%20pobrano%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%E2%80%A6%27);if(!r.ok){partial=%27HTTP%20%27%2Br.status;break}const%20arr=await%20r.json();if(!Array.isArray(arr)%7C%7C!arr.length)break;let%20oldest=null;for(const%20m%20of%20arr){if(oldest==null%7C%7Cm.date%3Coldest)oldest=m.date;if(m.gameMode!==%275v5%27%7C%7Cseen.has(m.matchId))continue;seen.add(m.matchId);const%20sc=String(m.i18%7C%7C%270%20/%200%27).split(%27/%27).map(x=>%2Bx.trim()),w=String(m.i10)===%271%27;cs.push({id:m.matchId,t:m.date,map:m.i1,w:w?1:0,own:w?Math.max(...sc):Math.min(...sc),opp:w?Math.min(...sc):Math.max(...sc),k:%2Bm.i6%7C%7C0,d:%2Bm.i8%7C%7C0,a:%2Bm.i7%7C%7C0,elo:m.elo?%2Bm.elo:null})}msg.textContent=%27CS:GO:%20pobrano%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%E2%80%A6%27;if(arr.length%3C100%7C%7Coldest==null)break;to=oldest-1;await%20sleep(1500);}if(!cs.length)throw%20new%20Error(partial%7C%7C%27nie%20znaleziono%20mecz%C3%B3w%20CS:GO%27);done((partial?%27Pobrano%20tylko%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%20CS:GO%20(%27%2Bpartial%2B%27)%20%E2%80%93%20zapisz%20je,%20a%20reszt%C4%99%20dograsz,%20klikaj%C4%85c%20przycisk%20ponownie%20za%20kilka%20minut.%20%27:%27Gotowe:%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%20CS:GO.%20%27)%2B%27Kliknij%20%E2%80%9EKopiuj%E2%80%9D,%20wklej%20na%20swojej%20stronie%20w%20sekcji%20%E2%80%9EPrawdziwe%20ratingi%20FACEIT%E2%80%9D%20i%20kliknij%20%E2%80%9EZapisz%E2%80%9D.%27,{v:2,items:%5B%5D,csgo:cs});}catch(e){msg.textContent=%27Nie%20uda%C5%82o%20si%C4%99:%20%27%2Be.message%2B%27.%20Upewnij%20si%C4%99,%20%C5%BCe%20jeste%C5%9B%20zalogowany%20na%20faceit.com,%20i%20spr%C3%B3buj%20jeszcze%20raz%20za%20kilka%20minut.%27}})();"
-                >Historia CS:GO</a
+                href="javascript:(async()=>{const%20NICK=%27Zborson%27;if(!/faceit%5C.com%24/.test(location.hostname)){alert(%27Kliknij%20ten%20przycisk%20na%20stronie%20faceit.com%20(zalogowany).%27);return}const%20box=document.createElement(%27div%27);box.style.cssText=%27position:fixed;inset:24px;z-index:2147483647;background:%2316171a;color:%23fff;padding:18px;border-radius:12px;font:15px/1.4%20system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0%2010px%2040px%20rgba(0,0,0,.6)%27;const%20msg=document.createElement(%27b%27);msg.textContent=%27Start%E2%80%A6%27;box.append(msg);document.body.append(box);const%20close=document.createElement(%27button%27);close.textContent=%27Zamknij%27;close.style.cssText=%27align-self:flex-end;padding:8px%2014px;border-radius:8px;border:0;background:%23333;color:%23fff;cursor:pointer%27;close.onclick=()=>box.remove();box.prepend(close);const%20sleep=ms=>new%20Promise(x=>setTimeout(x,ms));const%20get=async(url,label)=>{let%20r,wait=5;for(let%20a=0;a%3C8;a%2B%2B){r=await%20fetch(url,{credentials:%27include%27});if(r.status!==429%26%26r.status!==403)return%20r;for(let%20s=wait;s>0;s--){msg.textContent=label%2B%27%20FACEIT%20kaza%C5%82%20zwolni%C4%87,%20czekam%20%27%2Bs%2B%27%20s%27;await%20sleep(1000)}wait=Math.min(wait*2,60)}return%20r};const%20done=(text,data)=>{msg.textContent=text;const%20ta=document.createElement(%27textarea%27);ta.value=JSON.stringify(data);ta.readOnly=true;ta.style.cssText=%27flex:1;width:100%25;background:%23000;color:%239f9;border:1px%20solid%20%23444;border-radius:8px;padding:8px;font:12px%20monospace%27;const%20cp=document.createElement(%27button%27);cp.textContent=%27Kopiuj%27;cp.style.cssText=%27align-self:flex-start;padding:10px%2018px;border-radius:8px;border:0;background:%23ff5500;color:%23fff;font-weight:700;cursor:pointer%27;cp.onclick=async()=>{ta.select();try{await%20navigator.clipboard.writeText(ta.value)}catch(e){document.execCommand(%27copy%27)}cp.textContent=%27Skopiowano%20%E2%9C%93%27};box.append(cp,ta)};try{const%20u=await%20fetch(%27/api/users/v1/nicknames/%27%2BNICK,{credentials:%27include%27}).then(r=>r.json());const%20id=(u.payload%7C%7Cu).id;if(!id)throw%20new%20Error(%27nie%20znaleziono%20gracza%27);const%20cs=%5B%5D,seen=new%20Set();let%20partial=null;for(let%20i=0;i%3C3;i%2B%2B){const%20r=await%20get(%60/api/stats/v1/stats/time/users/%24{id}/games/csgo?size=100%26page=%24{i}%60,%27CS:GO:%20pobrano%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%E2%80%A6%27);if(!r.ok){partial=%27HTTP%20%27%2Br.status;break}const%20arr=await%20r.json();if(!Array.isArray(arr)%7C%7C!arr.length)break;for(const%20m%20of%20arr){if(m.gameMode!==%275v5%27%7C%7Cseen.has(m.matchId))continue;seen.add(m.matchId);const%20sc=String(m.i18%7C%7C%270%20/%200%27).split(%27/%27).map(x=>%2Bx.trim()),w=String(m.i10)===%271%27;cs.push({id:m.matchId,t:m.date,map:m.i1,w:w?1:0,own:w?Math.max(...sc):Math.min(...sc),opp:w?Math.min(...sc):Math.max(...sc),k:%2Bm.i6%7C%7C0,d:%2Bm.i8%7C%7C0,a:%2Bm.i7%7C%7C0,elo:m.elo?%2Bm.elo:null})}msg.textContent=%27CS:GO:%20pobrano%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%E2%80%A6%27;if(arr.length%3C100)break;await%20sleep(1500);}if(!cs.length)throw%20new%20Error(partial%7C%7C%27nie%20znaleziono%20mecz%C3%B3w%20CS:GO%27);done((partial?%27Pobrano%20tylko%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%20CS:GO%20(%27%2Bpartial%2B%27)%20%E2%80%93%20zapisz%20je,%20a%20reszt%C4%99%20dograsz,%20klikaj%C4%85c%20przycisk%20ponownie%20za%20kilka%20minut.%20%27:%27Gotowe:%20ELO%20z%20%27%2Bcs.length%2B%27%20ostatnich%20mecz%C3%B3w%20CS:GO%20(reszt%C4%99%20historii%20CS:GO%20Worker%20pobiera%20sam).%20%27)%2B%27Kliknij%20%E2%80%9EKopiuj%E2%80%9D,%20wklej%20na%20swojej%20stronie%20w%20sekcji%20%E2%80%9EPrawdziwe%20ratingi%20FACEIT%E2%80%9D%20i%20kliknij%20%E2%80%9EZapisz%E2%80%9D.%27,{v:2,items:%5B%5D,csgo:cs});}catch(e){msg.textContent=%27Nie%20uda%C5%82o%20si%C4%99:%20%27%2Be.message%2B%27.%20Upewnij%20si%C4%99,%20%C5%BCe%20jeste%C5%9B%20zalogowany%20na%20faceit.com,%20i%20spr%C3%B3buj%20jeszcze%20raz%20za%20kilka%20minut.%27}})();"
+                >ELO CS:GO</a
               >
             </li>
             <li>
@@ -1470,8 +1470,9 @@
               <a href="https://www.faceit.com" target="_blank" rel="noopener"
                 >faceit.com</a
               >, zaloguj się i kliknij jedną z zakładek. „Nowe ratingi CS2”
-              pobiera tylko mecze rozegrane od poprzedniego razu, a „Historia
-              CS:GO” – całe CS:GO (wystarczy raz).
+              pobiera tylko mecze rozegrane od poprzedniego razu, a „ELO CS:GO”
+              – ELO z ostatnich 300 meczów CS:GO (wystarczy raz; resztę historii
+              CS:GO Worker pobiera sam).
             </li>
             <li>Gdy pojawi się „Gotowe”, kliknij „Kopiuj”.</li>
             <li>Wklej poniżej, wpisz swój kod importu i kliknij „Zapisz”.</li>
@@ -7480,7 +7481,7 @@
           }
           if (!STORE || !STORE.csgo || !Object.keys(STORE.csgo).length) {
             el.textContent =
-              "Historia CS:GO pojawi się po imporcie: kliknij przycisk „Ratingi FACEIT” na faceit.com (sekcja „Prawdziwe ratingi FACEIT” niżej) i zapisz dane – przycisk pobiera też CS:GO.";
+              "Worker pobiera historię CS:GO z FACEIT – zajrzyj za kilka minut.";
             return true;
           }
           return false;
@@ -7539,13 +7540,14 @@
               : null,
             last = withElo[0];
           const w = ms.filter((m) => m.wynik === "W").length;
+          const noElo = "kliknij „ELO CS:GO” na faceit.com";
           kp(el, [
-            ["Najwyższe ELO", hi ? pl(hi.elo) : "–", hi ? dd(hi.data) : ""],
-            ["Najniższe ELO", lo ? pl(lo.elo) : "–", lo ? dd(lo.data) : ""],
+            ["Najwyższe ELO", hi ? pl(hi.elo) : "–", hi ? dd(hi.data) : noElo],
+            ["Najniższe ELO", lo ? pl(lo.elo) : "–", lo ? dd(lo.data) : noElo],
             [
               "ELO na koniec",
               last ? pl(last.elo) : "–",
-              last ? "ostatni mecz " + dd(last.data) : "",
+              last ? "ostatni mecz " + dd(last.data) : noElo,
             ],
             [
               "Mecze w historii",
@@ -7567,7 +7569,9 @@
             mk(
               "p",
               "fc-note",
-              "Wykres: ELO po każdym meczu CS:GO, od najstarszego do ostatniego.",
+              withElo.length
+                ? `Najwyższe i najniższe ELO oraz wykres obejmują ${withElo.length} ostatnich meczów CS:GO – FACEIT nie udostępnia ELO dla starszych meczów. Serie i bilans liczone są z całej historii (${ms.length} meczów).`
+                : `Serie i bilans liczone są z całej historii (${ms.length} meczów). ELO pojawi się po kliknięciu „ELO CS:GO” na faceit.com i zapisaniu danych.`,
             ),
           );
         });
