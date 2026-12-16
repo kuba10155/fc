@@ -436,6 +436,108 @@
       .fc-t td.fc-w {
         color: var(--color-ok);
       }
+      :root {
+        --rt-poor: #e02424;
+        --rt-okay: var(--color-fg);
+        --rt-good: #2f9e1a;
+        --rt-high1: #ff7300;
+        --rt-high2: #e8b000;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --rt-poor: #ff2727;
+          --rt-okay: #fff;
+          --rt-good: #6ade43;
+          --rt-high2: #fcd92a;
+        }
+      }
+      .rt {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .rt.rt-poor {
+        color: var(--rt-poor);
+      }
+      .rt.rt-okay {
+        color: var(--rt-okay);
+      }
+      .rt.rt-good {
+        color: var(--rt-good);
+      }
+      .fc-k b span.rt {
+        display: inline;
+        font-size: inherit;
+      }
+      .rt.rt-high {
+        background: linear-gradient(90deg, var(--rt-high1), var(--rt-high2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .rt-est {
+        font-weight: 600;
+        opacity: 0.85;
+      }
+      .fc-muted {
+        color: var(--color-fg-muted) !important;
+        font-size: 12px;
+      }
+      .fc-rank {
+        font-weight: 600;
+        color: var(--color-fg);
+      }
+      .fc-search {
+        font: inherit;
+        font-size: 16px;
+        min-height: 40px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--color-border-line);
+        background: var(--color-panel);
+        color: var(--color-fg);
+        width: min(100%, 260px);
+      }
+      .fc-legend {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: var(--color-fg-muted);
+        margin-top: 8px;
+      }
+      .fc-legend i {
+        display: inline-block;
+        width: 12px;
+        height: 3px;
+        vertical-align: middle;
+        margin-right: 5px;
+      }
+      .fc-list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .fc-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--color-border-line);
+        padding-bottom: 8px;
+      }
+      .fc-list a {
+        color: #ff5500;
+      }
+      .fc-list small {
+        color: var(--color-fg-muted);
+      }
+      .fc-sub2 {
+        font-size: var(--cds-font-size-body);
+        font-weight: 600;
+        margin: var(--cds-gap-lg) 0 8px;
+      }
       .fc-tight th,
       .fc-tight td {
         padding: 7px 5px;
@@ -518,6 +620,7 @@
               >
               · na FACEIT od 9 czerwca 2015
             </p>
+            <p class="fc-sub fc-rank" data-draw="rank"></p>
           </div>
           <div class="fc-elo">
             <span class="fc-sub">Aktualne ELO</span
@@ -637,6 +740,9 @@
               >
             </div>
             <div class="fc-k">
+              <span>Śr. rating</span><b data-draw="k-rating">—</b>
+            </div>
+            <div class="fc-k">
               <span>MVP na mecz</span
               ><b
                 class="dash-skeleton"
@@ -679,6 +785,9 @@
             </button>
             <button type="button" data-m="win" aria-pressed="false">
               Winrate
+            </button>
+            <button type="button" data-m="rating" aria-pressed="false">
+              Rating
             </button>
           </div>
           <div
@@ -791,6 +900,14 @@
                   >—</b
                 ><small>mecze z zapisanym ELO</small>
               </div>
+              <div class="fc-k">
+                <span>Najwyższy rating</span><b data-draw="r-rating">—</b
+                ><small data-draw="r-rating2">—</small>
+              </div>
+              <div class="fc-k">
+                <span>Najwięcej obrażeń</span><b data-draw="r-dmg">—</b
+                ><small data-draw="r-dmg2">—</small>
+              </div>
             </div>
           </section>
         </div>
@@ -860,6 +977,70 @@
             <div data-draw="kills"></div>
           </section>
         </div>
+
+        <section class="fc-card" id="polowy" data-embeddable>
+          <h2 class="fc-h">Połowy i comebacki</h2>
+          <p class="fc-note">
+            Jak kończą się mecze, w zależności od wyniku po pierwszej połowie
+            (12 rund). Comeback to wygrany mecz po przegranej pierwszej połowie.
+          </p>
+          <div data-draw="halves"></div>
+        </section>
+
+        <section class="fc-card" id="dni-grania" data-embeddable>
+          <h2 class="fc-h">Dni grania</h2>
+          <p class="fc-note">
+            Rekordy pojedynczych dni (najlepszy i najgorszy dzień liczone dla
+            dni z co najmniej 3 meczami) oraz ostatnie 10 dni, w które grałeś.
+          </p>
+          <div data-draw="gdays"></div>
+        </section>
+
+        <div class="fc-two">
+          <section class="fc-card" id="rola" data-embeddable>
+            <h2 class="fc-h">Twoja rola w drużynie</h2>
+            <p class="fc-note">
+              Na podstawie tabel wyników całych meczów: które miejsce w drużynie
+              zajmujesz i ile obrażeń drużyny robisz.
+            </p>
+            <div data-draw="role"></div>
+          </section>
+          <section class="fc-card" id="przeciwnicy" data-embeddable>
+            <h2 class="fc-h">Poziom przeciwników</h2>
+            <p class="fc-note">
+              Średni poziom FACEIT drużyny przeciwnej w porównaniu ze średnim
+              poziomem Twojej drużyny.
+            </p>
+            <div data-draw="opplvl"></div>
+          </section>
+        </div>
+
+        <div class="fc-two">
+          <section class="fc-card" id="czas" data-embeddable>
+            <h2 class="fc-h">Czas gry</h2>
+            <p class="fc-note">Od startu meczu do jego końca, według FACEIT.</p>
+            <div data-draw="duration"></div>
+          </section>
+          <section class="fc-card" id="mapy-czestosc" data-embeddable>
+            <h2 class="fc-h">Mapy w Twoich meczach</h2>
+            <p class="fc-note">
+              Jak często gra się każdą mapę: w ostatnich 100 meczach i w całej
+              historii CS2.
+            </p>
+            <div data-draw="mapfreq"></div>
+          </section>
+        </div>
+
+        <section class="fc-card" id="miesiace" data-embeddable>
+          <h2 class="fc-h">Cała historia CS2 miesiąc po miesiącu</h2>
+          <p class="fc-note">
+            Wszystkie Twoje mecze 5v5 w CS2, pogrupowane według miesięcy – od
+            najnowszego. Wykres pokazuje procent wygranych i K/D w kolejnych
+            miesiącach.
+          </p>
+          <div class="fc-chart" data-draw="monthchart"></div>
+          <div data-draw="monthly"></div>
+        </section>
 
         <section class="fc-card" id="kariera" data-embeddable>
           <h2 class="fc-h">Cała kariera w CS2 (5v5)</h2>
@@ -1025,14 +1206,30 @@
           </div>
         </section>
 
-        <section class="fc-card" id="partnerzy" data-embeddable>
-          <h2 class="fc-h">Najczęstsi partnerzy z drużyny</h2>
+        <section class="fc-card" id="wspolgracze" data-embeddable>
+          <h2 class="fc-h">Ranking wspólnych gier – cała historia CS2</h2>
           <p class="fc-note">
-            Gracze, z którymi byłeś w jednej drużynie co najmniej 2 razy w
-            ostatnich 30 meczach. Pierwsze wczytanie trwa chwilę, potem składy
-            są zapamiętane.
+            Z kim grałeś najwięcej meczów 5v5: w jednej drużynie i przeciwko
+            sobie. Kliknij nagłówek, żeby posortować.
           </p>
-          <div data-draw="mates"></div>
+          <div class="fc-ctl">
+            <input
+              type="search"
+              id="fc-co-q"
+              class="fc-search"
+              placeholder="Szukaj gracza"
+              aria-label="Szukaj gracza"
+            />
+          </div>
+          <div data-draw="coplayers"></div>
+        </section>
+
+        <section class="fc-card" id="huby" data-embeddable>
+          <h2 class="fc-h">Huby i turnieje</h2>
+          <p class="fc-note">
+            Huby, do których należysz, i turnieje, w których grałeś na FACEIT.
+          </p>
+          <div data-draw="hubs"></div>
         </section>
 
         <section class="fc-card" id="porownanie" data-embeddable>
@@ -1088,6 +1285,7 @@
                   <th data-field="data" data-sort="data">Data</th>
                   <th data-field="mapa" data-sort="mapa">Mapa</th>
                   <th data-field="wynik" data-sort="wynik">Wynik</th>
+                  <th data-sort="rating">Rating</th>
                   <th data-sort="kille">Z / Ś / A</th>
                   <th data-field="kd" data-sort="kd">K/D</th>
                   <th data-field="kr" data-sort="kr">K/R</th>
@@ -3766,6 +3964,70 @@
       const DATA = {};
       const calcs = {},
         draws = {};
+      let STORE = null,
+        STORE_ERR = null;
+      // Prawdziwe ratingi FACEIT odczytane ze strony FACEIT (API ich nie podaje); dla pozostałych meczów liczony jest szacunek.
+      const REAL_RATING = {
+        "1-a8026b0a-d303-48c8-97cc-96a58ac566ce": 1.83,
+        "1-41faed55-f223-4984-851b-60836e2a16d6": 1.08,
+        "1-6db324f4-ea24-4b31-a49d-0d1195cf9b50": 1.25,
+        "1-72cad089-a941-454b-8424-8985e242fa99": 1.17,
+        "1-a9952795-977e-4b7a-8c86-e8e3110e7828": 0.81,
+        "1-a10154f3-7729-4fbc-8777-336cb7d6f9a2": 1.21,
+        "1-3647dd5e-1c59-4bfe-8431-e2600be3c5cc": 0.85,
+        "1-76eef5e6-7891-413c-b118-3194b8bbf5df": 1.21,
+        "1-488cd9cb-7ea6-4f23-b851-38915caec2cd": 0.61,
+        "1-6ab5d2af-4d26-4890-bf4d-ccb703c99f22": 1.28,
+        "1-a8856ec5-cc95-4acb-babb-956ec1605e63": 0.99,
+        "1-2badde37-5d10-4bf6-9965-9f4531c2d05e": 1.2,
+        "1-85fee181-41fc-4528-8ec7-e89ba54ee018": 0.84,
+        "1-a4a6a1a5-f6f0-46e0-8d65-f74b4ad7b8ed": 1.05,
+        "1-9b9a16b1-4f64-4f92-9de7-46395e9431c9": 1.14,
+        "1-b6751eee-3220-436b-91bb-ec9e50d32cb5": 1.1,
+        "1-5a2877c0-1153-4b92-8b23-5ada04f3d703": 0.96,
+        "1-31562a7f-aa66-4f49-afc4-ea2988a76170": 1.33,
+        "1-8d4aaada-0127-4248-830e-6dac719e6be1": 1.38,
+        "1-e7ef4c86-6dcf-4db8-8752-8ee288c814f3": 1.23,
+        "1-f9e9b26d-2069-40f1-a54c-e847bf1ef82d": 0.88,
+        "1-e0687f41-4dc0-4baa-b53f-d8bc634d351b": 1.17,
+        "1-05065360-ba25-4985-abee-dd95fff8cbb6": 0.77,
+        "1-fc9deb67-6ad4-48f6-a1f1-ac16f68875dc": 1.09,
+        "1-10bd87ed-e807-40cf-acc6-7aaaf688a500": 0.94,
+        "1-8fe4cab0-8e30-4abc-b08d-94e3bf08f465": 1.1,
+        "1-7db11ca2-411d-4d38-8c63-3ed0d67d1a7f": 1.41,
+        "1-6a911c25-e924-4f1f-89fc-975ad8ab248d": 0.87,
+        "1-80f26a28-7fdb-4369-8477-737056dc0440": 1.01,
+        "1-8ee2ac56-f5cc-44ae-9ffb-358aa8aaf95b": 0.93,
+      };
+      const UNRANKED = new Set(
+        SNAP.mecze
+          .filter((r) => r.elo === "")
+          .map((r) => r.link.split("/").pop()),
+      );
+      function rate(m) {
+        const id = m._id || String(m.link).split("/").pop();
+        const rd = +m.rundy_my + +m.rundy_oni || 1;
+        if (REAL_RATING[id] != null) {
+          m.rating = REAL_RATING[id];
+          m.rating_est = 0;
+        } else {
+          m.rating =
+            Math.round(
+              (0.911 +
+                (0.241 * m.kille) / rd -
+                (0.637 * m.smierci) / rd +
+                (0.535 * (+m.adr || 0)) / 100 +
+                0.064 * (m.wynik === "W" ? 1 : 0)) *
+                100,
+            ) / 100;
+          m.rating_est = 1;
+        }
+      }
+      SNAP.mecze.forEach((r) => {
+        r._id = r.id = r.link.split("/").pop();
+        if (r.elo === "") r.unranked = 1;
+        rate(r);
+      });
       window.dash = {
         data(id) {
           if (calcs[id]) {
@@ -3891,6 +4153,10 @@
             (rounds ? Math.round((k / rounds) * 100) / 100 : 0),
           hs_proc: hsp ?? (k ? Math.round((hsn / k) * 100) : 0),
           adr: num(pick(s, ["ADR"])) ?? "",
+          "2k": num(pick(s, ["Double Kills"])) || 0,
+          dmg: num(pick(s, ["Damage"])),
+          fh: num(pick(s, ["First Half Score"])),
+          rundy: num(pick(s, ["Rounds"])) || rounds,
           elo: "",
           elo_zmiana: "",
           link: "https://www.faceit.com/pl/cs2/room/" + id,
@@ -3954,11 +4220,12 @@
         });
 
       function useSnapshot(reason) {
+        window.LIVE_FAILED = 1;
         DATA.profil = SNAP.profil;
         DATA.mecze = SNAP.mecze;
+        DATA.wszystkie = SNAP.mecze;
         DATA.mapy = SNAP.mapy;
         runAll();
-        loadMates(null);
         loadCsgo();
         setStatus(
           "Pokazuję zapisane dane z " +
@@ -3967,6 +4234,66 @@
             reason,
           true,
         );
+      }
+
+      // Wiersz z bazy Workera -> wiersz strony
+      function storeRow(r) {
+        const rounds = (r.own || 0) + (r.opp || 0);
+        return {
+          data: new Date(r.t).toISOString(),
+          mapa: mapName(r.map),
+          wynik: r.w ? "W" : "P",
+          rundy_my: r.own,
+          rundy_oni: r.opp,
+          kille: r.k,
+          smierci: r.d,
+          asysty: r.a,
+          mvp: r.mvp,
+          hs: r.hs,
+          "2k": r.k2,
+          "3k": r.k3,
+          "4k": r.k4,
+          "5k": r.k5,
+          kd: r.d ? Math.round((r.k / r.d) * 100) / 100 : r.k,
+          kr: rounds ? Math.round((r.k / rounds) * 100) / 100 : 0,
+          hs_proc: r.k ? Math.round((r.hs / r.k) * 100) : 0,
+          adr: r.adr,
+          dmg: r.dmg || null,
+          fh: r.fh,
+          rundy: r.r || rounds,
+          elo: "",
+          elo_zmiana: "",
+          link: "https://www.faceit.com/pl/cs2/room/" + r.id,
+          _id: r.id,
+        };
+      }
+
+      // ELO, zmiana ELO, rating i numeracja dla listy meczów (od najnowszego)
+      function finishRows(all, elo) {
+        const mem = eloMemory();
+        if (STORE && STORE.elo) Object.assign(mem, STORE.elo);
+        if (elo && all[0] && mem[all[0]._id] == null) {
+          mem[all[0]._id] = elo;
+          saveElo(all[0]._id, elo);
+        }
+        const snapDelta = {};
+        for (const r of SNAP.mecze)
+          snapDelta[r.link.split("/").pop()] = r.elo_zmiana;
+        all.forEach((m) => {
+          if (mem[m._id] != null) m.elo = mem[m._id];
+          if (UNRANKED.has(m._id)) m.unranked = 1;
+          rate(m);
+        });
+        all.forEach((m, i) => {
+          const prev = all[i + 1];
+          if (snapDelta[m._id] != null && snapDelta[m._id] !== "")
+            m.elo_zmiana = snapDelta[m._id];
+          else if (m.elo !== "" && prev && prev.elo !== "")
+            m.elo_zmiana = m.elo - prev.elo;
+          m.mecz = all.length - i;
+          m.id = m._id;
+          delete m.tryb;
+        });
       }
 
       async function loadLive() {
@@ -3982,43 +4309,34 @@
           );
           const id = p.player_id,
             cs = (p.games && p.games.cs2) || {};
-          const [st, h1, h2] = await Promise.all([
+          window.PID = id;
+          const [st, store] = await Promise.all([
             get(`/players/${id}/stats/cs2`),
-            get(`/players/${id}/games/cs2/stats?offset=0&limit=100`),
-            get(`/players/${id}/games/cs2/stats?offset=100&limit=100`).catch(
-              () => ({ items: [] }),
-            ),
+            get("/data").catch(() => null),
           ]);
-          // mecze 5v5
-          let ms = [...(h1.items || []), ...(h2.items || [])]
-            .map((i) => matchRow(i.stats || i))
-            .filter((m) => m.tryb === "5v5")
-            .slice(0, 100);
-          if (!ms.length) throw new Error("API nie zwróciło meczów");
-          ms.sort((a, b) => new Date(b.data) - new Date(a.data));
-          // ELO: najnowszy mecz = aktualne ELO; reszta z pamięci; zmiana z różnicy kolejnych meczów
+          STORE = store && !store.error && store.matches ? store : null;
+          STORE_ERR = store && store.error ? store.error : null;
+          let all;
+          if (STORE && STORE.backfilled && Object.keys(STORE.matches).length) {
+            all = Object.values(STORE.matches)
+              .filter((r) => r.mode === "5v5")
+              .map(storeRow);
+          } else {
+            const [h1, h2] = await Promise.all([
+              get(`/players/${id}/games/cs2/stats?offset=0&limit=100`),
+              get(`/players/${id}/games/cs2/stats?offset=100&limit=100`).catch(
+                () => ({ items: [] }),
+              ),
+            ]);
+            all = [...(h1.items || []), ...(h2.items || [])]
+              .map((i) => matchRow(i.stats || i))
+              .filter((m) => m.tryb === "5v5");
+          }
+          if (!all.length) throw new Error("API nie zwróciło meczów");
+          all.sort((a, b) => new Date(b.data) - new Date(a.data));
           const elo = +cs.faceit_elo;
-          if (elo && ms[0]._id) saveElo(ms[0]._id, elo);
-          const mem = eloMemory();
-          if (elo) mem[ms[0]._id] = elo;
-          ms.forEach((m) => {
-            if (mem[m._id] != null) m.elo = mem[m._id];
-          });
-          const snapDelta = {};
-          for (const r of SNAP.mecze)
-            snapDelta[r.link.split("/").pop()] = r.elo_zmiana;
-          ms.forEach((m, i) => {
-            const prev = ms[i + 1];
-            if (snapDelta[m._id] != null && snapDelta[m._id] !== "")
-              m.elo_zmiana = snapDelta[m._id];
-            else if (m.elo !== "" && prev && prev.elo !== "")
-              m.elo_zmiana = m.elo - prev.elo;
-          });
-          ms.forEach((m, i) => {
-            m.mecz = ms.length - i;
-            delete m._id;
-            delete m.tryb;
-          });
+          finishRows(all, elo);
+          const ms = all.slice(0, 100);
           // mapy 5v5
           const oldMap = Object.fromEntries(SNAP.mapy.map((r) => [r.mapa, r]));
           let maps = (st.segments || [])
@@ -4082,12 +4400,19 @@
               : SNAP.profil[0].adr);
           DATA.profil = [prof];
           DATA.mecze = ms;
+          DATA.wszystkie = all;
           DATA.mapy = maps;
           runAll();
-          loadMates(id);
           loadCsgo();
+          loadRanking(id, cs.region || "EU");
+          loadHubs(id);
           setStatus(
-            "Dane na żywo z FACEIT, pobrane " + fmtTime(new Date()) + ".",
+            "Dane na żywo z FACEIT, pobrane " +
+              fmtTime(new Date()) +
+              "." +
+              (STORE
+                ? ""
+                : " Baza historii w Workerze nie jest jeszcze gotowa – część sekcji pokazuje tylko ostatnie mecze."),
           );
         } catch (e) {
           console.error(e);
@@ -4428,7 +4753,10 @@
               : k === "data"
                 ? new Date(m.data).getTime()
                 : k === "multi"
-                  ? (+m["3k"] || 0) + 2 * (+m["4k"] || 0) + 3 * (+m["5k"] || 0)
+                  ? (+m["2k"] || 0) * 0.5 +
+                    (+m["3k"] || 0) +
+                    2 * (+m["4k"] || 0) +
+                    3 * (+m["5k"] || 0)
                   : m[k];
         function sorted(arr, st) {
           return [...arr].sort((a, b) => {
@@ -4541,6 +4869,7 @@
           hs_proc: "HS%",
           kille: "Zabójstwa",
           win: "Winrate %",
+          rating: "Rating",
         };
 
         function axes(svg, x, y, W, H, mg, xf) {
@@ -4780,7 +5109,7 @@
           tb.replaceChildren();
           if (d.status !== "ok") {
             const c = tb.insertRow().insertCell();
-            c.colSpan = 13;
+            c.colSpan = 14;
             c.textContent =
               d.status === "error" ? "Nie udało się wczytać meczów." : "—";
             return;
@@ -4808,6 +5137,7 @@
               m.rundy_my + ":" + m.rundy_oni,
               m.wynik === "W" ? "fc-w" : "fc-l",
             );
+            tr.insertCell().append(ratingEl(m));
             td(`${m.kille} / ${m.smierci} / ${m.asysty}`);
             td(pl(m.kd));
             td(pl(m.kr));
@@ -4819,11 +5149,19 @@
                 +m["5k"] ? m["5k"] + "×ACE" : "",
                 +m["4k"] ? m["4k"] + "×4K" : "",
                 +m["3k"] ? m["3k"] + "×3K" : "",
+                +m["2k"] ? m["2k"] + "×2K" : "",
               ]
                 .filter(Boolean)
                 .join(" ") || "–",
             );
-            td(m.elo ?? "");
+            td(
+              m.elo !== "" && m.elo != null
+                ? m.elo
+                : m.unranked
+                  ? "bez rankingu"
+                  : "–",
+              m.elo === "" || m.elo == null ? "fc-muted" : "",
+            );
             const e = N(m.elo_zmiana);
             td(
               e == null ? "" : sg(e),
@@ -5485,6 +5823,993 @@
             wrap.append(t);
             el.append(wrap);
           }
+        });
+      }
+
+      // ===== RATING, RANKING, HUBY I STATYSTYKI Z BAZY HISTORII =====
+      function ratingClass(v) {
+        return v < 0.9
+          ? "rt-poor"
+          : v < 1.3
+            ? "rt-okay"
+            : v < 1.8
+              ? "rt-good"
+              : "rt-high";
+      }
+      function ratingEl(m) {
+        const s = document.createElement("span");
+        if (m.rating == null) {
+          s.textContent = "–";
+          return s;
+        }
+        s.className =
+          "rt " + ratingClass(m.rating) + (m.rating_est ? " rt-est" : "");
+        s.textContent =
+          (m.rating_est ? "~" : "") + m.rating.toFixed(2).replace(".", ",");
+        s.title = m.rating_est
+          ? "Szacunek: FACEIT nie udostępnia ratingu przez API"
+          : "Rating FACEIT";
+        return s;
+      }
+      const RANK = {},
+        HUBS = { status: "idle" };
+      async function loadRanking(pid, region) {
+        try {
+          const [a, b] = await Promise.all([
+            get(`/rankings/games/cs2/regions/${region}/players/${pid}?limit=1`),
+            get(
+              `/rankings/games/cs2/regions/${region}/players/${pid}?country=pl&limit=1`,
+            ).catch(() => null),
+          ]);
+          RANK.region = region;
+          RANK.eu = a && a.position;
+          RANK.pl = b && b.position;
+        } catch (e) {
+          RANK.err = 1;
+        }
+        runDraw("rank");
+      }
+      async function loadHubs(pid) {
+        HUBS.status = "loading";
+        runDraw("hubs");
+        const [h, t] = await Promise.all([
+          get(`/players/${pid}/hubs?offset=0&limit=50`).catch(() => null),
+          get(`/players/${pid}/tournaments?offset=0&limit=50`).catch(
+            () => null,
+          ),
+        ]);
+        HUBS.hubs = (h && h.items) || [];
+        HUBS.tours = (t && t.items) || [];
+        HUBS.status = h || t ? "ok" : "error";
+        runDraw("hubs");
+      }
+      {
+        const pl = (v) => (+v).toLocaleString("pl-PL"),
+          R = (v, d) => Math.round(v * 10 ** d) / 10 ** d,
+          sg = (v) => (v > 0 ? "+" : "") + v;
+        const mk = (t, c, txt) => {
+          const e = document.createElement(t);
+          if (c) e.className = c;
+          if (txt != null) e.textContent = txt;
+          return e;
+        };
+        const bar = (pct, good) => {
+          const b = mk("div", "fc-bar"),
+            i = mk("i");
+          i.style.width = Math.max(0, Math.min(100, pct)) + "%";
+          i.style.background = good ? "#ff5500" : "var(--cds-chart-muted)";
+          b.append(i);
+          return b;
+        };
+        const f2 = (v) => (v == null || isNaN(v) ? "–" : pl(R(v, 2))),
+          f1 = (v) => (v == null || isNaN(v) ? "–" : pl(R(v, 1))),
+          fp = (v) => (v == null || isNaN(v) ? "–" : pl(R(v, 1)) + "%");
+        const kpis = (el, items) => {
+          const k = mk("div", "fc-kpis");
+          items.forEach(([l, v, sub, cls]) => {
+            const b = mk("div", "fc-k");
+            b.append(mk("span", null, l));
+            const vb = mk("b", null, null);
+            if (v instanceof Node) vb.append(v);
+            else vb.textContent = v;
+            b.append(vb);
+            if (sub != null) b.append(mk("small", cls || null, sub));
+            k.append(b);
+          });
+          el.append(k);
+        };
+        const table = (heads, rows) => {
+          const t = mk("table", "fc-t fc-tight"),
+            hd = t.createTHead().insertRow();
+          heads.forEach((h) => hd.append(mk("th", null, h)));
+          const tb = t.createTBody();
+          rows.forEach((r) => {
+            const tr = tb.insertRow();
+            r.forEach((c) => {
+              const td = tr.insertCell();
+              if (c instanceof Node) td.append(c);
+              else if (Array.isArray(c)) {
+                td.textContent = c[0];
+                if (c[1]) td.className = c[1];
+              } else td.textContent = c;
+            });
+          });
+          const w = mk("div", "fc-tw");
+          w.append(t);
+          return w;
+        };
+        const wrCell = (w, n) => {
+          if (!n) return "–";
+          const d = mk("div", "fc-wr");
+          d.append(
+            bar((w / n) * 100, w / n >= 0.5),
+            mk("span", null, fp((w / n) * 100)),
+          );
+          return d;
+        };
+        const ratingSpan = (v) => {
+          const s = mk("span", "rt " + ratingClass(v), f2(v));
+          return s;
+        };
+        const avgRating = (ms) => {
+          const r = ms.filter((m) => m.rating != null);
+          return r.length
+            ? r.reduce((a, m) => a + m.rating, 0) / r.length
+            : null;
+        };
+        const needStore = (el) => {
+          if (STORE && STORE.details) return false;
+          el.textContent = window.LIVE_FAILED
+            ? "Ta sekcja działa tylko przy danych na żywo z FACEIT."
+            : STORE_ERR === "no-kv"
+              ? "Ta sekcja potrzebuje bazy historii w Workerze (KV o nazwie STORE). Zobacz instrukcję wdrożenia."
+              : !/^https:\/\//.test(WORKER_URL)
+                ? "Ta sekcja działa tylko przy danych na żywo z FACEIT."
+                : "Baza historii w Workerze jeszcze się wypełnia – zajrzyj za kilka minut.";
+          return true;
+        };
+        const details = () => {
+          const all = dash.data("wszystkie");
+          if (all.status !== "ok") return [];
+          return all.data
+            .map((m) => ({ m, d: STORE.details[m.id] }))
+            .filter((x) => x.d && !x.d.none);
+        };
+        const progress = () => {
+          const all = Object.keys(STORE.matches || {}).length,
+            done = Object.keys(STORE.details || {}).length;
+          return done < all
+            ? `Przetworzono ${done} z ${all} meczów – reszta dociągnie się automatycznie w ciągu kilku godzin.`
+            : "";
+        };
+
+        // ranking w nagłówku
+        dash.draw("rank", (el) => {
+          el.textContent = RANK.eu
+            ? `#${pl(RANK.eu)} w ${RANK.region === "EU" ? "Europie" : RANK.region}` +
+              (RANK.pl ? ` · #${pl(RANK.pl)} w Polsce` : "")
+            : "";
+        });
+
+        // rating w formie
+        dash.draw("k-rating", (el) => {
+          const d = dash.data("mecze");
+          el.replaceChildren();
+          if (d.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          const v = avgRating(d.data.slice(0, 30));
+          if (v == null) {
+            el.textContent = "–";
+            return;
+          }
+          el.append(ratingSpan(v));
+        });
+        // rekordy: rating, obrażenia
+        const best = (ms, f) =>
+          ms.reduce((b, m) => (f(m) > f(b) ? m : b), ms[0]);
+        const dmgOf = (m) =>
+          +m.dmg || Math.round((+m.adr || 0) * (+m.rundy_my + +m.rundy_oni));
+        dash.draw("r-rating", (el) => {
+          const d = dash.data("mecze");
+          el.replaceChildren();
+          if (d.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          const b = best(d.data, (m) => m.rating || 0);
+          el.append(ratingEl(b));
+        });
+        dash.draw("r-rating2", (el) => {
+          const d = dash.data("mecze");
+          if (d.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          const b = best(d.data, (m) => m.rating || 0);
+          el.textContent = `${b.mapa}, ${b.kille}/${b.smierci}`;
+        });
+        dash.draw("r-dmg", (el) => {
+          const d = dash.data("mecze");
+          if (d.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          el.textContent = pl(dmgOf(best(d.data, dmgOf)));
+        });
+        dash.draw("r-dmg2", (el) => {
+          const d = dash.data("mecze");
+          if (d.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          const b = best(d.data, dmgOf);
+          el.textContent = `${b.mapa}, ${b.rundy_my}:${b.rundy_oni}`;
+        });
+
+        // połowy i comebacki
+        dash.draw("halves", (el) => {
+          el.replaceChildren();
+          const d = dash.data("wszystkie");
+          if (d.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          const ms = d.data.filter(
+            (m) =>
+              m.fh != null &&
+              m.fh !== "" &&
+              !isNaN(m.fh) &&
+              +m.rundy_my + +m.rundy_oni >= 13,
+          );
+          if (!ms.length) {
+            el.textContent =
+              "Ta sekcja działa przy danych na żywo z FACEIT (zapisane dane nie mają wyniku połów).";
+            return;
+          }
+          const lead = ms.filter((m) => m.fh >= 7),
+            tie = ms.filter((m) => +m.fh === 6),
+            beh = ms.filter((m) => m.fh <= 5);
+          const W = (a) => a.filter((m) => m.wynik === "W").length;
+          kpis(el, [
+            [
+              "Comebacki",
+              W(beh),
+              `wygrane po przegranej połowie (z ${beh.length})`,
+            ],
+            [
+              "Stracone prowadzenia",
+              lead.length - W(lead),
+              `przegrane po wygranej połowie (z ${lead.length})`,
+            ],
+            [
+              "Wygrane połowy",
+              fp((lead.length / ms.length) * 100),
+              "pierwszych połów",
+            ],
+            [
+              "Mecze z dogrywką",
+              ms.filter((m) => +m.rundy_my + +m.rundy_oni > 24).length,
+              "",
+            ],
+          ]);
+          const rows = [
+            ["Wygrana 1. połowa (7+ rund)", lead],
+            ["Remis 6:6", tie],
+            ["Przegrana 1. połowa (5 rund lub mniej)", beh],
+          ].map(([l, a]) => [l, a.length, wrCell(W(a), a.length)]);
+          const t = table(
+            ["Po pierwszej połowie", "Mecze", "Wygrane mecze"],
+            rows,
+          );
+          t.style.marginTop = "var(--cds-gap-lg)";
+          el.append(t);
+          el.append(
+            mk(
+              "p",
+              "fc-note",
+              `Na podstawie ${ms.length} meczów z wynikiem połowy.`,
+            ),
+          );
+        });
+
+        // dni grania
+        const dayKey = (m) => {
+          const t = new Date(m.data);
+          return (
+            t.getFullYear() +
+            "-" +
+            String(t.getMonth() + 1).padStart(2, "0") +
+            "-" +
+            String(t.getDate()).padStart(2, "0")
+          );
+        };
+        const dayLabel = (k) =>
+          new Date(k + "T12:00:00").toLocaleDateString("pl-PL", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          });
+        dash.draw("gdays", (el) => {
+          el.replaceChildren();
+          const d = dash.data("wszystkie");
+          if (d.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          const g = {};
+          d.data.forEach((m) => {
+            (g[dayKey(m)] = g[dayKey(m)] || []).push(m);
+          });
+          const days = Object.entries(g)
+            .map(([k, ms]) => {
+              const w = ms.filter((m) => m.wynik === "W").length,
+                kk = ms.reduce((a, m) => a + +m.kille, 0),
+                dd = ms.reduce((a, m) => a + +m.smierci, 0);
+              return {
+                k,
+                n: ms.length,
+                w,
+                l: ms.length - w,
+                elo: ms.reduce((a, m) => a + (+m.elo_zmiana || 0), 0),
+                kd: dd ? kk / dd : kk,
+                r: avgRating(ms),
+              };
+            })
+            .sort((a, b) => b.k.localeCompare(a.k));
+          const big = days.filter((x) => x.n >= 3);
+          const bestD = big.length
+              ? big.reduce((b, x) =>
+                  (x.w / x.n - b.w / b.n || x.elo - b.elo) > 0 ? x : b,
+                )
+              : null,
+            worstD = big.length
+              ? big.reduce((b, x) =>
+                  (x.w / x.n - b.w / b.n || x.elo - b.elo) < 0 ? x : b,
+                )
+              : null,
+            most = days.reduce((b, x) => (x.n > b.n ? x : b), days[0]);
+          kpis(el, [
+            [
+              "Dni grania",
+              pl(days.length),
+              `średnio ${f1(d.data.length / days.length)} meczu dziennie`,
+            ],
+            [
+              "Najlepszy dzień",
+              bestD ? `${bestD.w}–${bestD.l}` : "–",
+              bestD ? dayLabel(bestD.k) : "",
+            ],
+            [
+              "Najgorszy dzień",
+              worstD ? `${worstD.w}–${worstD.l}` : "–",
+              worstD ? dayLabel(worstD.k) : "",
+            ],
+            ["Najwięcej meczów", most.n, dayLabel(most.k)],
+          ]);
+          const t = table(
+            ["Dzień", "Mecze", "Bilans", "Winrate", "K/D", "Śr. rating", "ELO"],
+            days
+              .slice(0, 10)
+              .map((x) => [
+                dayLabel(x.k),
+                x.n,
+                `${x.w}–${x.l}`,
+                wrCell(x.w, x.n),
+                f2(x.kd),
+                x.r != null ? ratingSpan(x.r) : "–",
+                [sg(x.elo), x.elo > 0 ? "fc-w" : x.elo < 0 ? "fc-l" : ""],
+              ]),
+          );
+          t.style.marginTop = "var(--cds-gap-lg)";
+          el.append(t);
+        });
+
+        // rola w drużynie
+        dash.draw("role", (el) => {
+          el.replaceChildren();
+          if (needStore(el)) return;
+          const xs = details().filter((x) => x.d.rankK);
+          if (!xs.length) {
+            el.textContent =
+              "Baza historii jeszcze się wypełnia – zajrzyj za kilka minut.";
+            return;
+          }
+          const n = xs.length,
+            top = xs.filter((x) => x.d.rankK === 1),
+            last = xs.filter((x) => x.d.rankK === 5),
+            topA = xs.filter((x) => x.d.rankAdr === 1);
+          const W = (a) => a.filter((x) => x.m.wynik === "W").length;
+          kpis(el, [
+            [
+              "Top fragger",
+              fp((top.length / n) * 100),
+              `${top.length} z ${n} meczów`,
+            ],
+            [
+              "Najwyższy ADR w drużynie",
+              fp((topA.length / n) * 100),
+              `${topA.length} meczów`,
+            ],
+            [
+              "Śr. miejsce wg zabójstw",
+              f1(xs.reduce((a, x) => a + x.d.rankK, 0) / n),
+              "1 = najlepszy, 5 = najgorszy",
+            ],
+            [
+              "Udział w obrażeniach",
+              fp(
+                (xs
+                  .filter((x) => x.d.dmgShare)
+                  .reduce((a, x) => a + x.d.dmgShare, 0) /
+                  Math.max(1, xs.filter((x) => x.d.dmgShare).length)) *
+                  100,
+              ),
+              "drużyny (20% = średnio)",
+            ],
+            [
+              "Ostatni w drużynie",
+              fp((last.length / n) * 100),
+              `${last.length} meczów`,
+            ],
+          ]);
+          const rows = [1, 2, 3, 4, 5].map((r) => {
+            const a = xs.filter((x) => x.d.rankK === r);
+            return [r + ". miejsce", a.length, wrCell(W(a), a.length)];
+          });
+          const t = table(["Miejsce wg zabójstw", "Mecze", "Winrate"], rows);
+          t.style.marginTop = "var(--cds-gap-lg)";
+          el.append(t);
+          const p = progress();
+          if (p) el.append(mk("p", "fc-note", p));
+        });
+
+        // poziom przeciwników
+        dash.draw("opplvl", (el) => {
+          el.replaceChildren();
+          if (needStore(el)) return;
+          const xs = details().filter((x) => x.d.oppLvl && x.d.myLvl);
+          if (!xs.length) {
+            el.textContent =
+              "Baza historii jeszcze się wypełnia – zajrzyj za kilka minut.";
+            return;
+          }
+          const W = (a) => a.filter((x) => x.m.wynik === "W").length;
+          const weak = xs.filter((x) => x.d.oppLvl < x.d.myLvl - 0.5),
+            eq = xs.filter((x) => Math.abs(x.d.oppLvl - x.d.myLvl) <= 0.5),
+            str = xs.filter((x) => x.d.oppLvl > x.d.myLvl + 0.5);
+          kpis(el, [
+            [
+              "Śr. poziom rywali",
+              f1(xs.reduce((a, x) => a + x.d.oppLvl, 0) / xs.length),
+              "FACEIT level",
+            ],
+            [
+              "Śr. poziom Twojej drużyny",
+              f1(xs.reduce((a, x) => a + x.d.myLvl, 0) / xs.length),
+              "z Tobą",
+            ],
+          ]);
+          const t = table(
+            ["Rywale", "Mecze", "Winrate", "Śr. rating"],
+            [
+              ["Słabsi (o 0,5+ poziomu)", weak],
+              ["Podobni", eq],
+              ["Mocniejsi (o 0,5+ poziomu)", str],
+            ].map(([l, a]) => [
+              l,
+              a.length,
+              wrCell(W(a), a.length),
+              a.length ? ratingSpan(avgRating(a.map((x) => x.m))) : "–",
+            ]),
+          );
+          t.style.marginTop = "var(--cds-gap-lg)";
+          el.append(t);
+          const p = progress();
+          if (p) el.append(mk("p", "fc-note", p));
+        });
+
+        // czas gry
+        dash.draw("duration", (el) => {
+          el.replaceChildren();
+          if (needStore(el)) return;
+          const xs = details()
+            .filter((x) => x.d.start && x.d.end && x.d.end > x.d.start)
+            .map((x) => ({ ...x, min: (x.d.end - x.d.start) / 60 }));
+          if (!xs.length) {
+            el.textContent =
+              "Baza historii jeszcze się wypełnia – zajrzyj za kilka minut.";
+            return;
+          }
+          const tot = xs.reduce((a, x) => a + x.min, 0),
+            lng = xs.reduce((b, x) => (x.min > b.min ? x : b)),
+            sht = xs.reduce((b, x) => (x.min < b.min ? x : b));
+          const now = Date.now(),
+            m30 = xs
+              .filter((x) => now - new Date(x.m.data) < 30 * 864e5)
+              .reduce((a, x) => a + x.min, 0);
+          kpis(el, [
+            ["Średni mecz", Math.round(tot / xs.length) + " min", ""],
+            [
+              "Łącznie",
+              pl(Math.round(tot / 60)) + " h",
+              `w ${xs.length} meczach`,
+            ],
+            [
+              "Ostatnie 30 dni",
+              pl(Math.round((m30 / 60) * 10) / 10) + " h",
+              "",
+            ],
+            [
+              "Najdłuższy mecz",
+              Math.round(lng.min) + " min",
+              `${lng.m.mapa}, ${lng.m.rundy_my}:${lng.m.rundy_oni}`,
+            ],
+            [
+              "Najkrótszy mecz",
+              Math.round(sht.min) + " min",
+              `${sht.m.mapa}, ${sht.m.rundy_my}:${sht.m.rundy_oni}`,
+            ],
+          ]);
+          const p = progress();
+          if (p) el.append(mk("p", "fc-note", p));
+        });
+
+        // mapy w meczach
+        dash.draw("mapfreq", (el) => {
+          el.replaceChildren();
+          const a = dash.data("mecze"),
+            b = dash.data("wszystkie");
+          if (a.status !== "ok" || b.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          const cnt = (ms) => {
+            const c = {};
+            ms.forEach((m) => (c[m.mapa] = (c[m.mapa] || 0) + 1));
+            return c;
+          };
+          const ca = cnt(a.data),
+            cb = cnt(b.data);
+          const maps = Object.keys(cb).sort(
+            (x, y) => (ca[y] || 0) - (ca[x] || 0) || cb[y] - cb[x],
+          );
+          el.append(
+            table(
+              ["Mapa", "Ostatnie 100", "Udział", "Cała historia"],
+              maps.map((m) => {
+                const d = mk("div", "fc-wr");
+                d.append(
+                  bar(((ca[m] || 0) / a.data.length) * 100, true),
+                  mk("span", null, fp(((ca[m] || 0) / a.data.length) * 100)),
+                );
+                return [m, ca[m] || 0, d, cb[m]];
+              }),
+            ),
+          );
+          if (b.data.length <= 100)
+            el.append(
+              mk(
+                "p",
+                "fc-note",
+                "Cała historia pojawi się, gdy baza w Workerze pobierze wszystkie mecze.",
+              ),
+            );
+        });
+
+        // miesiące
+        const MONTHS = [
+          "styczeń",
+          "luty",
+          "marzec",
+          "kwiecień",
+          "maj",
+          "czerwiec",
+          "lipiec",
+          "sierpień",
+          "wrzesień",
+          "październik",
+          "listopad",
+          "grudzień",
+        ];
+        const monthsOf = (ms) => {
+          const g = {};
+          ms.forEach((m) => {
+            const t = new Date(m.data),
+              k =
+                t.getFullYear() +
+                "-" +
+                String(t.getMonth() + 1).padStart(2, "0");
+            (g[k] = g[k] || []).push(m);
+          });
+          return Object.entries(g)
+            .sort((a, b) => b[0].localeCompare(a[0]))
+            .map(([k, a]) => {
+              const w = a.filter((m) => m.wynik === "W").length,
+                kk = a.reduce((s, m) => s + +m.kille, 0),
+                dd = a.reduce((s, m) => s + +m.smierci, 0);
+              return {
+                k,
+                label: MONTHS[+k.slice(5) - 1] + " " + k.slice(0, 4),
+                n: a.length,
+                w,
+                wr: (w / a.length) * 100,
+                kd: dd ? kk / dd : kk,
+                adr: a.reduce((s, m) => s + (+m.adr || 0), 0) / a.length,
+                r: avgRating(a),
+                elo: a.reduce((s, m) => s + (+m.elo_zmiana || 0), 0),
+              };
+            });
+        };
+        dash.draw("monthly", (el) => {
+          el.replaceChildren();
+          const d = dash.data("wszystkie");
+          if (d.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          const ms = monthsOf(d.data);
+          el.append(
+            table(
+              [
+                "Miesiąc",
+                "Mecze",
+                "Winrate",
+                "K/D",
+                "ADR",
+                "Śr. rating",
+                "ELO (znane)",
+              ],
+              ms.map((x) => [
+                x.label,
+                x.n,
+                wrCell(x.w, x.n),
+                f2(x.kd),
+                f1(x.adr),
+                x.r != null ? ratingSpan(x.r) : "–",
+                [sg(x.elo), x.elo > 0 ? "fc-w" : x.elo < 0 ? "fc-l" : ""],
+              ]),
+            ),
+          );
+          if (d.data.length <= 100)
+            el.append(
+              mk(
+                "p",
+                "fc-note",
+                "Na razie widać tylko ostatnie mecze – pełna historia pojawi się, gdy baza w Workerze pobierze wszystkie mecze.",
+              ),
+            );
+        });
+        dash.draw("monthchart", (el) => {
+          el.replaceChildren();
+          const d = dash.data("wszystkie");
+          if (d.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          const ms = monthsOf(d.data).reverse();
+          if (ms.length < 2) {
+            el.textContent = "Za mało miesięcy na wykres.";
+            return;
+          }
+          const W = el.clientWidth || 600,
+            H = 220,
+            mg = { t: 10, r: 44, b: 26, l: 44 };
+          const x = d3
+            .scalePoint()
+            .domain(ms.map((m) => m.k))
+            .range([mg.l, W - mg.r])
+            .padding(0.3);
+          const y = d3
+            .scaleLinear()
+            .domain([
+              Math.min(30, d3.min(ms, (m) => m.wr) - 5),
+              Math.max(70, d3.max(ms, (m) => m.wr) + 5),
+            ])
+            .range([H - mg.b, mg.t]);
+          const y2 = d3
+            .scaleLinear()
+            .domain([
+              Math.min(0.7, d3.min(ms, (m) => m.kd) - 0.05),
+              Math.max(1.4, d3.max(ms, (m) => m.kd) + 0.05),
+            ])
+            .range([H - mg.b, mg.t]);
+          const svg = d3
+            .select(el)
+            .append("svg")
+            .attr("viewBox", `0 0 ${W} ${H}`)
+            .attr("height", H)
+            .attr("role", "img")
+            .attr(
+              "aria-label",
+              "Procent wygranych i K/D w kolejnych miesiącach",
+            );
+          const every = Math.ceil(ms.length / Math.max(2, Math.floor(W / 80)));
+          svg
+            .append("g")
+            .attr("transform", `translate(0,${H - mg.b})`)
+            .call(
+              d3
+                .axisBottom(x)
+                .tickValues(
+                  ms.map((m) => m.k).filter((k, i) => i % every === 0),
+                )
+                .tickFormat(
+                  (k) =>
+                    MONTHS[+k.slice(5) - 1].slice(0, 3) + " " + k.slice(2, 4),
+                ),
+            )
+            .call((g) =>
+              g
+                .selectAll(".domain,line")
+                .style("stroke", "var(--cds-chart-axis)"),
+            );
+          svg
+            .append("g")
+            .attr("transform", `translate(${mg.l},0)`)
+            .call(
+              d3
+                .axisLeft(y)
+                .ticks(5)
+                .tickFormat((v) => v + "%")
+                .tickSize(-(W - mg.l - mg.r)),
+            )
+            .call((g) => g.select(".domain").remove())
+            .call((g) =>
+              g.selectAll("line").style("stroke", "var(--cds-chart-grid)"),
+            );
+          svg
+            .append("g")
+            .attr("transform", `translate(${W - mg.r},0)`)
+            .call(
+              d3
+                .axisRight(y2)
+                .ticks(5)
+                .tickFormat((v) => pl(v)),
+            )
+            .call((g) => g.select(".domain").remove())
+            .call((g) => g.selectAll("line").remove());
+          svg
+            .append("line")
+            .attr("x1", mg.l)
+            .attr("x2", W - mg.r)
+            .attr("y1", y(50))
+            .attr("y2", y(50))
+            .style("stroke", "var(--cds-chart-reference)")
+            .attr("stroke-dasharray", "4 4");
+          svg
+            .append("path")
+            .datum(ms)
+            .attr("fill", "none")
+            .style("stroke", "#ff5500")
+            .attr("stroke-width", 2)
+            .attr(
+              "d",
+              d3
+                .line()
+                .x((m) => x(m.k))
+                .y((m) => y(m.wr)),
+            );
+          svg
+            .append("path")
+            .datum(ms)
+            .attr("fill", "none")
+            .style("stroke", "var(--color-fg-muted)")
+            .attr("stroke-width", 2)
+            .attr(
+              "d",
+              d3
+                .line()
+                .x((m) => x(m.k))
+                .y((m) => y2(m.kd)),
+            );
+          const tip = mk("div", "fc-tip");
+          tip.hidden = true;
+          el.append(tip);
+          svg
+            .append("g")
+            .selectAll("circle")
+            .data(ms)
+            .join("circle")
+            .attr("cx", (m) => x(m.k))
+            .attr("cy", (m) => y(m.wr))
+            .attr("r", 4)
+            .style("fill", "#ff5500")
+            .on("pointerenter", (e, m) => {
+              tip.hidden = false;
+              tip.textContent = `${m.label}: ${m.n} meczów · winrate ${fp(m.wr)} · K/D ${f2(m.kd)}`;
+              tip.style.left =
+                Math.max(0, Math.min(x(m.k) + 8, W - tip.offsetWidth - 4)) +
+                "px";
+              tip.style.top = Math.max(0, y(m.wr) - 40) + "px";
+            })
+            .on("pointerleave", () => {
+              tip.hidden = true;
+            });
+          const lg = mk("div", "fc-legend");
+          const a = mk("span"),
+            ai = mk("i");
+          ai.style.background = "#ff5500";
+          a.append(ai, "Procent wygranych (lewa oś)");
+          const b = mk("span"),
+            bi = mk("i");
+          bi.style.background = "var(--color-fg-muted)";
+          b.append(bi, "K/D (prawa oś)");
+          lg.append(a, b);
+          el.append(lg);
+        });
+
+        // ranking wspólnych gier
+        const CO = { k: "all", d: -1 };
+        for (const q of document.querySelectorAll("#fc-co-q"))
+          q.addEventListener("input", () => runDraw("coplayers"));
+        dash.draw("coplayers", (el) => {
+          el.replaceChildren();
+          if (needStore(el)) return;
+          const xs = details();
+          if (!xs.length) {
+            el.textContent =
+              "Baza historii jeszcze się wypełnia – zajrzyj za kilka minut.";
+            return;
+          }
+          const by = {};
+          const add = (n, k, w) => {
+            const o = (by[n] = by[n] || {
+              nick: n,
+              team: 0,
+              teamW: 0,
+              vs: 0,
+              vsW: 0,
+            });
+            o[k]++;
+            if (w) o[k + "W"]++;
+          };
+          xs.forEach((x) => {
+            const w = x.m.wynik === "W";
+            (x.d.mates || []).forEach((n) => add(n, "team", w));
+            (x.d.opps || []).forEach((n) => add(n, "vs", w));
+          });
+          const q = (document.querySelector("#fc-co-q")?.value || "")
+            .trim()
+            .toLowerCase();
+          let list = Object.values(by)
+            .map((o) => ({
+              ...o,
+              all: o.team + o.vs,
+              teamWr: o.team ? o.teamW / o.team : -1,
+              vsWr: o.vs ? o.vsW / o.vs : -1,
+            }))
+            .filter(
+              (o) => o.all >= 2 && (!q || o.nick.toLowerCase().includes(q)),
+            );
+          list.sort(
+            (a, b) =>
+              (a[CO.k] > b[CO.k] ? 1 : a[CO.k] < b[CO.k] ? -1 : 0) * CO.d ||
+              b.all - a.all,
+          );
+          const cols = [
+            ["nick", "Gracz"],
+            ["all", "Wspólne mecze"],
+            ["team", "W jednej drużynie"],
+            ["teamWr", "Winrate razem"],
+            ["vs", "Przeciwko"],
+            ["vsWr", "Twój winrate przeciw"],
+          ];
+          const t = mk("table", "fc-t fc-tight"),
+            hd = t.createTHead().insertRow();
+          cols.forEach(([k, l]) => {
+            const th = mk("th");
+            const b = mk("button", "fc-sort", l);
+            b.type = "button";
+            th.append(b);
+            th.setAttribute(
+              "aria-sort",
+              CO.k === k ? (CO.d > 0 ? "ascending" : "descending") : "none",
+            );
+            b.addEventListener("click", () => {
+              if (CO.k === k) CO.d *= -1;
+              else {
+                CO.k = k;
+                CO.d = k === "nick" ? 1 : -1;
+              }
+              runDraw("coplayers");
+            });
+            hd.append(th);
+          });
+          const tb = t.createTBody();
+          list.slice(0, 100).forEach((o, i) => {
+            const tr = tb.insertRow();
+            const c = tr.insertCell(),
+              a = mk("a", null, o.nick);
+            a.href =
+              "https://www.faceit.com/pl/players/" + encodeURIComponent(o.nick);
+            a.target = "_blank";
+            a.rel = "noopener";
+            c.append(mk("span", "fc-muted", i + 1 + ". "), a);
+            tr.insertCell().textContent = o.all;
+            tr.insertCell().textContent = o.team;
+            const w1 = tr.insertCell();
+            w1.append(o.team ? wrCell(o.teamW, o.team) : "–");
+            tr.insertCell().textContent = o.vs;
+            const w2 = tr.insertCell();
+            w2.append(o.vs ? wrCell(o.vsW, o.vs) : "–");
+          });
+          if (!list.length) {
+            el.textContent = q
+              ? "Brak graczy pasujących do wyszukiwania."
+              : "Na razie nikt nie powtarza się w Twoich meczach.";
+            return;
+          }
+          const w = mk("div", "fc-tw");
+          w.append(t);
+          el.append(w);
+          el.append(
+            mk(
+              "p",
+              "fc-note",
+              `Gracze, z którymi zagrałeś co najmniej 2 mecze (pokazuję do 100). Przeanalizowano ${xs.length} meczów. ` +
+                progress(),
+            ),
+          );
+        });
+
+        // huby i turnieje
+        dash.draw("hubs", (el) => {
+          el.replaceChildren();
+          if (!/^https:\/\//.test(WORKER_URL) || window.LIVE_FAILED) {
+            el.textContent =
+              "Ta sekcja działa tylko przy danych na żywo z FACEIT.";
+            return;
+          }
+          if (HUBS.status !== "ok") {
+            el.textContent =
+              HUBS.status === "error"
+                ? "Nie udało się pobrać hubów i turniejów (zaktualizuj Workera)."
+                : "Wczytuję…";
+            return;
+          }
+          const url = (u) => String(u || "").replace("{lang}", "pl");
+          const list = (title, items, sub) => {
+            el.append(mk("h3", "fc-sub2", title));
+            if (!items.length) {
+              el.append(mk("p", "fc-note", "Brak."));
+              return;
+            }
+            const ul = mk("ul", "fc-list");
+            items.forEach((it) => {
+              const li = mk("li");
+              const u = url(it.faceit_url);
+              if (/^https:\/\//.test(u)) {
+                const a = mk("a", null, it.name);
+                a.href = u;
+                a.target = "_blank";
+                a.rel = "noopener";
+                li.append(a);
+              } else li.append(mk("span", null, it.name));
+              li.append(mk("small", null, sub(it)));
+              ul.append(li);
+            });
+            el.append(ul);
+          };
+          list(`Huby (${HUBS.hubs.length})`, HUBS.hubs, (it) =>
+            (it.game_id || "").toUpperCase(),
+          );
+          list(`Turnieje (${HUBS.tours.length})`, HUBS.tours, (it) =>
+            [
+              (it.game_id || "").toUpperCase(),
+              it.status,
+              it.started_at
+                ? new Date(
+                    it.started_at *
+                      (String(it.started_at).length <= 10 ? 1000 : 1),
+                  ).toLocaleDateString("pl-PL")
+                : "",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          );
         });
       }
 
