@@ -381,6 +381,71 @@
         flex-wrap: wrap;
         margin-bottom: var(--cds-gap-md);
       }
+      .fc-hist-row {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr) 90px;
+        gap: 2px 12px;
+        align-items: center;
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+      .fc-hist-row .fc-bar {
+        height: 14px;
+      }
+      .fc-hist-row b {
+        text-align: right;
+        font-weight: 600;
+      }
+      .fc-hist-row small {
+        grid-column: 2/4;
+        color: var(--color-fg-muted);
+        font-size: var(--cds-font-size-caption);
+      }
+      .fc-k small.fc-w,
+      .fc-k small.fc-l {
+        font-weight: 500;
+      }
+      .fc-cmpf {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: var(--cds-gap-md);
+      }
+      .fc-cmpf input {
+        font: inherit;
+        font-size: 16px;
+        min-height: 40px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--color-border-line);
+        background: var(--color-panel);
+        color: var(--color-fg);
+        width: min(100%, 260px);
+      }
+      .fc-cmpf button {
+        font: inherit;
+        font-size: 15px;
+        min-height: 40px;
+        padding: 6px 18px;
+        border-radius: 8px;
+        border: 0;
+        background: #ff5500;
+        color: #fff;
+        cursor: pointer;
+      }
+      .fc-t td.fc-w {
+        color: var(--color-ok);
+      }
+      .fc-tight th,
+      .fc-tight td {
+        padding: 7px 5px;
+      }
+      .fc-tight .fc-wr .fc-bar {
+        width: 44px;
+      }
+      .fc-tight th {
+        white-space: normal;
+      }
       .fc-form {
         display: flex;
         gap: 3px;
@@ -730,6 +795,72 @@
           </section>
         </div>
 
+        <section class="fc-card" id="ostatnie10" data-embeddable>
+          <h2 class="fc-h">Ostatnie 10 meczów kontra poprzednie 10</h2>
+          <p class="fc-note">
+            Duża liczba to ostatnie 10 meczów. Pod nią wynik z 10 meczów
+            wcześniej: zielona strzałka – poprawa, czerwona – spadek.
+          </p>
+          <div class="fc-kpis" data-draw="cmp10"></div>
+        </section>
+
+        <div class="fc-two">
+          <section class="fc-card" id="dni" data-embeddable>
+            <h2 class="fc-h">Dzień tygodnia</h2>
+            <p class="fc-note">
+              Ostatnie 100 meczów według dnia, w którym je grałeś.
+            </p>
+            <div data-draw="days"></div>
+          </section>
+          <section class="fc-card" id="pory" data-embeddable>
+            <h2 class="fc-h">Pora dnia</h2>
+            <p class="fc-note">
+              Ostatnie 100 meczów według godziny, o której się skończyły (Twój
+              czas).
+            </p>
+            <div data-draw="hours"></div>
+          </section>
+        </div>
+
+        <div class="fc-two">
+          <section class="fc-card" id="sesje" data-embeddable>
+            <h2 class="fc-h">Forma w trakcie sesji</h2>
+            <p class="fc-note">
+              Jak grasz w 1., 2., 3. meczu z rzędu. Nowa sesja zaczyna się po
+              ponad 3 godzinach przerwy. Jeśli dalsze mecze wychodzą gorzej, to
+              znak, kiedy kończyć.
+            </p>
+            <div data-draw="session"></div>
+          </section>
+          <section class="fc-card" id="styk" data-embeddable>
+            <h2 class="fc-h">Mecze na styk i jednostronne</h2>
+            <p class="fc-note">
+              Mecze pogrupowane według różnicy rund, niezależnie od tego, kto
+              wygrał.
+            </p>
+            <div data-draw="close"></div>
+          </section>
+        </div>
+
+        <div class="fc-two">
+          <section class="fc-card" id="wygrane-przegrane" data-embeddable>
+            <h2 class="fc-h">Twoja gra w wygranych i przegranych</h2>
+            <p class="fc-note">
+              Średnie z ostatnich 100 meczów, osobno dla wygranych i
+              przegranych.
+            </p>
+            <div data-draw="wl"></div>
+          </section>
+          <section class="fc-card" id="rozklad" data-embeddable>
+            <h2 class="fc-h">Rozkład zabójstw</h2>
+            <p class="fc-note">
+              W ilu z ostatnich 100 meczów zrobiłeś daną liczbę fragów i jak
+              często wtedy wygrywałeś.
+            </p>
+            <div data-draw="kills"></div>
+          </section>
+        </div>
+
         <section class="fc-card" id="kariera" data-embeddable>
           <h2 class="fc-h">Cała kariera w CS2 (5v5)</h2>
           <p class="fc-note">
@@ -892,6 +1023,42 @@
               <tbody data-draw="maptable"></tbody>
             </table>
           </div>
+        </section>
+
+        <section class="fc-card" id="partnerzy" data-embeddable>
+          <h2 class="fc-h">Najczęstsi partnerzy z drużyny</h2>
+          <p class="fc-note">
+            Gracze, z którymi byłeś w jednej drużynie co najmniej 2 razy w
+            ostatnich 30 meczach. Pierwsze wczytanie trwa chwilę, potem składy
+            są zapamiętane.
+          </p>
+          <div data-draw="mates"></div>
+        </section>
+
+        <section class="fc-card" id="porownanie" data-embeddable>
+          <h2 class="fc-h">Porównaj się z innym graczem</h2>
+          <p class="fc-note">
+            Statystyki z całej kariery CS2 w meczach 5v5. Na zielono lepszy
+            wynik w danym wierszu.
+          </p>
+          <form class="fc-cmpf" id="fc-cmp-form">
+            <input
+              type="text"
+              placeholder="Nick na FACEIT"
+              aria-label="Nick gracza do porównania"
+              autocomplete="off"
+            /><button type="submit">Porównaj</button>
+          </form>
+          <div data-draw="cmp"></div>
+        </section>
+
+        <section class="fc-card" id="csgo" data-embeddable>
+          <h2 class="fc-h">CS:GO – stare statystyki</h2>
+          <p class="fc-note">
+            Mecze 5v5 z czasów CS:GO na FACEIT. To zamknięty rozdział, więc te
+            liczby już się nie zmieniają.
+          </p>
+          <div data-draw="csgo"></div>
         </section>
 
         <section class="fc-card" id="historia" data-embeddable>
@@ -3698,7 +3865,7 @@
         const hsn = num(pick(s, ["Headshots"]));
         const hsp = num(pick(s, ["Headshots %"]));
         const id = pick(s, ["Match Id"]);
-        let t = pick(s, ["Created At", "Match Finished At", "Updated At"]);
+        let t = pick(s, ["Match Finished At", "Created At", "Updated At"]);
         if (t != null && /^\d+$/.test(String(t)))
           t = new Date(+t * (String(t).length <= 10 ? 1000 : 1)).toISOString();
         return {
@@ -3791,6 +3958,8 @@
         DATA.mecze = SNAP.mecze;
         DATA.mapy = SNAP.mapy;
         runAll();
+        loadMates(null);
+        loadCsgo();
         setStatus(
           "Pokazuję zapisane dane z " +
             fmtTime(new Date(SNAP_AT)) +
@@ -3915,6 +4084,8 @@
           DATA.mecze = ms;
           DATA.mapy = maps;
           runAll();
+          loadMates(id);
+          loadCsgo();
           setStatus(
             "Dane na żywo z FACEIT, pobrane " + fmtTime(new Date()) + ".",
           );
@@ -4667,6 +4838,653 @@
               c.append(a);
             }
           });
+        });
+      }
+
+      // ===== DODATKOWE SEKCJE =====
+      {
+        const pl = (v) => (+v).toLocaleString("pl-PL"),
+          R = (v, d) => Math.round(v * 10 ** d) / 10 ** d,
+          sg = (v) => (v > 0 ? "+" : "") + v;
+        const mk = (t, c, txt) => {
+          const e = document.createElement(t);
+          if (c) e.className = c;
+          if (txt != null) e.textContent = txt;
+          return e;
+        };
+        const bar = (pct, good) => {
+          const b = mk("div", "fc-bar"),
+            i = mk("i");
+          i.style.width = Math.max(0, Math.min(100, pct)) + "%";
+          i.style.background = good ? "#ff5500" : "var(--cds-chart-muted)";
+          b.append(i);
+          return b;
+        };
+        const agg = (ms) => {
+          const n = ms.length,
+            s = (f) => ms.reduce((a, m) => a + (+m[f] || 0), 0),
+            w = ms.filter((m) => m.wynik === "W").length,
+            r = s("rundy_my") + s("rundy_oni");
+          return {
+            n,
+            w,
+            wr: n ? (w / n) * 100 : null,
+            kd: s("smierci") ? s("kille") / s("smierci") : null,
+            adr: n ? s("adr") / n : null,
+            hs: s("kille") ? (s("hs") / s("kille")) * 100 : null,
+            k: n ? s("kille") / n : null,
+            kr: r ? s("kille") / r : null,
+            mvp: n ? s("mvp") / n : null,
+            elo: s("elo_zmiana"),
+          };
+        };
+        const f2 = (v) => (v == null ? "–" : pl(R(v, 2))),
+          f1 = (v) => (v == null ? "–" : pl(R(v, 1))),
+          fp = (v) => (v == null ? "–" : pl(R(v, 1)) + "%");
+        const empty = (el, d) => {
+          el.replaceChildren();
+          if (d.status !== "ok" || !d.data?.length) {
+            el.textContent =
+              d.status === "error" ? "Nie udało się wczytać meczów." : "—";
+            return true;
+          }
+          return false;
+        };
+
+        // tabela grup: etykieta | mecze | winrate z paskiem | K/D | ADR | HS%
+        function groupTable(el, groups, first) {
+          const t = mk("table", "fc-t fc-tight"),
+            hd = t.createTHead().insertRow();
+          [
+            first,
+            "Mecze",
+            "Winrate",
+            "K/D",
+            "ADR",
+            "HS%",
+            "Śr. zabójstw",
+          ].forEach((h) => hd.append(mk("th", null, h)));
+          const tb = t.createTBody();
+          groups.forEach(([label, ms]) => {
+            const a = agg(ms),
+              tr = tb.insertRow();
+            const td = (x) => {
+              const c = tr.insertCell();
+              c.textContent = x;
+              return c;
+            };
+            td(label);
+            td(a.n);
+            const w = tr.insertCell();
+            if (a.n) {
+              const d = mk("div", "fc-wr");
+              d.append(bar(a.wr, a.wr >= 50), mk("span", null, fp(a.wr)));
+              w.append(d);
+            } else w.textContent = "–";
+            td(f2(a.kd));
+            td(f1(a.adr));
+            td(fp(a.hs));
+            td(f1(a.k));
+          });
+          const wrap = mk("div", "fc-tw");
+          wrap.append(t);
+          el.append(wrap);
+        }
+
+        // --- 10 vs 10 ---
+        dash.draw("cmp10", (el) => {
+          const d = dash.data("mecze");
+          if (empty(el, d)) return;
+          const a = agg(d.data.slice(0, 10)),
+            b = agg(d.data.slice(10, 20));
+          [
+            ["Procent wygranych", "wr", fp, 1],
+            ["K/D", "kd", f2, 1],
+            ["ADR", "adr", f1, 1],
+            ["HS%", "hs", fp, 1],
+            ["Śr. zabójstw", "k", f1, 1],
+            ["MVP na mecz", "mvp", f1, 1],
+            ["Zmiana ELO", "elo", (v) => sg(v), 1],
+          ].forEach(([l, k, f]) => {
+            const box = mk("div", "fc-k");
+            box.append(mk("span", null, l));
+            const v = mk("b", null, f(a[k]));
+            box.append(v);
+            const diff = a[k] - b[k],
+              up = diff > 0,
+              eq = Math.abs(diff) < 1e-9;
+            const s = mk(
+              "small",
+              eq ? null : up ? "fc-w" : "fc-l",
+              (eq ? "= " : up ? "▲ " : "▼ ") + "poprzednie 10: " + f(b[k]),
+            );
+            box.append(s);
+            el.append(box);
+          });
+        });
+
+        // --- dzień tygodnia i pora dnia ---
+        const DAYS = [
+          "Poniedziałek",
+          "Wtorek",
+          "Środa",
+          "Czwartek",
+          "Piątek",
+          "Sobota",
+          "Niedziela",
+        ];
+        dash.draw("days", (el) => {
+          const d = dash.data("mecze");
+          if (empty(el, d)) return;
+          groupTable(
+            el,
+            DAYS.map((n, i) => [
+              n,
+              d.data.filter((m) => (new Date(m.data).getDay() + 6) % 7 === i),
+            ]),
+            "Dzień",
+          );
+        });
+        const PORY = [
+          ["Rano (6–12)", 6, 12],
+          ["Popołudnie (12–18)", 12, 18],
+          ["Wieczór (18–24)", 18, 24],
+          ["Noc (0–6)", 0, 6],
+        ];
+        dash.draw("hours", (el) => {
+          const d = dash.data("mecze");
+          if (empty(el, d)) return;
+          groupTable(
+            el,
+            PORY.map(([n, a, b]) => [
+              n,
+              d.data.filter((m) => {
+                const h = new Date(m.data).getHours();
+                return h >= a && h < b;
+              }),
+            ]),
+            "Pora dnia",
+          );
+        });
+
+        // --- mecz w sesji (przerwa > 3 h = nowa sesja) ---
+        dash.draw("session", (el) => {
+          const d = dash.data("mecze");
+          if (empty(el, d)) return;
+          const ch = [...d.data].sort(
+            (a, b) => new Date(a.data) - new Date(b.data),
+          );
+          let pos = 0,
+            prev = null;
+          const g = {};
+          ch.forEach((m) => {
+            const t = new Date(m.data).getTime();
+            pos = prev != null && t - prev < 3 * 3600e3 ? pos + 1 : 1;
+            prev = t;
+            const k = Math.min(pos, 5);
+            (g[k] = g[k] || []).push(m);
+          });
+          groupTable(
+            el,
+            [1, 2, 3, 4, 5].map((k) => [
+              k === 5 ? "5. i kolejny" : k + ". mecz",
+              g[k] || [],
+            ]),
+            "Mecz w sesji",
+          );
+        });
+
+        // --- wygrane vs przegrane ---
+        dash.draw("wl", (el) => {
+          const d = dash.data("mecze");
+          if (empty(el, d)) return;
+          const w = agg(d.data.filter((m) => m.wynik === "W")),
+            p = agg(d.data.filter((m) => m.wynik === "P"));
+          const t = mk("table", "fc-t"),
+            hd = t.createTHead().insertRow();
+          ["", "Wygrane", "Przegrane"].forEach((h) =>
+            hd.append(mk("th", null, h)),
+          );
+          const tb = t.createTBody();
+          [
+            ["Mecze", "n", (v) => v],
+            ["K/D", "kd", f2],
+            ["K/R", "kr", f2],
+            ["ADR", "adr", f1],
+            ["HS%", "hs", fp],
+            ["Śr. zabójstw", "k", f1],
+            ["MVP na mecz", "mvp", f1],
+          ].forEach(([l, k, f]) => {
+            const tr = tb.insertRow();
+            tr.insertCell().textContent = l;
+            tr.insertCell().textContent = f(w[k]);
+            tr.insertCell().textContent = f(p[k]);
+          });
+          el.append(t);
+        });
+
+        // --- mecze na styk vs łatwe ---
+        const CLOSE = [
+          ["Dogrywka", (m) => +m.rundy_my + +m.rundy_oni > 24],
+          [
+            "Na styk (różnica 1–3)",
+            (m) =>
+              +m.rundy_my + +m.rundy_oni <= 24 &&
+              Math.abs(m.rundy_my - m.rundy_oni) <= 3,
+          ],
+          [
+            "Wyraźne (4–7)",
+            (m) => {
+              const x = Math.abs(m.rundy_my - m.rundy_oni);
+              return +m.rundy_my + +m.rundy_oni <= 24 && x >= 4 && x <= 7;
+            },
+          ],
+          ["Jednostronne (8+)", (m) => Math.abs(m.rundy_my - m.rundy_oni) >= 8],
+        ];
+        dash.draw("close", (el) => {
+          const d = dash.data("mecze");
+          if (empty(el, d)) return;
+          groupTable(
+            el,
+            CLOSE.map(([n, f]) => [n, d.data.filter(f)]),
+            "Rodzaj meczu",
+          );
+        });
+
+        // --- rozkład zabójstw ---
+        const BINS = [
+          [0, 9, "0–9"],
+          [10, 14, "10–14"],
+          [15, 19, "15–19"],
+          [20, 24, "20–24"],
+          [25, 29, "25–29"],
+          [30, 99, "30+"],
+        ];
+        dash.draw("kills", (el) => {
+          const d = dash.data("mecze");
+          if (empty(el, d)) return;
+          const mx = Math.max(
+            ...BINS.map(
+              ([a, b]) =>
+                d.data.filter((m) => +m.kille >= a && +m.kille <= b).length,
+            ),
+            1,
+          );
+          BINS.forEach(([a, b, l]) => {
+            const ms = d.data.filter((m) => +m.kille >= a && +m.kille <= b),
+              w = ms.filter((m) => m.wynik === "W").length;
+            const row = mk("div", "fc-hist-row");
+            row.append(mk("span", null, l + " zabójstw"));
+            const bb = bar((ms.length / mx) * 100, true);
+            row.append(bb);
+            const n = ms.length,
+              n10 = n % 10,
+              n100 = n % 100;
+            row.append(
+              mk(
+                "b",
+                null,
+                n +
+                  " " +
+                  (n === 1
+                    ? "mecz"
+                    : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)
+                      ? "mecze"
+                      : "meczów"),
+              ),
+            );
+            row.append(
+              mk(
+                "small",
+                null,
+                ms.length ? "winrate " + fp((w / ms.length) * 100) : "",
+              ),
+            );
+            el.append(row);
+          });
+        });
+
+        // --- partnerzy z drużyny ---
+        const MATES = { status: "idle", done: 0, total: 0, list: [] };
+        window.loadMates = async function (pid) {
+          if (!pid) {
+            MATES.status = "off";
+            runDraw("mates");
+            return;
+          }
+          const ms = (DATA.mecze || []).slice(0, 30);
+          MATES.status = "loading";
+          MATES.done = 0;
+          MATES.total = ms.length;
+          runDraw("mates");
+          const res = [];
+          let i = 0;
+          async function worker() {
+            while (i < ms.length) {
+              const m = ms[i++],
+                id = String(m.link).split("/").pop();
+              let info = null;
+              try {
+                info = JSON.parse(localStorage.getItem("fc-m-" + id) || "null");
+              } catch (e) {}
+              if (!info) {
+                try {
+                  const j = await get("/matches/" + id);
+                  const fs = Object.values(j.teams || {});
+                  const my = fs.find((f) =>
+                    (f.roster || f.players || []).some(
+                      (p) => p.player_id === pid,
+                    ),
+                  );
+                  if (my) {
+                    info = {
+                      mates: (my.roster || my.players)
+                        .filter((p) => p.player_id !== pid)
+                        .map((p) => p.nickname),
+                    };
+                    try {
+                      localStorage.setItem("fc-m-" + id, JSON.stringify(info));
+                    } catch (e) {}
+                  }
+                } catch (e) {}
+              }
+              if (info) res.push({ mates: info.mates, w: m.wynik === "W" });
+              MATES.done++;
+              runDraw("mates");
+            }
+          }
+          await Promise.all([worker(), worker(), worker()]);
+          const by = {};
+          res.forEach((r) =>
+            r.mates.forEach((n) => {
+              (by[n] = by[n] || { n: 0, w: 0 }).n++;
+              if (r.w) by[n].w++;
+            }),
+          );
+          MATES.list = Object.entries(by)
+            .map(([nick, v]) => ({ nick, ...v, wr: (v.w / v.n) * 100 }))
+            .filter((x) => x.n >= 2)
+            .sort((a, b) => b.n - a.n || b.wr - a.wr);
+          MATES.status = res.length ? "ok" : "error";
+          runDraw("mates");
+        };
+        dash.draw("mates", (el) => {
+          el.replaceChildren();
+          if (MATES.status === "off") {
+            el.textContent =
+              "Partnerzy pokazują się tylko przy danych na żywo z FACEIT.";
+            return;
+          }
+          if (MATES.status === "loading") {
+            el.textContent = `Sprawdzam składy drużyn… ${MATES.done}/${MATES.total}`;
+            return;
+          }
+          if (MATES.status === "error") {
+            el.textContent = "Nie udało się pobrać składów meczów.";
+            return;
+          }
+          if (MATES.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          if (!MATES.list.length) {
+            el.textContent =
+              "W ostatnich 30 meczach nie grałeś z nikim więcej niż raz.";
+            return;
+          }
+          const t = mk("table", "fc-t"),
+            hd = t.createTHead().insertRow();
+          ["Gracz", "Mecze razem", "Wygrane", "Winrate"].forEach((h) =>
+            hd.append(mk("th", null, h)),
+          );
+          const tb = t.createTBody();
+          MATES.list.forEach((x) => {
+            const tr = tb.insertRow();
+            const c = tr.insertCell(),
+              a = mk("a", null, x.nick);
+            a.href =
+              "https://www.faceit.com/pl/players/" + encodeURIComponent(x.nick);
+            a.target = "_blank";
+            a.rel = "noopener";
+            c.append(a);
+            tr.insertCell().textContent = x.n;
+            tr.insertCell().textContent = x.w;
+            const w = tr.insertCell(),
+              dv = mk("div", "fc-wr");
+            dv.append(bar(x.wr, x.wr >= 50), mk("span", null, fp(x.wr)));
+            w.append(dv);
+          });
+          const wrap = mk("div", "fc-tw");
+          wrap.append(t);
+          el.append(wrap);
+        });
+
+        // --- porównanie z innym graczem ---
+        function summary(p, st, game) {
+          const segs = (st.segments || []).filter(
+            (s) => (s.type || "").toLowerCase() === "map" && s.mode === "5v5",
+          );
+          const S = (k) =>
+            segs.reduce(
+              (a, s) =>
+                a + (+String((s.stats || {})[k] || 0).replace(",", ".") || 0),
+              0,
+            );
+          const lt = st.lifetime || {},
+            g = (p.games || {})[game] || {},
+            rounds = S("Rounds"),
+            ext = S("Total Rounds with extended stats");
+          const pc = (a, b) => (b ? (a / b) * 100 : null);
+          return {
+            nick: p.nickname,
+            elo: g.faceit_elo ?? null,
+            lvl: g.skill_level ?? null,
+            mecze: S("Matches"),
+            wr: pc(S("Wins"), S("Matches")),
+            kd: S("Deaths") ? S("Kills") / S("Deaths") : null,
+            adr: ext
+              ? segs.reduce(
+                  (a, s) =>
+                    a +
+                    (+(s.stats || {})["ADR"] || 0) *
+                      (+(s.stats || {})["Total Rounds with extended stats"] ||
+                        0),
+                  0,
+                ) / ext
+              : null,
+            hs: pc(S("Headshots"), S("Kills")),
+            k: S("Matches") ? S("Kills") / S("Matches") : null,
+            kr: rounds ? S("Kills") / rounds : null,
+            mvp: S("Matches") ? S("MVPs") / S("Matches") : null,
+            entry: pc(S("Total Entry Wins"), S("Total Entry Count")),
+            c1: pc(S("Total 1v1 Wins"), S("Total 1v1 Count")),
+            flash: pc(S("Total Flash Successes"), S("Total Flash Count")),
+            streak:
+              lt["Longest Win Streak"] != null
+                ? +lt["Longest Win Streak"]
+                : null,
+            maps: segs
+              .map((s) => {
+                const x = s.stats || {};
+                return {
+                  mapa: mapName(s.label),
+                  n: +x.Matches || 0,
+                  wr: pc(+x.Wins || 0, +x.Matches || 0),
+                  kd: +x.Deaths ? +x.Kills / +x.Deaths : null,
+                  hs: pc(+x.Headshots || 0, +x.Kills || 0),
+                  k: +x.Matches ? +x.Kills / +x.Matches : null,
+                };
+              })
+              .filter((m) => m.n > 0)
+              .sort((a, b) => b.n - a.n),
+          };
+        }
+        async function playerSummary(nick, game) {
+          const p = await get(
+            "/players?nickname=" + encodeURIComponent(nick) + "&game=" + game,
+          );
+          const st = await get(`/players/${p.player_id}/stats/${game}`);
+          return summary(p, st, game);
+        }
+        const CMP = { status: "idle" };
+        const CMP_ROWS = [
+          ["ELO", "elo", (v) => (v == null ? "–" : pl(v))],
+          ["Poziom", "lvl", (v) => v ?? "–"],
+          ["Mecze 5v5", "mecze", (v) => pl(v)],
+          ["Procent wygranych", "wr", fp],
+          ["K/D", "kd", f2],
+          ["K/R", "kr", f2],
+          ["ADR", "adr", f1],
+          ["HS%", "hs", fp],
+          ["Śr. zabójstw", "k", f1],
+          ["MVP na mecz", "mvp", f1],
+          ["Wygrane wejścia", "entry", fp],
+          ["Wygrane 1v1", "c1", fp],
+          ["Skuteczne flashe", "flash", fp],
+          ["Najdłuższa seria wygranych", "streak", (v) => v ?? "–"],
+        ];
+        for (const f of document.querySelectorAll("#fc-cmp-form"))
+          f.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const nick = (f.querySelector("input").value || "").trim();
+            if (!nick) return;
+            if (!/^https:\/\//.test(WORKER_URL)) {
+              CMP.status = "error";
+              CMP.msg = "Porównanie działa tylko przy danych na żywo z FACEIT.";
+              runDraw("cmp");
+              return;
+            }
+            CMP.status = "loading";
+            runDraw("cmp");
+            try {
+              const [a, b] = await Promise.all([
+                playerSummary(NICK, "cs2"),
+                playerSummary(nick, "cs2"),
+              ]);
+              Object.assign(CMP, { status: "ok", a, b });
+            } catch (err) {
+              CMP.status = "error";
+              CMP.msg = /404/.test(err.message)
+                ? `Nie znaleziono gracza „${nick}” w CS2.`
+                : "Nie udało się pobrać danych (" + err.message + ").";
+            }
+            runDraw("cmp");
+          });
+        dash.draw("cmp", (el) => {
+          el.replaceChildren();
+          if (CMP.status === "idle") {
+            el.textContent = "Wpisz nick gracza z FACEIT i kliknij „Porównaj”.";
+            return;
+          }
+          if (CMP.status === "loading") {
+            el.textContent = "Pobieram statystyki…";
+            return;
+          }
+          if (CMP.status === "error") {
+            el.textContent = CMP.msg;
+            return;
+          }
+          const t = mk("table", "fc-t"),
+            hd = t.createTHead().insertRow();
+          ["", CMP.a.nick, CMP.b.nick].forEach((h) =>
+            hd.append(mk("th", null, h)),
+          );
+          const tb = t.createTBody();
+          CMP_ROWS.forEach(([l, k, f]) => {
+            const tr = tb.insertRow();
+            tr.insertCell().textContent = l;
+            const x = CMP.a[k],
+              y = CMP.b[k];
+            const ca = tr.insertCell(),
+              cb = tr.insertCell();
+            ca.textContent = f(x);
+            cb.textContent = f(y);
+            if (x != null && y != null && k !== "mecze" && x !== y) {
+              (x > y ? ca : cb).className = "fc-w";
+            }
+          });
+          const wrap = mk("div", "fc-tw");
+          wrap.append(t);
+          el.append(wrap);
+        });
+
+        // --- CS:GO ---
+        const CSGO = { status: "idle" };
+        window.loadCsgo = async function () {
+          if (!/^https:\/\//.test(WORKER_URL)) {
+            CSGO.status = "off";
+            runDraw("csgo");
+            return;
+          }
+          CSGO.status = "loading";
+          runDraw("csgo");
+          try {
+            CSGO.s = await playerSummary(NICK, "csgo");
+            CSGO.status = "ok";
+          } catch (e) {
+            CSGO.status = "error";
+            CSGO.msg = e.message;
+          }
+          runDraw("csgo");
+        };
+        dash.draw("csgo", (el) => {
+          el.replaceChildren();
+          if (CSGO.status === "off") {
+            el.textContent =
+              "Statystyki CS:GO pokazują się tylko przy danych na żywo z FACEIT.";
+            return;
+          }
+          if (CSGO.status === "loading" || CSGO.status === "idle") {
+            el.textContent = "Wczytuję…";
+            return;
+          }
+          if (CSGO.status === "error") {
+            el.textContent =
+              "Nie udało się pobrać statystyk CS:GO (" + CSGO.msg + ").";
+            return;
+          }
+          const s = CSGO.s,
+            k = mk("div", "fc-kpis");
+          [
+            ["Ostatnie ELO", s.elo == null ? "–" : pl(s.elo)],
+            ["Poziom", s.lvl ?? "–"],
+            ["Mecze 5v5", pl(s.mecze)],
+            ["Procent wygranych", fp(s.wr)],
+            ["K/D", f2(s.kd)],
+            ["HS%", fp(s.hs)],
+            ["Śr. zabójstw", f1(s.k)],
+            ["MVP na mecz", f1(s.mvp)],
+            ["Najdłuższa seria", s.streak ?? "–"],
+          ].forEach(([l, v]) => {
+            const b = mk("div", "fc-k");
+            b.append(mk("span", null, l), mk("b", null, String(v)));
+            k.append(b);
+          });
+          el.append(k);
+          if (s.maps.length) {
+            const t = mk("table", "fc-t"),
+              hd = t.createTHead().insertRow();
+            ["Mapa", "Mecze", "Winrate", "K/D", "HS%", "Śr. zabójstw"].forEach(
+              (h) => hd.append(mk("th", null, h)),
+            );
+            const tb = t.createTBody();
+            s.maps.forEach((m) => {
+              const tr = tb.insertRow();
+              tr.insertCell().textContent = m.mapa;
+              tr.insertCell().textContent = m.n;
+              const w = tr.insertCell(),
+                dv = mk("div", "fc-wr");
+              dv.append(bar(m.wr, m.wr >= 50), mk("span", null, fp(m.wr)));
+              w.append(dv);
+              tr.insertCell().textContent = f2(m.kd);
+              tr.insertCell().textContent = fp(m.hs);
+              tr.insertCell().textContent = f1(m.k);
+            });
+            const wrap = mk("div", "fc-tw");
+            wrap.style.marginTop = "var(--cds-gap-lg)";
+            wrap.append(t);
+            el.append(wrap);
+          }
         });
       }
 
