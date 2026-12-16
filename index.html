@@ -1422,6 +1422,22 @@
             liczby już się nie zmieniają.
           </p>
           <div data-draw="csgo"></div>
+          <h3 class="fc-sub2">Historia ELO i serie</h3>
+          <div data-draw="csgo-extra"></div>
+          <div class="fc-chart" data-draw="csgo-elo"></div>
+          <h3 class="fc-sub2">Czas gry w CS:GO</h3>
+          <div data-draw="csgo-time"></div>
+          <h3 class="fc-sub2">Ranking wspólnych gier w CS:GO</h3>
+          <div class="fc-ctl">
+            <input
+              type="search"
+              id="fc-cs-q"
+              class="fc-search"
+              placeholder="Szukaj gracza"
+              aria-label="Szukaj gracza w CS:GO"
+            />
+          </div>
+          <div data-draw="csgo-co"></div>
         </section>
 
         <section class="fc-card" id="import-ratingow" data-embeddable>
@@ -1429,17 +1445,17 @@
           <p class="fc-note">
             Oficjalne API FACEIT nie podaje ratingu meczu, ale strona FACEIT
             pokazuje go zalogowanym graczom. Tym przyciskiem przeniesiesz
-            prawdziwe ratingi (i dokładne zmiany ELO) z całej historii do swojej
-            strony. Po nowych meczach powtórz kroki 2–4. Jeśli FACEIT przerwie
-            pobieranie, zapisz to, co już jest, i kliknij przycisk ponownie za
-            kilka minut – pobierze dalszą część.
+            prawdziwe ratingi (i dokładne zmiany ELO) z całej historii CS2 oraz
+            całą historię CS:GO do swojej strony. Po nowych meczach powtórz
+            kroki 2–4. Jeśli FACEIT przerwie pobieranie, zapisz to, co już jest,
+            i kliknij przycisk ponownie za kilka minut – pobierze dalszą część.
           </p>
           <ol class="fc-steps">
             <li>
               Przeciągnij ten przycisk na pasek zakładek:
               <a
                 class="fc-bm"
-                href="javascript:(async()=>{const%20NICK=%27Zborson%27;if(!/faceit%5C.com%24/.test(location.hostname)){alert(%27Kliknij%20ten%20przycisk%20na%20stronie%20faceit.com%20(zalogowany).%27);return}const%20box=document.createElement(%27div%27);box.style.cssText=%27position:fixed;inset:24px;z-index:2147483647;background:%2316171a;color:%23fff;padding:18px;border-radius:12px;font:15px/1.4%20system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0%2010px%2040px%20rgba(0,0,0,.6)%27;const%20msg=document.createElement(%27b%27);msg.textContent=%27Pobieram%20ratingi%20z%20FACEIT%E2%80%A6%27;box.append(msg);document.body.append(box);const%20close=document.createElement(%27button%27);close.textContent=%27Zamknij%27;close.style.cssText=%27align-self:flex-end;padding:8px%2014px;border-radius:8px;border:0;background:%23333;color:%23fff;cursor:pointer%27;close.onclick=()=>box.remove();box.prepend(close);try{const%20u=await%20fetch(%27/api/users/v1/nicknames/%27%2BNICK,{credentials:%27include%27}).then(r=>r.json());const%20id=(u.payload%7C%7Cu).id;if(!id)throw%20new%20Error(%27nie%20znaleziono%20gracza%27);const%20out=%5B%5D,seen=new%20Set();let%20tok=null,partial=null,from=0;try{const%20rs=JSON.parse(localStorage.getItem(%27fcRatingsResume%27)%7C%7C%27null%27);if(rs%26%26rs.tok%26%26Date.now()-rs.at%3C864e5){tok=rs.tok;from=rs.n;msg.textContent=%27Kontynuuj%C4%99%20od%20meczu%20%27%2B(from%2B1)%2B%27%E2%80%A6%27}}catch(e){}for(let%20i=0;i%3C80;i%2B%2B){let%20r,wait=5;for(let%20a=0;a%3C8;a%2B%2B){r=await%20fetch(%60/api/statistics/v1/cs2/players/%24{id}/match-rounds?limit=30%60%2B(tok?%27%26offsetToken=%27%2BencodeURIComponent(tok):%27%27),{credentials:%27include%27});if(r.status!==429)break;for(let%20s=wait;s>0;s--){msg.textContent=%27Pobrano%20%27%2Bout.length%2B%27%20mecz%C3%B3w%E2%80%A6%20FACEIT%20kaza%C5%82%20zwolni%C4%87,%20czekam%20%27%2Bs%2B%27%20s%27;await%20new%20Promise(x=>setTimeout(x,1000))}wait=Math.min(wait*2,60);}if(!r.ok){partial=%27FACEIT%20odpowiedzia%C5%82%20HTTP%20%27%2Br.status;break}const%20j=await%20r.json(),p=j.payload%7C%7Cj,c=p.cs2%7C%7C(p.gameStats%26%26p.gameStats.value)%7C%7C{},rows=c.matchRounds%7C%7Cc.match_rounds%7C%7C%5B%5D;for(const%20m%20of%20rows){const%20mid=m.matchId??m.match_id,mode=m.gameMode??m.game_mode,fr=m.faceitRating??m.faceit_rating,eb=m.eloBefore??m.elo_before,ed=m.eloDelta??m.elo_delta;if(!mid%7C%7Cseen.has(mid)%7C%7C(mode%26%26mode!==%275v5%27))continue;seen.add(mid);const%20ranked=ed!=null%26%26eb!=null;out.push({id:mid,r:fr!=null?Math.round(fr*1000)/1000:null,elo:ranked?eb%2Bed:null,d:ranked?ed:null,u:ranked?0:1})}msg.textContent=%27Pobrano%20%27%2Bout.length%2B%27%20mecz%C3%B3w%E2%80%A6%27;try{localStorage.setItem(%27fcRatingsResume%27,JSON.stringify({tok:p.nextOffsetToken%7C%7Cp.next_offset_token%7C%7Cnull,n:from%2Bout.length,at:Date.now()}))}catch(e){}tok=p.nextOffsetToken%7C%7Cp.next_offset_token%7C%7Cc.nextOffsetToken%7C%7Cc.next_offset_token%7C%7Cj.nextOffsetToken%7C%7Cj.next_offset_token;if(!tok%7C%7C!rows.length)break;await%20new%20Promise(r=>setTimeout(r,1200));}if(!partial){try{localStorage.removeItem(%27fcRatingsResume%27)}catch(e){}}if(!out.length)throw%20new%20Error(partial%7C%7C%27nie%20znaleziono%20mecz%C3%B3w%27);msg.textContent=(partial?%27Pobrano%20tylko%20%27%2Bout.length%2B%27%20mecz%C3%B3w%20(%27%2Bpartial%2B%27).%20Zapisz%20je%20teraz,%20a%20za%20kilka%20minut%20kliknij%20przycisk%20jeszcze%20raz%20%E2%80%93%20pobierze%20dalsz%C4%85%20cz%C4%99%C5%9B%C4%87%20historii.%20%27:%27Gotowe:%20%27%2Bout.length%2B%27%20mecz%C3%B3w.%20%27)%2B%27Kliknij%20%E2%80%9EKopiuj%E2%80%9D,%20a%20potem%20wklej%20to%20na%20swojej%20stronie%20ze%20statystykami%20w%20sekcji%20%E2%80%9EPrawdziwe%20ratingi%20FACEIT%E2%80%9D.%27;const%20ta=document.createElement(%27textarea%27);ta.value=JSON.stringify({v:1,items:out});ta.readOnly=true;ta.style.cssText=%27flex:1;width:100%25;background:%23000;color:%239f9;border:1px%20solid%20%23444;border-radius:8px;padding:8px;font:12px%20monospace%27;const%20cp=document.createElement(%27button%27);cp.textContent=%27Kopiuj%27;cp.style.cssText=%27align-self:flex-start;padding:10px%2018px;border-radius:8px;border:0;background:%23ff5500;color:%23fff;font-weight:700;cursor:pointer%27;cp.onclick=async()=>{ta.select();try{await%20navigator.clipboard.writeText(ta.value);cp.textContent=%27Skopiowano%20%E2%9C%93%27}catch(e){document.execCommand(%27copy%27);cp.textContent=%27Skopiowano%20%E2%9C%93%27}};box.append(cp,ta);}catch(e){msg.textContent=%27Nie%20uda%C5%82o%20si%C4%99:%20%27%2Be.message%2B%27.%20Upewnij%20si%C4%99,%20%C5%BCe%20jeste%C5%9B%20zalogowany%20na%20faceit.com,%20i%20spr%C3%B3buj%20jeszcze%20raz.%27}})();"
+                href="javascript:(async()=>{const%20NICK=%27Zborson%27;if(!/faceit%5C.com%24/.test(location.hostname)){alert(%27Kliknij%20ten%20przycisk%20na%20stronie%20faceit.com%20(zalogowany).%27);return}const%20box=document.createElement(%27div%27);box.style.cssText=%27position:fixed;inset:24px;z-index:2147483647;background:%2316171a;color:%23fff;padding:18px;border-radius:12px;font:15px/1.4%20system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0%2010px%2040px%20rgba(0,0,0,.6)%27;const%20msg=document.createElement(%27b%27);msg.textContent=%27Pobieram%20ratingi%20z%20FACEIT%E2%80%A6%27;box.append(msg);document.body.append(box);const%20close=document.createElement(%27button%27);close.textContent=%27Zamknij%27;close.style.cssText=%27align-self:flex-end;padding:8px%2014px;border-radius:8px;border:0;background:%23333;color:%23fff;cursor:pointer%27;close.onclick=()=>box.remove();box.prepend(close);try{const%20u=await%20fetch(%27/api/users/v1/nicknames/%27%2BNICK,{credentials:%27include%27}).then(r=>r.json());const%20id=(u.payload%7C%7Cu).id;if(!id)throw%20new%20Error(%27nie%20znaleziono%20gracza%27);const%20out=%5B%5D,seen=new%20Set();let%20tok=null,partial=null,from=0;try{const%20rs=JSON.parse(localStorage.getItem(%27fcRatingsResume%27)%7C%7C%27null%27);if(rs%26%26rs.tok%26%26Date.now()-rs.at%3C864e5){tok=rs.tok;from=rs.n;msg.textContent=%27Kontynuuj%C4%99%20od%20meczu%20%27%2B(from%2B1)%2B%27%E2%80%A6%27}}catch(e){}for(let%20i=0;i%3C80;i%2B%2B){let%20r,wait=5;for(let%20a=0;a%3C8;a%2B%2B){r=await%20fetch(%60/api/statistics/v1/cs2/players/%24{id}/match-rounds?limit=30%60%2B(tok?%27%26offsetToken=%27%2BencodeURIComponent(tok):%27%27),{credentials:%27include%27});if(r.status!==429)break;for(let%20s=wait;s>0;s--){msg.textContent=%27Pobrano%20%27%2Bout.length%2B%27%20mecz%C3%B3w%E2%80%A6%20FACEIT%20kaza%C5%82%20zwolni%C4%87,%20czekam%20%27%2Bs%2B%27%20s%27;await%20new%20Promise(x=>setTimeout(x,1000))}wait=Math.min(wait*2,60);}if(!r.ok){partial=%27FACEIT%20odpowiedzia%C5%82%20HTTP%20%27%2Br.status;break}const%20j=await%20r.json(),p=j.payload%7C%7Cj,c=p.cs2%7C%7C(p.gameStats%26%26p.gameStats.value)%7C%7C{},rows=c.matchRounds%7C%7Cc.match_rounds%7C%7C%5B%5D;for(const%20m%20of%20rows){const%20mid=m.matchId??m.match_id,mode=m.gameMode??m.game_mode,fr=m.faceitRating??m.faceit_rating,eb=m.eloBefore??m.elo_before,ed=m.eloDelta??m.elo_delta;if(!mid%7C%7Cseen.has(mid)%7C%7C(mode%26%26mode!==%275v5%27))continue;seen.add(mid);const%20ranked=ed!=null%26%26eb!=null;out.push({id:mid,r:fr!=null?Math.round(fr*1000)/1000:null,elo:ranked?eb%2Bed:null,d:ranked?ed:null,u:ranked?0:1})}msg.textContent=%27Pobrano%20%27%2Bout.length%2B%27%20mecz%C3%B3w%E2%80%A6%27;try{localStorage.setItem(%27fcRatingsResume%27,JSON.stringify({tok:p.nextOffsetToken%7C%7Cp.next_offset_token%7C%7Cnull,n:from%2Bout.length,at:Date.now()}))}catch(e){}tok=p.nextOffsetToken%7C%7Cp.next_offset_token%7C%7Cc.nextOffsetToken%7C%7Cc.next_offset_token%7C%7Cj.nextOffsetToken%7C%7Cj.next_offset_token;if(!tok%7C%7C!rows.length)break;await%20new%20Promise(r=>setTimeout(r,1200));}if(!partial){try{localStorage.removeItem(%27fcRatingsResume%27)}catch(e){}}const%20cs=%5B%5D;let%20csNote=%27%27;if(!partial){const%20cseen=new%20Set();let%20to=null;for(let%20i=0;i%3C40;i%2B%2B){let%20r,wait=5;for(let%20a=0;a%3C8;a%2B%2B){r=await%20fetch(%60/api/stats/v1/stats/time/users/%24{id}/games/csgo?size=100%60%2B(to?%27%26to=%27%2Bto:%27%26page=0%27),{credentials:%27include%27});if(r.status!==429%26%26r.status!==403)break;for(let%20s=wait;s>0;s--){msg.textContent=%27CS:GO:%20pobrano%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%E2%80%A6%20FACEIT%20kaza%C5%82%20zwolni%C4%87,%20czekam%20%27%2Bs%2B%27%20s%27;await%20new%20Promise(x=>setTimeout(x,1000))}wait=Math.min(wait*2,60);}if(!r.ok){csNote=%27%20(CS:GO%20tylko%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%20%E2%80%93%20HTTP%20%27%2Br.status%2B%27)%27;break}const%20arr=await%20r.json();if(!Array.isArray(arr)%7C%7C!arr.length)break;let%20oldest=null;for(const%20m%20of%20arr){if(oldest==null%7C%7Cm.date%3Coldest)oldest=m.date;if(m.gameMode!==%275v5%27%7C%7Ccseen.has(m.matchId))continue;cseen.add(m.matchId);const%20sc=String(m.i18%7C%7C%270%20/%200%27).split(%27/%27).map(x=>%2Bx.trim()),w=String(m.i10)===%271%27;cs.push({id:m.matchId,t:m.date,map:m.i1,w:w?1:0,own:w?Math.max(...sc):Math.min(...sc),opp:w?Math.min(...sc):Math.max(...sc),k:%2Bm.i6%7C%7C0,d:%2Bm.i8%7C%7C0,a:%2Bm.i7%7C%7C0,elo:m.elo?%2Bm.elo:null})}msg.textContent=%27CS:GO:%20pobrano%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%E2%80%A6%27;if(arr.length%3C100%7C%7Coldest==null)break;to=oldest-1;await%20new%20Promise(x=>setTimeout(x,1500));}}if(!out.length)throw%20new%20Error(partial%7C%7C%27nie%20znaleziono%20mecz%C3%B3w%27);msg.textContent=(partial?%27Pobrano%20tylko%20%27%2Bout.length%2B%27%20mecz%C3%B3w%20(%27%2Bpartial%2B%27).%20Zapisz%20je%20teraz,%20a%20za%20kilka%20minut%20kliknij%20przycisk%20jeszcze%20raz%20%E2%80%93%20pobierze%20dalsz%C4%85%20cz%C4%99%C5%9B%C4%87%20historii.%20%27:%27Gotowe:%20%27%2Bout.length%2B%27%20mecz%C3%B3w%20CS2%20i%20%27%2Bcs.length%2B%27%20mecz%C3%B3w%20CS:GO%27%2BcsNote%2B%27.%20%27)%2B%27Kliknij%20%E2%80%9EKopiuj%E2%80%9D,%20a%20potem%20wklej%20to%20na%20swojej%20stronie%20ze%20statystykami%20w%20sekcji%20%E2%80%9EPrawdziwe%20ratingi%20FACEIT%E2%80%9D.%27;const%20ta=document.createElement(%27textarea%27);ta.value=JSON.stringify({v:2,items:out,csgo:cs});ta.readOnly=true;ta.style.cssText=%27flex:1;width:100%25;background:%23000;color:%239f9;border:1px%20solid%20%23444;border-radius:8px;padding:8px;font:12px%20monospace%27;const%20cp=document.createElement(%27button%27);cp.textContent=%27Kopiuj%27;cp.style.cssText=%27align-self:flex-start;padding:10px%2018px;border-radius:8px;border:0;background:%23ff5500;color:%23fff;font-weight:700;cursor:pointer%27;cp.onclick=async()=>{ta.select();try{await%20navigator.clipboard.writeText(ta.value);cp.textContent=%27Skopiowano%20%E2%9C%93%27}catch(e){document.execCommand(%27copy%27);cp.textContent=%27Skopiowano%20%E2%9C%93%27}};box.append(cp,ta);}catch(e){msg.textContent=%27Nie%20uda%C5%82o%20si%C4%99:%20%27%2Be.message%2B%27.%20Upewnij%20si%C4%99,%20%C5%BCe%20jeste%C5%9B%20zalogowany%20na%20faceit.com,%20i%20spr%C3%B3buj%20jeszcze%20raz.%27}})();"
                 >Ratingi FACEIT</a
               >
             </li>
@@ -5266,10 +5282,17 @@
               d.status === "error" ? "Nie udało się wczytać meczów." : "—";
             return;
           }
-          let pts = d.data
-            .filter((m) => N(m.elo) != null)
-            .map((m) => ({ ...m, e: +m.elo }));
-          if (eloN) pts = pts.slice(0, eloN);
+          eloChart(
+            el,
+            d.data
+              .filter((m) => N(m.elo) != null)
+              .map((m) => ({ ...m, e: +m.elo })),
+            eloN,
+            2001,
+          );
+        });
+        function eloChart(el, pts, n, lvlLine) {
+          if (n) pts = pts.slice(0, n);
           pts = pts.reverse().map((p, i) => ({ ...p, i }));
           if (pts.length < 2) {
             el.textContent = "Za mało meczów z zapisanym ELO.";
@@ -5297,6 +5320,11 @@
             .attr("aria-label", "Wykres ELO po kolejnych meczach");
           const nt = Math.max(2, Math.min(6, Math.floor(W / 130))),
             step = Math.max(1, Math.round((pts.length - 1) / nt));
+          const longSpan =
+            Math.abs(
+              new Date(pts[pts.length - 1].data) - new Date(pts[0].data),
+            ) >
+            300 * 864e5;
           const ticks = d3.range(0, pts.length, step);
           svg
             .append("g")
@@ -5306,10 +5334,12 @@
                 .axisBottom(x)
                 .tickValues(ticks)
                 .tickFormat((i) =>
-                  new Date(pts[i].data).toLocaleDateString("pl-PL", {
-                    day: "numeric",
-                    month: "short",
-                  }),
+                  new Date(pts[i].data).toLocaleDateString(
+                    "pl-PL",
+                    longSpan
+                      ? { month: "short", year: "numeric" }
+                      : { day: "numeric", month: "short" },
+                  ),
                 ),
             )
             .call((g) =>
@@ -5331,19 +5361,19 @@
             .call((g) =>
               g.selectAll("line").style("stroke", "var(--cds-chart-grid)"),
             );
-          if (y.domain()[0] <= 2001 && y.domain()[1] >= 2001) {
+          if (lvlLine && y.domain()[0] <= lvlLine && y.domain()[1] >= lvlLine) {
             svg
               .append("line")
               .attr("x1", mg.l)
               .attr("x2", W - mg.r)
-              .attr("y1", y(2001))
-              .attr("y2", y(2001))
+              .attr("y1", y(lvlLine))
+              .attr("y2", y(lvlLine))
               .style("stroke", "var(--cds-chart-reference)")
               .attr("stroke-dasharray", "4 4");
             svg
               .append("text")
               .attr("x", W - mg.r - 4)
-              .attr("y", y(2001) - 5)
+              .attr("y", y(lvlLine) - 5)
               .attr("text-anchor", "end")
               .text("poziom 10");
           }
@@ -5477,7 +5507,8 @@
               vline.attr("opacity", 0);
               dot.attr("opacity", 0);
             });
-        });
+        }
+        window.eloChart = eloChart;
 
         dash.draw("mapsel", (sel) => {
           const d = dash.data("wszystkie");
@@ -7063,15 +7094,7 @@
         const CO = { k: "all", d: -1, n: 1e9 };
         for (const q of document.querySelectorAll("#fc-co-q"))
           q.addEventListener("input", () => runDraw("coplayers"));
-        dash.draw("coplayers", (el) => {
-          el.replaceChildren();
-          if (needStore(el)) return;
-          const xs = details();
-          if (!xs.length) {
-            el.textContent =
-              "Baza historii jeszcze się wypełnia – zajrzyj za kilka minut.";
-            return;
-          }
+        function coTable(el, xs, st, redraw, q, foot) {
           const by = {};
           const add = (n, k, w) => {
             const o = (by[n] = by[n] || {
@@ -7089,9 +7112,6 @@
             (x.d.mates || []).forEach((n) => add(n, "team", w));
             (x.d.opps || []).forEach((n) => add(n, "vs", w));
           });
-          const q = (document.querySelector("#fc-co-q")?.value || "")
-            .trim()
-            .toLowerCase();
           let list = Object.values(by)
             .map((o) => ({
               ...o,
@@ -7103,12 +7123,24 @@
               (o) => o.all >= 2 && (!q || o.nick.toLowerCase().includes(q)),
             );
           list.sort((a, b) => {
-            const x = a[CO.k],
-              y = b[CO.k];
+            const x = a[st.k],
+              y = b[st.k];
             if (x === -1 && y !== -1) return 1;
             if (y === -1 && x !== -1) return -1;
-            return (x > y ? 1 : x < y ? -1 : 0) * CO.d || b.all - a.all;
+            return (x > y ? 1 : x < y ? -1 : 0) * st.d || b.all - a.all;
           });
+          if (!list.length) {
+            el.append(
+              mk(
+                "p",
+                "fc-note",
+                q
+                  ? "Brak graczy pasujących do wyszukiwania."
+                  : "Na razie nikt nie powtarza się w Twoich meczach.",
+              ),
+            );
+            return;
+          }
           const cols = [
             ["nick", "Gracz"],
             ["all", "Wspólne mecze"],
@@ -7126,20 +7158,20 @@
             th.append(b);
             th.setAttribute(
               "aria-sort",
-              CO.k === k ? (CO.d > 0 ? "ascending" : "descending") : "none",
+              st.k === k ? (st.d > 0 ? "ascending" : "descending") : "none",
             );
             b.addEventListener("click", () => {
-              if (CO.k === k) CO.d *= -1;
+              if (st.k === k) st.d *= -1;
               else {
-                CO.k = k;
-                CO.d = k === "nick" ? 1 : -1;
+                st.k = k;
+                st.d = k === "nick" ? 1 : -1;
               }
-              runDraw("coplayers");
+              redraw();
             });
             hd.append(th);
           });
           const tb = t.createTBody();
-          list.slice(0, CO.n).forEach((o, i) => {
+          list.forEach((o, i) => {
             const tr = tb.insertRow();
             const c = tr.insertCell(),
               a = mk("a", null, o.nick);
@@ -7156,33 +7188,46 @@
             const w2 = tr.insertCell();
             w2.append(o.vs ? wrCell(o.vsW, o.vs) : "–");
           });
-          if (!list.length) {
-            el.textContent = q
-              ? "Brak graczy pasujących do wyszukiwania."
-              : "Na razie nikt nie powtarza się w Twoich meczach.";
-            return;
-          }
           const w = mk("div", "fc-tw fc-scroll");
           w.append(t);
           el.append(w);
-          {
-            const mo = mk("div", "fc-more");
-            mo.append(
-              mk(
-                "span",
-                null,
-                `${list.length} graczy – przewiń tabelę, żeby zobaczyć resztę`,
-              ),
-            );
-            el.append(mo);
-          }
+          const mo = mk("div", "fc-more");
+          mo.append(
+            mk(
+              "span",
+              null,
+              `${list.length} graczy – przewiń tabelę, żeby zobaczyć resztę`,
+            ),
+          );
+          el.append(mo);
           el.append(
             mk(
               "p",
               "fc-note",
-              `Gracze, z którymi zagrałeś co najmniej 2 mecze Przeanalizowano ${xs.length} meczów. ` +
-                progress(),
+              `Gracze, z którymi zagrałeś co najmniej 2 mecze. Przeanalizowano ${xs.length} meczów. ` +
+                (foot || ""),
             ),
+          );
+        }
+        window.coTable = coTable;
+        dash.draw("coplayers", (el) => {
+          el.replaceChildren();
+          if (needStore(el)) return;
+          const xs = details();
+          if (!xs.length) {
+            el.textContent =
+              "Baza historii jeszcze się wypełnia – zajrzyj za kilka minut.";
+            return;
+          }
+          coTable(
+            el,
+            xs,
+            CO,
+            () => runDraw("coplayers"),
+            (document.querySelector("#fc-co-q")?.value || "")
+              .trim()
+              .toLowerCase(),
+            progress(),
           );
         });
 
@@ -7281,7 +7326,11 @@
             const r = await fetch(API + "/import", {
               method: "POST",
               headers: { "Content-Type": "text/plain" },
-              body: JSON.stringify({ token, items: data.items }),
+              body: JSON.stringify({
+                token,
+                items: data.items,
+                csgo: Array.isArray(data.csgo) ? data.csgo : [],
+              }),
             });
             const j = await r.json().catch(() => ({}));
             if (!r.ok) {
@@ -7293,7 +7342,9 @@
               return;
             }
             say(
-              `Zapisano ${j.saved} meczów z prawdziwym ratingiem. Odświeżam stronę…`,
+              `Zapisano ${j.saved} meczów CS2 z prawdziwym ratingiem` +
+                (j.csgo ? ` i ${j.csgo} meczów CS:GO` : "") +
+                ". Odświeżam stronę…",
             );
             f.querySelector("textarea").value = "";
             setTimeout(() => loadLive(), 800);
@@ -7301,6 +7352,224 @@
             say("Nie udało się połączyć z Workerem (" + err.message + ").");
           }
         });
+
+      // ===== CS:GO – historia ELO, serie, czas gry, wspólne gry =====
+      {
+        const pl = (v) => (+v).toLocaleString("pl-PL"),
+          mk = (t, c, txt) => {
+            const e = document.createElement(t);
+            if (c) e.className = c;
+            if (txt != null) e.textContent = txt;
+            return e;
+          };
+        const kp = (el, items) => {
+          const k = mk("div", "fc-kpis c4");
+          items.forEach(([l, v, sub]) => {
+            const b = mk("div", "fc-k");
+            b.append(mk("span", null, l), mk("b", null, String(v)));
+            if (sub) b.append(mk("small", null, sub));
+            k.append(b);
+          });
+          el.append(k);
+        };
+        const dd = (t) =>
+          new Date(t).toLocaleDateString("pl-PL", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          });
+        const need = (el) => {
+          if (window.LIVE_FAILED || !/^https:\/\//.test(WORKER_URL)) {
+            el.textContent =
+              "Ta część działa tylko przy danych na żywo z FACEIT.";
+            return true;
+          }
+          if (!STORE || !STORE.csgo || !Object.keys(STORE.csgo).length) {
+            el.textContent =
+              "Historia CS:GO pojawi się po imporcie: kliknij przycisk „Ratingi FACEIT” na faceit.com (sekcja „Prawdziwe ratingi FACEIT” niżej) i zapisz dane – przycisk pobiera też CS:GO.";
+            return true;
+          }
+          return false;
+        };
+        const rows = () =>
+          Object.values(STORE.csgo)
+            .sort((a, b) => b.t - a.t)
+            .map((r) => ({
+              id: r.id,
+              data: new Date(r.t).toISOString(),
+              mapa: mapName(r.map),
+              wynik: r.w ? "W" : "P",
+              rundy_my: r.own,
+              rundy_oni: r.opp,
+              kille: r.k,
+              smierci: r.d,
+              elo: r.elo,
+            }));
+        const streaks = (ms) => {
+          let bw = 0,
+            bl = 0,
+            cw = 0,
+            cl = 0,
+            bwEnd = null,
+            blEnd = null;
+          [...ms].reverse().forEach((m) => {
+            if (m.wynik === "W") {
+              cw++;
+              cl = 0;
+              if (cw > bw) {
+                bw = cw;
+                bwEnd = m;
+              }
+            } else {
+              cl++;
+              cw = 0;
+              if (cl > bl) {
+                bl = cl;
+                blEnd = m;
+              }
+            }
+          });
+          return { bw, bl, bwEnd, blEnd };
+        };
+        dash.draw("csgo-extra", (el) => {
+          el.replaceChildren();
+          if (need(el)) return;
+          const ms = rows(),
+            withElo = ms.filter((m) => m.elo != null);
+          const st = streaks(ms);
+          const hi = withElo.length
+              ? withElo.reduce((b, m) => (m.elo > b.elo ? m : b))
+              : null,
+            lo = withElo.length
+              ? withElo.reduce((b, m) => (m.elo < b.elo ? m : b))
+              : null,
+            last = withElo[0];
+          const w = ms.filter((m) => m.wynik === "W").length;
+          kp(el, [
+            ["Najwyższe ELO", hi ? pl(hi.elo) : "–", hi ? dd(hi.data) : ""],
+            ["Najniższe ELO", lo ? pl(lo.elo) : "–", lo ? dd(lo.data) : ""],
+            [
+              "ELO na koniec",
+              last ? pl(last.elo) : "–",
+              last ? "ostatni mecz " + dd(last.data) : "",
+            ],
+            [
+              "Mecze w historii",
+              pl(ms.length),
+              `${w} wygranych · ${ms.length - w} przegranych`,
+            ],
+            [
+              "Najdłuższa seria wygranych",
+              st.bw,
+              st.bwEnd ? "zakończona " + dd(st.bwEnd.data) : "",
+            ],
+            [
+              "Najdłuższa seria porażek",
+              st.bl,
+              st.blEnd ? "zakończona " + dd(st.blEnd.data) : "",
+            ],
+          ]);
+          el.append(
+            mk(
+              "p",
+              "fc-note",
+              "Wykres: ELO po każdym meczu CS:GO, od najstarszego do ostatniego.",
+            ),
+          );
+        });
+        dash.draw("csgo-elo", (el) => {
+          el.replaceChildren();
+          if (
+            !STORE ||
+            !STORE.csgo ||
+            !Object.keys(STORE.csgo).length ||
+            window.LIVE_FAILED
+          )
+            return;
+          const pts = rows()
+            .filter((m) => m.elo != null)
+            .map((m) => ({ ...m, e: m.elo, elo_zmiana: "" }));
+          for (let i = 0; i < pts.length - 1; i++)
+            pts[i].elo_zmiana = pts[i].e - pts[i + 1].e;
+          window.eloChart(el, pts, 0, 2001);
+        });
+        dash.draw("csgo-time", (el) => {
+          el.replaceChildren();
+          if (need(el)) return;
+          const det = STORE.csgodet || {},
+            ms = rows()
+              .map((m) => ({ m, d: det[m.id] }))
+              .filter((x) => x.d && x.d.start && x.d.end && x.d.end > x.d.start)
+              .map((x) => ({ ...x, min: (x.d.end - x.d.start) / 60 }));
+          const total = Object.keys(STORE.csgo).length,
+            done = Object.keys(det).length;
+          if (!ms.length) {
+            el.textContent = done
+              ? "FACEIT nie podał czasu trwania dla tych meczów."
+              : "Worker jeszcze pobiera szczegóły meczów CS:GO – zajrzyj za kilka minut.";
+            return;
+          }
+          const tot = ms.reduce((a, x) => a + x.min, 0),
+            lng = ms.reduce((b, x) => (x.min > b.min ? x : b)),
+            sht = ms.reduce((b, x) => (x.min < b.min ? x : b));
+          kp(el, [
+            ["Średni mecz", Math.round(tot / ms.length) + " min", ""],
+            [
+              "Łącznie",
+              pl(Math.round(tot / 60)) + " h",
+              `w ${ms.length} meczach`,
+            ],
+            [
+              "Najdłuższy mecz",
+              Math.round(lng.min) + " min",
+              `${lng.m.mapa}, ${lng.m.rundy_my}:${lng.m.rundy_oni}, ${dd(lng.m.data)}`,
+            ],
+            [
+              "Najkrótszy mecz",
+              Math.round(sht.min) + " min",
+              `${sht.m.mapa}, ${sht.m.rundy_my}:${sht.m.rundy_oni}, ${dd(sht.m.data)}`,
+            ],
+          ]);
+          if (done < total)
+            el.append(
+              mk(
+                "p",
+                "fc-note",
+                `Przetworzono ${done} z ${total} meczów – reszta dociągnie się automatycznie.`,
+              ),
+            );
+        });
+        const CS = { k: "all", d: -1 };
+        for (const q of document.querySelectorAll("#fc-cs-q"))
+          q.addEventListener("input", () => runDraw("csgo-co"));
+        dash.draw("csgo-co", (el) => {
+          el.replaceChildren();
+          if (need(el)) return;
+          const det = STORE.csgodet || {},
+            xs = rows()
+              .map((m) => ({ m, d: det[m.id] }))
+              .filter((x) => x.d && !x.d.none);
+          const total = Object.keys(STORE.csgo).length,
+            done = Object.keys(det).length;
+          if (!xs.length) {
+            el.textContent =
+              "Worker jeszcze pobiera składy meczów CS:GO – zajrzyj za kilka minut.";
+            return;
+          }
+          window.coTable(
+            el,
+            xs,
+            CS,
+            () => runDraw("csgo-co"),
+            (document.querySelector("#fc-cs-q")?.value || "")
+              .trim()
+              .toLowerCase(),
+            done < total
+              ? `Przetworzono ${done} z ${total} meczów – reszta dociągnie się automatycznie.`
+              : "",
+          );
+        });
+      }
 
       runAll();
       loadLive();
