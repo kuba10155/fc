@@ -3542,7 +3542,7 @@
       const SNAP_AT = "2026-12-15T20:32:44Z";
       // ===== KONFIGURACJA =====
       // Wklej tutaj swój klucz "Client side" z https://developers.faceit.com (App Studio → API Keys).
-      const FACEIT_API_KEY = "ca160401-7e32-43a6-9234-43cb82479426";
+      const FACEIT_API_KEY = "a30c8c7d-c876-4286-94a9-1df9cd8026ab";
       const NICK = "Zborson";
       // ========================
 
@@ -3754,7 +3754,10 @@
       }
 
       async function loadLive() {
-        if (!FACEIT_API_KEY || FACEIT_API_KEY === "TU_WKLEJ_KLUCZ") {
+        if (
+          !FACEIT_API_KEY ||
+          FACEIT_API_KEY === "a30c8c7d-c876-4286-94a9-1df9cd8026ab"
+        ) {
           useSnapshot(
             "Wklej klucz API FACEIT w pliku, żeby dane odświeżały się same.",
           );
