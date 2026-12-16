@@ -133,6 +133,22 @@
       .fc-loading .fc-foot {
         display: none;
       }
+      .fc-scroll {
+        max-height: min(560px, 70vh);
+        overflow: auto;
+        border: 1px solid var(--color-border-line);
+        border-radius: 8px;
+      }
+      .fc-scroll thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--color-panel);
+        box-shadow: inset 0 -1px 0 var(--color-border-line);
+      }
+      .fc-scroll table {
+        margin: 0;
+      }
       .fc-tw + .fc-note,
       .fc-kpis + .fc-note {
         margin-top: 14px;
@@ -1463,7 +1479,7 @@
               <option value="P">Tylko przegrane</option>
             </select>
           </div>
-          <div class="fc-tw">
+          <div class="fc-tw fc-scroll">
             <table
               class="fc-t fc-hist"
               data-sortable="hist"
@@ -5468,19 +5484,17 @@
           );
           sel.value = cur;
           sel.onchange = () => {
-            histN = 50;
             dash.draw("rows");
             dash.draw("histmore");
           };
         });
         for (const s of document.querySelectorAll("#fc-res"))
           s.addEventListener("change", () => {
-            histN = 50;
             dash.draw("rows");
             dash.draw("histmore");
           });
 
-        let histN = 50;
+        let histN = 1e9;
         const histRows = () => {
           const d = dash.data("wszystkie");
           if (d.status !== "ok") return [];
@@ -5493,29 +5507,15 @@
         };
         dash.draw("histmore", (el) => {
           el.replaceChildren();
-          const all = histRows();
-          if (!all.length) return;
-          const shown = Math.min(histN, all.length);
-          el.append(
-            mk("span", null, `Pokazano ${shown} z ${all.length} meczów`),
-          );
-          if (shown < all.length) {
-            const b = mk("button", null, "Pokaż kolejne 50");
-            b.type = "button";
-            b.addEventListener("click", () => {
-              histN += 50;
-              dash.draw("rows");
-              dash.draw("histmore");
-            });
-            const b2 = mk("button", null, "Pokaż wszystkie");
-            b2.type = "button";
-            b2.addEventListener("click", () => {
-              histN = 1e9;
-              dash.draw("rows");
-              dash.draw("histmore");
-            });
-            el.append(b, b2);
-          }
+          const n = histRows().length;
+          if (n)
+            el.append(
+              mk(
+                "span",
+                null,
+                `${n} ${n === 1 ? "mecz" : "meczów"} – przewiń tabelę, żeby zobaczyć starsze`,
+              ),
+            );
         });
         dash.draw("rows", (tb) => {
           const d = dash.data("wszystkie");
@@ -6858,8 +6858,8 @@
             return;
           }
           const ms = monthsOf(d.data);
-          el.append(
-            table(
+          {
+            const tw = table(
               [
                 "Miesiąc",
                 "Mecze",
@@ -6878,8 +6878,11 @@
                 x.r != null ? ratingSpan(x.r) : "–",
                 [sg(x.elo), x.elo > 0 ? "fc-w" : x.elo < 0 ? "fc-l" : ""],
               ]),
-            ),
-          );
+            );
+            tw.classList.add("fc-scroll");
+            tw.style.maxHeight = "420px";
+            el.append(tw);
+          }
           if (d.data.length <= 100)
             el.append(
               mk(
@@ -7049,12 +7052,9 @@
         });
 
         // ranking wspólnych gier
-        const CO = { k: "all", d: -1, n: 50 };
+        const CO = { k: "all", d: -1, n: 1e9 };
         for (const q of document.querySelectorAll("#fc-co-q"))
-          q.addEventListener("input", () => {
-            CO.n = 50;
-            runDraw("coplayers");
-          });
+          q.addEventListener("input", () => runDraw("coplayers"));
         dash.draw("coplayers", (el) => {
           el.replaceChildren();
           if (needStore(el)) return;
@@ -7154,30 +7154,18 @@
               : "Na razie nikt nie powtarza się w Twoich meczach.";
             return;
           }
-          const w = mk("div", "fc-tw");
+          const w = mk("div", "fc-tw fc-scroll");
           w.append(t);
           el.append(w);
           {
-            const shown = Math.min(CO.n, list.length),
-              mo = mk("div", "fc-more");
+            const mo = mk("div", "fc-more");
             mo.append(
-              mk("span", null, `Pokazano ${shown} z ${list.length} graczy`),
+              mk(
+                "span",
+                null,
+                `${list.length} graczy – przewiń tabelę, żeby zobaczyć resztę`,
+              ),
             );
-            if (shown < list.length) {
-              const b = mk("button", null, "Pokaż kolejne 50");
-              b.type = "button";
-              b.addEventListener("click", () => {
-                CO.n += 50;
-                runDraw("coplayers");
-              });
-              const b2 = mk("button", null, "Pokaż wszystkich");
-              b2.type = "button";
-              b2.addEventListener("click", () => {
-                CO.n = 1e9;
-                runDraw("coplayers");
-              });
-              mo.append(b, b2);
-            }
             el.append(mo);
           }
           el.append(
