@@ -4553,7 +4553,27 @@
         }
         try {
           // 1. baza Workera (bez zapytań do FACEIT); 2. FACEIT tylko gdy bazy brak; 3. ostatnie udane dane z tej przeglądarki
-          const store = await get("/data").catch(() => null);
+          const fresh = await get("/data").catch(() => null);
+          let store = fresh,
+            cachedAt = null;
+          if (fresh && !fresh.error && fresh.matches) {
+            try {
+              localStorage.setItem(
+                "fc-cache-data",
+                JSON.stringify({ at: Date.now(), store: fresh }),
+              );
+            } catch (e) {}
+          } else {
+            try {
+              const c = JSON.parse(
+                localStorage.getItem("fc-cache-data") || "null",
+              );
+              if (c && c.store && c.store.matches) {
+                store = c.store;
+                cachedAt = c.at;
+              }
+            } catch (e) {}
+          }
           STORE = store && !store.error && store.matches ? store : null;
           STORE_ERR = store && store.error ? store.error : null;
           let p,
@@ -4685,14 +4705,22 @@
             STORE && STORE.updated && (!at || STORE.updated > at)
               ? STORE.updated
               : at;
-          setStatus(
-            "Dane z FACEIT, zaktualizowane " +
-              fmtTime(new Date(upd || Date.now())) +
-              "." +
-              (STORE
-                ? " Odświeżają się same co kilka minut."
-                : " Baza historii w Workerze nie jest jeszcze gotowa – część sekcji pokazuje tylko ostatnie mecze."),
-          );
+          if (cachedAt)
+            setStatus(
+              "Brak połączenia z Workerem – pokazuję dane zapisane w tej przeglądarce przy ostatniej wizycie (" +
+                fmtTime(new Date(upd || cachedAt)) +
+                ").",
+              true,
+            );
+          else
+            setStatus(
+              "Dane z FACEIT, zaktualizowane " +
+                fmtTime(new Date(upd || Date.now())) +
+                "." +
+                (STORE
+                  ? " Odświeżają się same co kilka minut."
+                  : " Baza historii w Workerze nie jest jeszcze gotowa – część sekcji pokazuje tylko ostatnie mecze."),
+            );
         } catch (e) {
           console.error(e);
           useSnapshot(
