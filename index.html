@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -22,7 +22,8 @@
         --color-bad: #d23a2f;
         --font-anthropic-sans:
           "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-        --font-anthropic-serif: "Fraunces", Georgia, serif;
+        --font-anthropic-serif:
+          "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
         --cds-font-size-caption: 13px;
         --cds-font-size-body: 16px;
         --cds-font-size-heading: 19px;
@@ -163,13 +164,14 @@
         border: 4px solid var(--acc);
         display: grid;
         place-items: center;
-        font: 400 32px var(--font-anthropic-serif);
+        font: 700 30px var(--font-anthropic-serif);
         color: var(--acc);
         flex: none;
       }
       .fc-name {
         margin: 0;
-        font: 400 var(--cds-font-size-title)/1.05 var(--font-anthropic-serif);
+        font: 700 var(--cds-font-size-title)/1.05 var(--font-anthropic-serif);
+        letter-spacing: -0.01em;
       }
       .fc-sub {
         color: var(--color-fg-muted);
@@ -181,7 +183,7 @@
       }
       .fc-elo b {
         display: block;
-        font: 400 44px/1 var(--font-anthropic-serif);
+        font: 700 44px/1 var(--font-anthropic-serif);
         color: var(--acc);
         font-variant-numeric: tabular-nums;
       }
@@ -212,7 +214,7 @@
       }
       .fc-k b {
         display: block;
-        font: 400 28px/1.15 var(--font-anthropic-serif);
+        font: 600 26px/1.2 var(--font-anthropic-serif);
         font-variant-numeric: tabular-nums;
         min-height: 32px;
       }
@@ -333,6 +335,35 @@
       }
       .fc-t a {
         color: var(--acc);
+      }
+      .fc-sort {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 4px 0;
+        cursor: pointer;
+        white-space: nowrap;
+        min-height: 32px;
+      }
+      .fc-sort:hover {
+        color: var(--color-fg);
+      }
+      .fc-sort::after {
+        content: " ↕";
+        opacity: 0.35;
+      }
+      th[aria-sort="ascending"] .fc-sort,
+      th[aria-sort="descending"] .fc-sort {
+        color: #ff5500;
+      }
+      th[aria-sort="ascending"] .fc-sort::after {
+        content: " ▲";
+        opacity: 1;
+      }
+      th[aria-sort="descending"] .fc-sort::after {
+        content: " ▼";
+        opacity: 1;
       }
       .fc-wr {
         display: flex;
@@ -561,9 +592,11 @@
         <section class="fc-card" id="trend" data-embeddable>
           <h2 class="fc-h">Trend formy – średnia z 10 meczów</h2>
           <p class="fc-note">
-            Każdy punkt to średnia z 10 meczów kończących się w danym meczu, od
-            najstarszego do najnowszego. Linia przerywana to Twoja średnia ze
-            100 meczów.
+            Wykres pokazuje, czy grasz lepiej czy gorzej niż zwykle. Każdy punkt
+            to Twój wynik z 10 meczów rozegranych do tego momentu: im dalej w
+            prawo, tym świeższe mecze. Pomarańczowa linia nad przerywaną
+            oznacza, że jesteś w formie powyżej swojej średniej ze 100 meczów, a
+            pod nią – że poniżej.
           </p>
           <div
             class="fc-ctl fc-pills"
@@ -828,21 +861,32 @@
             kogoś oślepiły.
           </p>
           <div class="fc-tw">
-            <table class="fc-t" data-source="mapy_tab" data-row-key="mapa">
+            <table
+              class="fc-t"
+              data-sortable="map"
+              data-source="mapy_tab"
+              data-row-key="mapa"
+            >
               <thead>
                 <tr>
-                  <th data-field="mapa">Mapa</th>
-                  <th data-field="mecze">Mecze</th>
-                  <th data-field="winrate">Winrate</th>
-                  <th data-field="kd">K/D</th>
-                  <th data-field="adr">ADR</th>
-                  <th data-field="hs">HS%</th>
-                  <th data-field="entry">Entry</th>
-                  <th data-field="clutch1v1">1v1</th>
-                  <th data-field="flash">Flash</th>
-                  <th data-field="ost_mecze">Ost. 100: mecze</th>
-                  <th data-field="ost_winrate">Ost. 100: winrate</th>
-                  <th data-field="ost_elo">Ost. 100: ELO</th>
+                  <th data-field="mapa" data-sort="mapa">Mapa</th>
+                  <th data-field="mecze" data-sort="mecze">Mecze</th>
+                  <th data-field="winrate" data-sort="winrate">Winrate</th>
+                  <th data-field="kd" data-sort="kd">K/D</th>
+                  <th data-field="adr" data-sort="adr">ADR</th>
+                  <th data-field="hs" data-sort="hs">HS%</th>
+                  <th data-field="entry" data-sort="entry">Entry</th>
+                  <th data-field="clutch1v1" data-sort="clutch1v1">1v1</th>
+                  <th data-field="flash" data-sort="flash">Flash</th>
+                  <th data-field="ost_mecze" data-sort="ost_mecze">
+                    Ost. 100: mecze
+                  </th>
+                  <th data-field="ost_winrate" data-sort="ost_winrate">
+                    Ost. 100: winrate
+                  </th>
+                  <th data-field="ost_elo" data-sort="ost_elo">
+                    Ost. 100: ELO
+                  </th>
                 </tr>
               </thead>
               <tbody data-draw="maptable"></tbody>
@@ -866,21 +910,26 @@
             </select>
           </div>
           <div class="fc-tw">
-            <table class="fc-t fc-hist" data-source="mecze" data-row-key="mecz">
+            <table
+              class="fc-t fc-hist"
+              data-sortable="hist"
+              data-source="mecze"
+              data-row-key="mecz"
+            >
               <thead>
                 <tr>
-                  <th data-field="data">Data</th>
-                  <th data-field="mapa">Mapa</th>
-                  <th data-field="wynik">Wynik</th>
-                  <th>Z / Ś / A</th>
-                  <th data-field="kd">K/D</th>
-                  <th data-field="kr">K/R</th>
-                  <th data-field="adr">ADR</th>
-                  <th data-field="hs_proc">HS%</th>
-                  <th data-field="mvp">MVP</th>
-                  <th>Multi</th>
-                  <th data-field="elo">ELO</th>
-                  <th data-field="elo_zmiana">±</th>
+                  <th data-field="data" data-sort="data">Data</th>
+                  <th data-field="mapa" data-sort="mapa">Mapa</th>
+                  <th data-field="wynik" data-sort="wynik">Wynik</th>
+                  <th data-sort="kille">Z / Ś / A</th>
+                  <th data-field="kd" data-sort="kd">K/D</th>
+                  <th data-field="kr" data-sort="kr">K/R</th>
+                  <th data-field="adr" data-sort="adr">ADR</th>
+                  <th data-field="hs_proc" data-sort="hs_proc">HS%</th>
+                  <th data-field="mvp" data-sort="mvp">MVP</th>
+                  <th data-sort="multi">Multi</th>
+                  <th data-field="elo" data-sort="elo">ELO</th>
+                  <th data-field="elo_zmiana" data-sort="elo_zmiana">±</th>
                   <th>Pokój</th>
                 </tr>
               </thead>
@@ -3542,7 +3591,7 @@
       const SNAP_AT = "2026-12-15T20:32:44Z";
       // ===== KONFIGURACJA =====
       // Wklej tutaj adres swojego Cloudflare Workera (bez ukośnika na końcu), np. https://fc-stats.twojanazwa.workers.dev
-      const WORKER_URL = "https://fc-stats.fifa-21.workers.dev/";
+      const WORKER_URL = "https://fc-stats.fifa-21.workers.dev";
       const NICK = "Zborson";
       // ========================
 
@@ -4199,6 +4248,64 @@
           });
         });
 
+        const SORT = { map: { k: "mecze", d: -1 }, hist: { k: "data", d: -1 } };
+        const sortVal = (m, k) =>
+          k === "wynik"
+            ? +m.rundy_my - +m.rundy_oni
+            : k === "kille"
+              ? +m.kille
+              : k === "data"
+                ? new Date(m.data).getTime()
+                : k === "multi"
+                  ? (+m["3k"] || 0) + 2 * (+m["4k"] || 0) + 3 * (+m["5k"] || 0)
+                  : m[k];
+        function sorted(arr, st) {
+          return [...arr].sort((a, b) => {
+            const x = sortVal(a, st.k),
+              y = sortVal(b, st.k);
+            const ex = x == null || x === "",
+              ey = y == null || y === "";
+            if (ex || ey) return ex - ey;
+            const nx = +x,
+              ny = +y;
+            return (
+              (isNaN(nx) || isNaN(ny)
+                ? String(x).localeCompare(String(y), "pl")
+                : nx - ny) * st.d
+            );
+          });
+        }
+        const TEXT_KEYS = ["mapa"];
+        for (const t of document.querySelectorAll("table[data-sortable]")) {
+          const id = t.dataset.sortable;
+          const mark = () => {
+            for (const th of t.querySelectorAll("th[data-sort]"))
+              th.setAttribute(
+                "aria-sort",
+                th.dataset.sort === SORT[id].k
+                  ? SORT[id].d > 0
+                    ? "ascending"
+                    : "descending"
+                  : "none",
+              );
+          };
+          for (const th of t.querySelectorAll("th[data-sort]")) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "fc-sort";
+            b.textContent = th.textContent;
+            b.title = "Sortuj";
+            th.replaceChildren(b);
+            b.addEventListener("click", () => {
+              const k = th.dataset.sort;
+              if (SORT[id].k === k) SORT[id].d *= -1;
+              else SORT[id] = { k, d: TEXT_KEYS.includes(k) ? 1 : -1 };
+              mark();
+              runDraw(id === "map" ? "maptable" : "rows");
+            });
+          }
+          mark();
+        }
         dash.draw("maptable", (tb) => {
           const d = dash.data("mapy_tab");
           tb.replaceChildren();
@@ -4209,7 +4316,7 @@
               d.status === "error" ? "Nie udało się wczytać map." : "—";
             return;
           }
-          d.data.forEach((m) => {
+          sorted(d.data, SORT.map).forEach((m) => {
             const tr = tb.insertRow();
             tr.dataset.key = encodeURIComponent(m.mapa);
             const td = (t, c) => {
@@ -4510,53 +4617,56 @@
           const mp =
               document.querySelector('[data-draw="mapsel"]')?.value || "",
             rs = document.querySelector("#fc-res")?.value || "";
-          d.data
-            .filter((m) => (!mp || m.mapa === mp) && (!rs || m.wynik === rs))
-            .forEach((m) => {
-              const tr = tb.insertRow();
-              tr.dataset.key = m.mecz;
-              const td = (t, c) => {
-                const x = tr.insertCell();
-                x.textContent = t;
-                if (c) x.className = c;
-                return x;
-              };
-              td(dt(m.data));
-              td(m.mapa);
-              td(
-                m.wynik + " " + m.rundy_my + ":" + m.rundy_oni,
-                m.wynik === "W" ? "fc-w" : "fc-l",
-              );
-              td(`${m.kille} / ${m.smierci} / ${m.asysty}`);
-              td(pl(m.kd));
-              td(pl(m.kr));
-              td(pl(m.adr));
-              td(m.hs_proc + "%");
-              td(m.mvp);
-              td(
-                [
-                  +m["5k"] ? m["5k"] + "×ACE" : "",
-                  +m["4k"] ? m["4k"] + "×4K" : "",
-                  +m["3k"] ? m["3k"] + "×3K" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ") || "–",
-              );
-              td(m.elo ?? "");
-              const e = N(m.elo_zmiana);
-              td(
-                e == null ? "" : sg(e),
-                e == null ? "" : e > 0 ? "fc-w" : "fc-l",
-              );
-              const c = tr.insertCell();
-              if (/^https:\/\//.test(m.link)) {
-                const a = mk("a", null, "Otwórz");
-                a.href = m.link;
-                a.target = "_blank";
-                a.rel = "noopener";
-                c.append(a);
-              }
-            });
+          sorted(
+            d.data.filter(
+              (m) => (!mp || m.mapa === mp) && (!rs || m.wynik === rs),
+            ),
+            SORT.hist,
+          ).forEach((m) => {
+            const tr = tb.insertRow();
+            tr.dataset.key = m.mecz;
+            const td = (t, c) => {
+              const x = tr.insertCell();
+              x.textContent = t;
+              if (c) x.className = c;
+              return x;
+            };
+            td(dt(m.data));
+            td(m.mapa);
+            td(
+              m.rundy_my + ":" + m.rundy_oni,
+              m.wynik === "W" ? "fc-w" : "fc-l",
+            );
+            td(`${m.kille} / ${m.smierci} / ${m.asysty}`);
+            td(pl(m.kd));
+            td(pl(m.kr));
+            td(pl(m.adr));
+            td(m.hs_proc + "%");
+            td(m.mvp);
+            td(
+              [
+                +m["5k"] ? m["5k"] + "×ACE" : "",
+                +m["4k"] ? m["4k"] + "×4K" : "",
+                +m["3k"] ? m["3k"] + "×3K" : "",
+              ]
+                .filter(Boolean)
+                .join(" ") || "–",
+            );
+            td(m.elo ?? "");
+            const e = N(m.elo_zmiana);
+            td(
+              e == null ? "" : sg(e),
+              e == null ? "" : e > 0 ? "fc-w" : "fc-l",
+            );
+            const c = tr.insertCell();
+            if (/^https:\/\//.test(m.link)) {
+              const a = mk("a", null, "Otwórz");
+              a.href = m.link;
+              a.target = "_blank";
+              a.rel = "noopener";
+              c.append(a);
+            }
+          });
         });
       }
 
