@@ -1,0 +1,4569 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zborson – statystyki FACEIT CS2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --color-bg: #f6f6f4;
+        --color-panel: #fff;
+        --color-fg: #17181a;
+        --color-fg-muted: #5f6368;
+        --color-border-line: #e3e3df;
+        --color-ok: #1a8f4a;
+        --color-bad: #d23a2f;
+        --font-anthropic-sans:
+          "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-anthropic-serif: "Fraunces", Georgia, serif;
+        --cds-font-size-caption: 13px;
+        --cds-font-size-body: 16px;
+        --cds-font-size-heading: 19px;
+        --cds-font-size-title: 40px;
+        --cds-font-weight-medium: 600;
+        --cds-gap-xs: 4px;
+        --cds-gap-sm: 8px;
+        --cds-gap-md: 12px;
+        --cds-gap-lg: 20px;
+        --cds-gap-xl: 32px;
+        --cds-pad-sm: 8px;
+        --cds-pad-md: 14px;
+        --cds-pad-lg: 20px;
+        --cds-radius: 10px;
+        --cds-chart-grid: #ececea;
+        --cds-chart-axis: #c9c9c5;
+        --cds-chart-reference: #8a8a86;
+        --cds-chart-muted: #b9b9b4;
+        --cds-text-secondary: #5f6368;
+        --cds-surface-popover: #fff;
+        --cds-border: #dcdcd8;
+        --cds-shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --color-bg: #121315;
+          --color-panel: #1b1c1f;
+          --color-fg: #ececec;
+          --color-fg-muted: #a2a4a8;
+          --color-border-line: #2c2d31;
+          --color-ok: #3ccf74;
+          --color-bad: #ff6b5e;
+          --cds-chart-grid: #26272b;
+          --cds-chart-axis: #3a3b40;
+          --cds-chart-reference: #8d8f94;
+          --cds-chart-muted: #4a4b50;
+          --cds-text-secondary: #a2a4a8;
+          --cds-surface-popover: #232428;
+          --cds-border: #35363b;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-fg);
+        font: 16px/1.5 var(--font-anthropic-sans);
+        overflow-x: clip;
+      }
+      main {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+      .dash-select {
+        font: inherit;
+        font-size: 16px;
+        min-height: 40px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--color-border-line);
+        background-color: var(--color-panel);
+        color: var(--color-fg);
+      }
+      .dash-skeleton {
+        color: transparent !important;
+        background: var(--cds-chart-grid);
+        border-radius: 6px;
+      }
+      .fc-statusbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      .fc-status {
+        color: var(--color-fg-muted);
+      }
+      .fc-status.fc-bad {
+        color: var(--color-bad);
+      }
+      #fc-reload {
+        font: inherit;
+        font-size: 13px;
+        min-height: 36px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid #ff5500;
+        background: transparent;
+        color: #ff5500;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid #ff5500;
+        outline-offset: 2px;
+      }
+      .fc-foot {
+        color: var(--color-fg-muted);
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      .fc {
+        --acc: #ff5500;
+        display: grid;
+        gap: var(--cds-gap-lg);
+        font-family: var(--font-anthropic-sans);
+      }
+      .fc-card {
+        background: var(--color-panel);
+        border: 1px solid var(--color-border-line);
+        border-radius: var(--cds-radius);
+        padding: var(--cds-pad-lg);
+        min-width: 0;
+      }
+      .fc-hero {
+        display: flex;
+        gap: var(--cds-gap-lg);
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .fc-lvl {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 4px solid var(--acc);
+        display: grid;
+        place-items: center;
+        font: 400 32px var(--font-anthropic-serif);
+        color: var(--acc);
+        flex: none;
+      }
+      .fc-name {
+        margin: 0;
+        font: 400 var(--cds-font-size-title)/1.05 var(--font-anthropic-serif);
+      }
+      .fc-sub {
+        color: var(--color-fg-muted);
+        margin: 4px 0 0;
+      }
+      .fc-elo {
+        margin-left: auto;
+        text-align: right;
+      }
+      .fc-elo b {
+        display: block;
+        font: 400 44px/1 var(--font-anthropic-serif);
+        color: var(--acc);
+        font-variant-numeric: tabular-nums;
+      }
+      .fc-take {
+        font-size: var(--cds-font-size-heading);
+        margin: 0;
+        max-width: 70ch;
+      }
+      .fc-h {
+        font-size: var(--cds-font-size-heading);
+        font-weight: var(--cds-font-weight-medium);
+        margin: 0 0 4px;
+      }
+      .fc-note {
+        color: var(--color-fg-muted);
+        font-size: var(--cds-font-size-caption);
+        margin: 0 0 var(--cds-gap-md);
+      }
+      .fc-kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: var(--cds-gap-md);
+      }
+      .fc-k span {
+        display: block;
+        color: var(--color-fg-muted);
+        font-size: var(--cds-font-size-caption);
+      }
+      .fc-k b {
+        display: block;
+        font: 400 28px/1.15 var(--font-anthropic-serif);
+        font-variant-numeric: tabular-nums;
+        min-height: 32px;
+      }
+      .fc-k small {
+        display: block;
+        color: var(--color-fg-muted);
+        font-size: var(--cds-font-size-caption);
+        min-height: 16px;
+      }
+      .fc-two {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+        gap: var(--cds-gap-lg);
+      }
+      .fc-chart {
+        position: relative;
+        min-height: 240px;
+      }
+      .fc-chart svg {
+        display: block;
+        width: 100%;
+      }
+      .fc-chart text {
+        fill: var(--cds-text-secondary);
+        font-size: 12px;
+      }
+      .fc-tip {
+        position: absolute;
+        pointer-events: none;
+        background: var(--cds-surface-popover);
+        border: 1px solid var(--cds-border);
+        box-shadow: var(--cds-shadow-popover);
+        border-radius: 6px;
+        padding: 6px 9px;
+        font-size: 13px;
+        white-space: nowrap;
+        z-index: 2;
+      }
+      .fc-bar {
+        height: 10px;
+        border-radius: 3px;
+        background: var(--cds-chart-grid);
+        overflow: hidden;
+        min-width: 50px;
+      }
+      .fc-bar i {
+        display: block;
+        height: 100%;
+      }
+      .fc-adv {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: var(--cds-gap-lg);
+      }
+      .fc-adv h3 {
+        font-size: var(--cds-font-size-body);
+        font-weight: var(--cds-font-weight-medium);
+        margin: 0 0 8px;
+      }
+      .fc-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 64px;
+        gap: 2px 10px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .fc-row span {
+        font-size: 14px;
+      }
+      .fc-row b {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .fc-row .fc-bar {
+        grid-column: 1/3;
+      }
+      .fc-row small {
+        grid-column: 1/3;
+        color: var(--color-fg-muted);
+        font-size: var(--cds-font-size-caption);
+      }
+      .fc-tw {
+        overflow-x: auto;
+      }
+      .fc-t {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        font-size: 14px;
+      }
+      .fc-t th,
+      .fc-t td {
+        padding: 7px 8px;
+        border-bottom: 1px solid var(--color-border-line);
+        text-align: right;
+        white-space: nowrap;
+      }
+      .fc-t th:first-child,
+      .fc-t td:first-child {
+        text-align: left;
+      }
+      .fc-t th {
+        color: var(--color-fg-muted);
+        font-weight: var(--cds-font-weight-medium);
+        font-size: var(--cds-font-size-caption);
+      }
+      .fc-hist th:nth-child(-n + 3),
+      .fc-hist td:nth-child(-n + 3) {
+        text-align: left;
+      }
+      .fc-w {
+        color: var(--color-ok);
+        font-weight: 600;
+      }
+      .fc-l {
+        color: var(--color-bad);
+        font-weight: 600;
+      }
+      .fc-t a {
+        color: var(--acc);
+      }
+      .fc-wr {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+      .fc-wr .fc-bar {
+        width: 70px;
+      }
+      .fc-ctl {
+        display: flex;
+        gap: var(--cds-gap-md);
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: var(--cds-gap-md);
+      }
+      .fc-form {
+        display: flex;
+        gap: 3px;
+        flex-wrap: wrap;
+      }
+      .fc-form i {
+        width: 22px;
+        height: 22px;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        font: 600 11px var(--font-anthropic-sans);
+        color: #fff;
+        font-style: normal;
+      }
+      .fc-pills {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .fc-pills button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        min-height: 36px;
+        border-radius: 999px;
+        border: 1px solid var(--color-border-line);
+        background: transparent;
+        color: var(--color-fg);
+        cursor: pointer;
+      }
+      .fc-pills button[aria-pressed="true"] {
+        background: var(--acc);
+        border-color: var(--acc);
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="fc">
+        <section class="fc-hero" id="profil" data-embeddable>
+          <div
+            class="fc-lvl dash-skeleton"
+            data-draw="lvl"
+            data-source="profil"
+            data-field="poziom"
+            data-row="0"
+          >
+            —
+          </div>
+          <div>
+            <h1 class="fc-name">Zborson</h1>
+            <p class="fc-sub">
+              CS2 5v5 ·
+              <span
+                data-draw="region"
+                data-source="profil"
+                data-field="region"
+                data-row="0"
+                >—</span
+              >
+              ·
+              <span
+                data-draw="kraj"
+                data-source="profil"
+                data-field="kraj"
+                data-row="0"
+                >—</span
+              >
+              · na FACEIT od 9 czerwca 2015
+            </p>
+          </div>
+          <div class="fc-elo">
+            <span class="fc-sub">Aktualne ELO</span
+            ><b
+              class="dash-skeleton"
+              data-draw="elo"
+              data-source="profil"
+              data-field="elo"
+              data-row="0"
+              >—</b
+            >
+          </div>
+        </section>
+
+        <div class="fc-statusbar">
+          <span id="fc-status" class="fc-status">Wczytuję dane z FACEIT…</span
+          ><button type="button" id="fc-reload">Odśwież</button>
+        </div>
+
+        <p class="fc-take" id="podsumowanie">
+          W ostatnich
+          <b
+            data-draw="t-n"
+            data-source="ostatnie30"
+            data-field="mecze"
+            data-row="0"
+            >—</b
+          >
+          meczach wygrałeś
+          <b
+            data-draw="t-w"
+            data-source="ostatnie30"
+            data-field="wygrane"
+            data-row="0"
+            >—</b
+          >, a ELO zmieniło się o
+          <b
+            data-draw="t-e"
+            data-source="ostatnie30"
+            data-field="elo_zmiana"
+            data-row="0"
+            >—</b
+          >. Najlepiej idzie Ci na
+          <b data-draw="t-map" data-source="mapy_tab">—</b>.
+        </p>
+
+        <section class="fc-card" id="forma" data-embeddable>
+          <h2 class="fc-h">Forma – ostatnie 30 meczów</h2>
+          <p class="fc-note">
+            Wszystkie liczby tylko z meczów 5v5. K/D to suma zabójstw podzielona
+            przez sumę śmierci, ADR to średnie obrażenia na rundę, K/R to
+            zabójstwa na rundę.
+          </p>
+          <div class="fc-kpis">
+            <div class="fc-k">
+              <span>Procent wygranych</span
+              ><b
+                class="dash-skeleton"
+                data-draw="k-wr"
+                data-source="ostatnie30"
+                data-field="winrate"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>K/D</span
+              ><b
+                class="dash-skeleton"
+                data-draw="k-kd"
+                data-source="ostatnie30"
+                data-field="kd"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>K/R</span
+              ><b
+                class="dash-skeleton"
+                data-draw="k-kr"
+                data-source="ostatnie30"
+                data-field="kr"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>ADR</span
+              ><b
+                class="dash-skeleton"
+                data-draw="k-adr"
+                data-source="ostatnie30"
+                data-field="adr"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>HS%</span
+              ><b
+                class="dash-skeleton"
+                data-draw="k-hs"
+                data-source="ostatnie30"
+                data-field="hs"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>Śr. Z / Ś / A</span
+              ><b
+                class="dash-skeleton"
+                data-draw="k-kda"
+                data-source="ostatnie30"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>MVP na mecz</span
+              ><b
+                class="dash-skeleton"
+                data-draw="k-mvp"
+                data-source="ostatnie30"
+                data-field="mvp_mecz"
+                data-row="0"
+                >—</b
+              >
+            </div>
+          </div>
+          <p class="fc-note" style="margin: var(--cds-gap-md) 0 6px">
+            Ostatnie wyniki (od najnowszego)
+          </p>
+          <div class="fc-form" data-draw="form" data-source="mecze"></div>
+        </section>
+
+        <section class="fc-card" id="trend" data-embeddable>
+          <h2 class="fc-h">Trend formy – średnia z 10 meczów</h2>
+          <p class="fc-note">
+            Każdy punkt to średnia z 10 meczów kończących się w danym meczu, od
+            najstarszego do najnowszego. Linia przerywana to Twoja średnia ze
+            100 meczów.
+          </p>
+          <div
+            class="fc-ctl fc-pills"
+            id="fc-metric"
+            role="group"
+            aria-label="Statystyka"
+          >
+            <button type="button" data-m="kd" aria-pressed="true">K/D</button>
+            <button type="button" data-m="adr" aria-pressed="false">ADR</button>
+            <button type="button" data-m="hs_proc" aria-pressed="false">
+              HS%
+            </button>
+            <button type="button" data-m="kille" aria-pressed="false">
+              Zabójstwa
+            </button>
+            <button type="button" data-m="win" aria-pressed="false">
+              Winrate
+            </button>
+          </div>
+          <div
+            class="fc-chart"
+            data-draw="trendchart"
+            data-source="mecze"
+          ></div>
+        </section>
+
+        <div class="fc-two">
+          <section class="fc-card" id="elo-wykres" data-embeddable>
+            <h2 class="fc-h">ELO mecz po meczu</h2>
+            <p class="fc-note">
+              Mecze z zapisanym ELO; najedź na punkt po szczegóły. Linia
+              przerywana to próg 10 poziomu (2001 ELO).
+            </p>
+            <div
+              class="fc-chart"
+              data-draw="elochart"
+              data-source="mecze"
+            ></div>
+          </section>
+          <section class="fc-card" id="rekordy" data-embeddable>
+            <h2 class="fc-h">Rekordy z ostatnich 100 meczów</h2>
+            <p class="fc-note">Najlepsze pojedyncze mecze i serie.</p>
+            <div class="fc-kpis">
+              <div class="fc-k">
+                <span>Najwięcej zabójstw</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="r-k"
+                  data-source="rekordy"
+                  data-field="max_kille"
+                  data-row="0"
+                  >—</b
+                ><small data-draw="r-k2">—</small>
+              </div>
+              <div class="fc-k">
+                <span>Najwyższy ADR</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="r-adr"
+                  data-source="rekordy"
+                  data-field="max_adr"
+                  data-row="0"
+                  >—</b
+                ><small data-draw="r-adr2">—</small>
+              </div>
+              <div class="fc-k">
+                <span>Najlepsze K/D</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="r-kd"
+                  data-source="rekordy"
+                  data-field="max_kd"
+                  data-row="0"
+                  >—</b
+                ><small data-draw="r-kd2">—</small>
+              </div>
+              <div class="fc-k">
+                <span>Seria wygranych</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="r-ws"
+                  data-source="rekordy"
+                  data-field="seria_w"
+                  data-row="0"
+                  >—</b
+                ><small>najdłuższa</small>
+              </div>
+              <div class="fc-k">
+                <span>Seria porażek</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="r-ls"
+                  data-source="rekordy"
+                  data-field="seria_p"
+                  data-row="0"
+                  >—</b
+                ><small>najdłuższa</small>
+              </div>
+              <div class="fc-k">
+                <span>Obecna seria</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="r-cur"
+                  data-source="rekordy"
+                  data-field="seria_teraz"
+                  data-row="0"
+                  >—</b
+                ><small>&nbsp;</small>
+              </div>
+              <div class="fc-k">
+                <span>3K / 4K / ACE</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="r-multi"
+                  data-source="rekordy"
+                  >—</b
+                ><small>łącznie</small>
+              </div>
+              <div class="fc-k">
+                <span>Bilans ELO</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="r-elo"
+                  data-source="rekordy"
+                  data-field="elo_bilans"
+                  data-row="0"
+                  >—</b
+                ><small>mecze z zapisanym ELO</small>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="fc-card" id="kariera" data-embeddable>
+          <h2 class="fc-h">Cała kariera w CS2 (5v5)</h2>
+          <p class="fc-note">
+            Wszystkie mecze 5v5 w matchmakingu FACEIT od premiery CS2.
+          </p>
+          <div class="fc-kpis">
+            <div class="fc-k">
+              <span>Mecze</span
+              ><b
+                class="dash-skeleton"
+                data-draw="c-n"
+                data-source="profil"
+                data-field="mecze"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>Procent wygranych</span
+              ><b
+                class="dash-skeleton"
+                data-draw="c-wr"
+                data-source="kariera"
+                data-field="winrate"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>K/D</span
+              ><b
+                class="dash-skeleton"
+                data-draw="c-kd"
+                data-source="kariera"
+                data-field="kd"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>ADR</span
+              ><b
+                class="dash-skeleton"
+                data-draw="c-adr"
+                data-source="profil"
+                data-field="adr"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>HS%</span
+              ><b
+                class="dash-skeleton"
+                data-draw="c-hs"
+                data-source="kariera"
+                data-field="hs"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>Śr. zabójstw</span
+              ><b
+                class="dash-skeleton"
+                data-draw="c-ak"
+                data-source="kariera"
+                data-field="sr_kille"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>Zabójstwa</span
+              ><b
+                class="dash-skeleton"
+                data-draw="c-k"
+                data-source="profil"
+                data-field="kille"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>Asysty</span
+              ><b
+                class="dash-skeleton"
+                data-draw="c-a"
+                data-source="profil"
+                data-field="asysty"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>MVP</span
+              ><b
+                class="dash-skeleton"
+                data-draw="c-mvp"
+                data-source="profil"
+                data-field="mvp"
+                data-row="0"
+                >—</b
+              >
+            </div>
+            <div class="fc-k">
+              <span>3K / 4K / ACE</span
+              ><b class="dash-skeleton" data-draw="c-multi" data-source="profil"
+                >—</b
+              >
+            </div>
+          </div>
+        </section>
+
+        <section class="fc-card" id="szczegoly" data-embeddable>
+          <h2 class="fc-h">Szczegółowe statystyki z całej kariery</h2>
+          <p class="fc-note">
+            Wejścia, clutche, granaty i AWP – liczone ze wszystkich rund, w
+            których FACEIT zbierał rozszerzone statystyki.
+          </p>
+          <div class="fc-adv" data-draw="adv" data-source="zaawansowane"></div>
+        </section>
+
+        <section class="fc-card" id="mapy" data-embeddable>
+          <h2 class="fc-h">Statystyki na mapach</h2>
+          <p class="fc-note">
+            Cała kariera 5v5 i osobno ostatnie 100 meczów. Entry to odsetek
+            wygranych pierwszych pojedynków, flash to odsetek flashy, które
+            kogoś oślepiły.
+          </p>
+          <div class="fc-tw">
+            <table class="fc-t" data-source="mapy_tab" data-row-key="mapa">
+              <thead>
+                <tr>
+                  <th data-field="mapa">Mapa</th>
+                  <th data-field="mecze">Mecze</th>
+                  <th data-field="winrate">Winrate</th>
+                  <th data-field="kd">K/D</th>
+                  <th data-field="adr">ADR</th>
+                  <th data-field="hs">HS%</th>
+                  <th data-field="entry">Entry</th>
+                  <th data-field="clutch1v1">1v1</th>
+                  <th data-field="flash">Flash</th>
+                  <th data-field="ost_mecze">Ost. 100: mecze</th>
+                  <th data-field="ost_winrate">Ost. 100: winrate</th>
+                  <th data-field="ost_elo">Ost. 100: ELO</th>
+                </tr>
+              </thead>
+              <tbody data-draw="maptable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="fc-card" id="historia" data-embeddable>
+          <h2 class="fc-h">Historia ostatnich 100 meczów</h2>
+          <div class="fc-ctl">
+            <select
+              class="dash-select"
+              data-draw="mapsel"
+              aria-label="Mapa"
+              data-source="mecze"
+            ></select>
+            <select class="dash-select" id="fc-res" aria-label="Wynik">
+              <option value="">Wszystkie wyniki</option>
+              <option value="W">Tylko wygrane</option>
+              <option value="P">Tylko przegrane</option>
+            </select>
+          </div>
+          <div class="fc-tw">
+            <table class="fc-t fc-hist" data-source="mecze" data-row-key="mecz">
+              <thead>
+                <tr>
+                  <th data-field="data">Data</th>
+                  <th data-field="mapa">Mapa</th>
+                  <th data-field="wynik">Wynik</th>
+                  <th>Z / Ś / A</th>
+                  <th data-field="kd">K/D</th>
+                  <th data-field="kr">K/R</th>
+                  <th data-field="adr">ADR</th>
+                  <th data-field="hs_proc">HS%</th>
+                  <th data-field="mvp">MVP</th>
+                  <th>Multi</th>
+                  <th data-field="elo">ELO</th>
+                  <th data-field="elo_zmiana">±</th>
+                  <th>Pokój</th>
+                </tr>
+              </thead>
+              <tbody data-draw="rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <p class="fc-foot">
+        Dane: FACEIT (oficjalne API). Strona nie jest powiązana z FACEIT.
+      </p>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+    <script>
+      const SNAP = {
+        profil: [
+          {
+            nick: "Zborson",
+            kraj: "Polska",
+            poziom: "10",
+            elo: "2156",
+            region: "EU",
+            czlonek_od: "2015-06-09",
+            mecze: "761",
+            wygrane: "391",
+            kille: "13627",
+            smierci: "12426",
+            asysty: "4132",
+            mvp: "1875",
+            hs: "5609",
+            k3: "778",
+            k4: "172",
+            ace: "12",
+            adr: "84.87",
+            obrazenia: "1183573",
+            rundy: "13946",
+            kille_rozsz: "10854",
+            entry_wygrane: "1731",
+            entry_proby: "3301",
+            clutch1v1_wygrane: "153",
+            clutch1v1_proby: "369",
+            clutch1v2_wygrane: "80",
+            clutch1v2_proby: "373",
+            oslepieni_wrogowie: "2445",
+            flash_udane: "1681",
+            flash_rzucone: "3669",
+            obrazenia_granaty: "55756",
+            granaty_rzucone: "4460",
+            granaty_udane: "1595",
+            kille_snajperka: "616",
+          },
+        ],
+        mecze: [
+          {
+            mecz: "100",
+            data: "2026-12-15T19:55:09Z",
+            mapa: "Cache",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "3",
+            kille: "10",
+            smierci: "10",
+            asysty: "4",
+            mvp: "1",
+            hs: "3",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "1",
+            kr: "0.62",
+            hs_proc: "30",
+            adr: "60.9",
+            elo: "2156",
+            elo_zmiana: "25",
+            link: "https://www.faceit.com/pl/cs2/room/1-41faed55-f223-4984-851b-60836e2a16d6",
+          },
+          {
+            mecz: "99",
+            data: "2026-12-15T19:06:14Z",
+            mapa: "Dust 2",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "6",
+            kille: "14",
+            smierci: "11",
+            asysty: "7",
+            mvp: "1",
+            hs: "6",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.27",
+            kr: "0.74",
+            hs_proc: "43",
+            adr: "77.1",
+            elo: "2131",
+            elo_zmiana: "12",
+            link: "https://www.faceit.com/pl/cs2/room/1-6db324f4-ea24-4b31-a49d-0d1195cf9b50",
+          },
+          {
+            mecz: "98",
+            data: "2026-12-15T18:31:06Z",
+            mapa: "Anubis",
+            wynik: "P",
+            rundy_my: "17",
+            rundy_oni: "19",
+            kille: "31",
+            smierci: "24",
+            asysty: "8",
+            mvp: "4",
+            hs: "8",
+            "3k": "3",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.29",
+            kr: "0.86",
+            hs_proc: "26",
+            adr: "87.9",
+            elo: "2119",
+            elo_zmiana: "-13",
+            link: "https://www.faceit.com/pl/cs2/room/1-72cad089-a941-454b-8424-8985e242fa99",
+          },
+          {
+            mecz: "97",
+            data: "2026-12-15T17:22:18Z",
+            mapa: "Mirage",
+            wynik: "P",
+            rundy_my: "3",
+            rundy_oni: "13",
+            kille: "4",
+            smierci: "13",
+            asysty: "4",
+            mvp: "0",
+            hs: "1",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.31",
+            kr: "0.25",
+            hs_proc: "25",
+            adr: "52",
+            elo: "2132",
+            elo_zmiana: "-18",
+            link: "https://www.faceit.com/pl/cs2/room/1-a9952795-977e-4b7a-8c86-e8e3110e7828",
+          },
+          {
+            mecz: "96",
+            data: "2026-12-15T16:44:27Z",
+            mapa: "Anubis",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "10",
+            kille: "18",
+            smierci: "14",
+            asysty: "6",
+            mvp: "2",
+            hs: "4",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.29",
+            kr: "0.78",
+            hs_proc: "22",
+            adr: "70.4",
+            elo: "2150",
+            elo_zmiana: "25",
+            link: "https://www.faceit.com/pl/cs2/room/1-a10154f3-7729-4fbc-8777-336cb7d6f9a2",
+          },
+          {
+            mecz: "95",
+            data: "2026-12-15T00:49:12Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "6",
+            kille: "9",
+            smierci: "13",
+            asysty: "4",
+            mvp: "1",
+            hs: "3",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.69",
+            kr: "0.47",
+            hs_proc: "33",
+            adr: "56.2",
+            elo: "2125",
+            elo_zmiana: "25",
+            link: "https://www.faceit.com/pl/cs2/room/1-3647dd5e-1c59-4bfe-8431-e2600be3c5cc",
+          },
+          {
+            mecz: "94",
+            data: "2026-12-15T00:08:17Z",
+            mapa: "Nuke",
+            wynik: "P",
+            rundy_my: "4",
+            rundy_oni: "13",
+            kille: "11",
+            smierci: "14",
+            asysty: "5",
+            mvp: "0",
+            hs: "5",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.79",
+            kr: "0.65",
+            hs_proc: "45",
+            adr: "93",
+            elo: "2100",
+            elo_zmiana: "-25",
+            link: "https://www.faceit.com/pl/cs2/room/1-76eef5e6-7891-413c-b118-3194b8bbf5df",
+          },
+          {
+            mecz: "93",
+            data: "2026-12-14T23:28:01Z",
+            mapa: "Dust 2",
+            wynik: "P",
+            rundy_my: "6",
+            rundy_oni: "13",
+            kille: "7",
+            smierci: "17",
+            asysty: "6",
+            mvp: "0",
+            hs: "4",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.41",
+            kr: "0.37",
+            hs_proc: "57",
+            adr: "74.5",
+            elo: "2125",
+            elo_zmiana: "-8",
+            link: "https://www.faceit.com/pl/cs2/room/1-488cd9cb-7ea6-4f23-b851-38915caec2cd",
+          },
+          {
+            mecz: "92",
+            data: "2026-12-13T20:04:11Z",
+            mapa: "Nuke",
+            wynik: "W",
+            rundy_my: "22",
+            rundy_oni: "19",
+            kille: "37",
+            smierci: "30",
+            asysty: "7",
+            mvp: "3",
+            hs: "9",
+            "3k": "3",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.23",
+            kr: "0.9",
+            hs_proc: "24",
+            adr: "94.5",
+            elo: "2133",
+            elo_zmiana: "24",
+            link: "https://www.faceit.com/pl/cs2/room/1-6ab5d2af-4d26-4890-bf4d-ccb703c99f22",
+          },
+          {
+            mecz: "91",
+            data: "2026-12-13T18:45:26Z",
+            mapa: "Dust 2",
+            wynik: "P",
+            rundy_my: "11",
+            rundy_oni: "13",
+            kille: "12",
+            smierci: "18",
+            asysty: "3",
+            mvp: "3",
+            hs: "5",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.67",
+            kr: "0.5",
+            hs_proc: "42",
+            adr: "56.6",
+            elo: "2109",
+            elo_zmiana: "-30",
+            link: "https://www.faceit.com/pl/cs2/room/1-a8856ec5-cc95-4acb-babb-956ec1605e63",
+          },
+          {
+            mecz: "90",
+            data: "2026-12-13T16:55:38Z",
+            mapa: "Anubis",
+            wynik: "W",
+            rundy_my: "16",
+            rundy_oni: "13",
+            kille: "20",
+            smierci: "22",
+            asysty: "8",
+            mvp: "4",
+            hs: "9",
+            "3k": "3",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.91",
+            kr: "0.69",
+            hs_proc: "45",
+            adr: "79.4",
+            elo: "2139",
+            elo_zmiana: "25",
+            link: "https://www.faceit.com/pl/cs2/room/1-2badde37-5d10-4bf6-9965-9f4531c2d05e",
+          },
+          {
+            mecz: "89",
+            data: "2026-12-12T23:50:12Z",
+            mapa: "Nuke",
+            wynik: "P",
+            rundy_my: "6",
+            rundy_oni: "13",
+            kille: "15",
+            smierci: "16",
+            asysty: "4",
+            mvp: "1",
+            hs: "6",
+            "3k": "0",
+            "4k": "1",
+            "5k": "0",
+            kd: "0.94",
+            kr: "0.79",
+            hs_proc: "40",
+            adr: "79.7",
+            elo: "2114",
+            elo_zmiana: "-25",
+            link: "https://www.faceit.com/pl/cs2/room/1-85fee181-41fc-4528-8ec7-e89ba54ee018",
+          },
+          {
+            mecz: "88",
+            data: "2026-12-12T23:06:02Z",
+            mapa: "Dust 2",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "9",
+            kille: "18",
+            smierci: "16",
+            asysty: "6",
+            mvp: "2",
+            hs: "6",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.12",
+            kr: "0.82",
+            hs_proc: "33",
+            adr: "89.1",
+            elo: "2139",
+            elo_zmiana: "30",
+            link: "https://www.faceit.com/pl/cs2/room/1-a4a6a1a5-f6f0-46e0-8d65-f74b4ad7b8ed",
+          },
+          {
+            mecz: "87",
+            data: "2026-12-12T22:20:50Z",
+            mapa: "Cache",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "9",
+            kille: "15",
+            smierci: "16",
+            asysty: "8",
+            mvp: "2",
+            hs: "6",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.94",
+            kr: "0.68",
+            hs_proc: "40",
+            adr: "85.8",
+            elo: "2109",
+            elo_zmiana: "30",
+            link: "https://www.faceit.com/pl/cs2/room/1-9b9a16b1-4f64-4f92-9de7-46395e9431c9",
+          },
+          {
+            mecz: "86",
+            data: "2026-12-11T23:15:09Z",
+            mapa: "Overpass",
+            wynik: "P",
+            rundy_my: "13",
+            rundy_oni: "16",
+            kille: "26",
+            smierci: "25",
+            asysty: "10",
+            mvp: "2",
+            hs: "10",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.04",
+            kr: "0.9",
+            hs_proc: "38",
+            adr: "97.5",
+            elo: "",
+            elo_zmiana: "",
+            link: "https://www.faceit.com/pl/cs2/room/1-b6751eee-3220-436b-91bb-ec9e50d32cb5",
+          },
+          {
+            mecz: "85",
+            data: "2026-12-11T22:07:31Z",
+            mapa: "Cache",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "8",
+            kille: "11",
+            smierci: "14",
+            asysty: "6",
+            mvp: "1",
+            hs: "1",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.79",
+            kr: "0.52",
+            hs_proc: "9",
+            adr: "64.2",
+            elo: "",
+            elo_zmiana: "",
+            link: "https://www.faceit.com/pl/cs2/room/1-5a2877c0-1153-4b92-8b23-5ada04f3d703",
+          },
+          {
+            mecz: "84",
+            data: "2026-12-11T21:19:24Z",
+            mapa: "Nuke",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "9",
+            kille: "23",
+            smierci: "16",
+            asysty: "5",
+            mvp: "2",
+            hs: "10",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.44",
+            kr: "1.05",
+            hs_proc: "43",
+            adr: "106.7",
+            elo: "",
+            elo_zmiana: "",
+            link: "https://www.faceit.com/pl/cs2/room/1-31562a7f-aa66-4f49-afc4-ea2988a76170",
+          },
+          {
+            mecz: "83",
+            data: "2026-12-11T20:37:09Z",
+            mapa: "Cache",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "10",
+            kille: "21",
+            smierci: "16",
+            asysty: "4",
+            mvp: "3",
+            hs: "9",
+            "3k": "0",
+            "4k": "1",
+            "5k": "0",
+            kd: "1.31",
+            kr: "0.91",
+            hs_proc: "43",
+            adr: "92.3",
+            elo: "",
+            elo_zmiana: "",
+            link: "https://www.faceit.com/pl/cs2/room/1-8d4aaada-0127-4248-830e-6dac719e6be1",
+          },
+          {
+            mecz: "82",
+            data: "2026-12-11T19:46:15Z",
+            mapa: "Cache",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "5",
+            kille: "20",
+            smierci: "12",
+            asysty: "3",
+            mvp: "2",
+            hs: "8",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.67",
+            kr: "1.11",
+            hs_proc: "40",
+            adr: "112.1",
+            elo: "",
+            elo_zmiana: "",
+            link: "https://www.faceit.com/pl/cs2/room/1-e7ef4c86-6dcf-4db8-8752-8ee288c814f3",
+          },
+          {
+            mecz: "81",
+            data: "2026-12-11T16:53:57Z",
+            mapa: "Mirage",
+            wynik: "P",
+            rundy_my: "4",
+            rundy_oni: "13",
+            kille: "9",
+            smierci: "16",
+            asysty: "2",
+            mvp: "0",
+            hs: "6",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.56",
+            kr: "0.53",
+            hs_proc: "67",
+            adr: "77.2",
+            elo: "",
+            elo_zmiana: "",
+            link: "https://www.faceit.com/pl/cs2/room/1-f9e9b26d-2069-40f1-a54c-e847bf1ef82d",
+          },
+          {
+            mecz: "80",
+            data: "2026-12-11T16:11:36Z",
+            mapa: "Dust 2",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "8",
+            kille: "14",
+            smierci: "17",
+            asysty: "9",
+            mvp: "2",
+            hs: "8",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.82",
+            kr: "0.67",
+            hs_proc: "57",
+            adr: "86.9",
+            elo: "",
+            elo_zmiana: "",
+            link: "https://www.faceit.com/pl/cs2/room/1-e0687f41-4dc0-4baa-b53f-d8bc634d351b",
+          },
+          {
+            mecz: "79",
+            data: "2026-12-10T23:27:31Z",
+            mapa: "Ancient",
+            wynik: "P",
+            rundy_my: "13",
+            rundy_oni: "16",
+            kille: "13",
+            smierci: "26",
+            asysty: "9",
+            mvp: "2",
+            hs: "5",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.5",
+            kr: "0.45",
+            hs_proc: "38",
+            adr: "60.7",
+            elo: "",
+            elo_zmiana: "",
+            link: "https://www.faceit.com/pl/cs2/room/1-05065360-ba25-4985-abee-dd95fff8cbb6",
+          },
+          {
+            mecz: "78",
+            data: "2026-12-10T19:06:40Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "10",
+            kille: "12",
+            smierci: "15",
+            asysty: "11",
+            mvp: "3",
+            hs: "3",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.8",
+            kr: "0.52",
+            hs_proc: "25",
+            adr: "67.2",
+            elo: "",
+            elo_zmiana: "",
+            link: "https://www.faceit.com/pl/cs2/room/1-fc9deb67-6ad4-48f6-a1f1-ac16f68875dc",
+          },
+          {
+            mecz: "77",
+            data: "2026-12-10T18:23:58Z",
+            mapa: "Inferno",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "10",
+            kille: "16",
+            smierci: "16",
+            asysty: "11",
+            mvp: "1",
+            hs: "8",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "1",
+            kr: "0.7",
+            hs_proc: "50",
+            adr: "81.7",
+            elo: "",
+            elo_zmiana: "",
+            link: "https://www.faceit.com/pl/cs2/room/1-10bd87ed-e807-40cf-acc6-7aaaf688a500",
+          },
+          {
+            mecz: "76",
+            data: "2026-12-07T18:00:16Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "6",
+            kille: "10",
+            smierci: "10",
+            asysty: "3",
+            mvp: "2",
+            hs: "7",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "1",
+            kr: "0.53",
+            hs_proc: "70",
+            adr: "63.7",
+            elo: "2011",
+            elo_zmiana: "25",
+            link: "https://www.faceit.com/pl/cs2/room/1-8fe4cab0-8e30-4abc-b08d-94e3bf08f465",
+          },
+          {
+            mecz: "75",
+            data: "2026-12-07T17:11:29Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "8",
+            kille: "18",
+            smierci: "14",
+            asysty: "5",
+            mvp: "3",
+            hs: "11",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.29",
+            kr: "0.86",
+            hs_proc: "61",
+            adr: "91.5",
+            elo: "1986",
+            elo_zmiana: "34",
+            link: "https://www.faceit.com/pl/cs2/room/1-7db11ca2-411d-4d38-8c63-3ed0d67d1a7f",
+          },
+          {
+            mecz: "74",
+            data: "2026-12-06T00:55:01Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "9",
+            kille: "13",
+            smierci: "13",
+            asysty: "1",
+            mvp: "0",
+            hs: "6",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "1",
+            kr: "0.59",
+            hs_proc: "46",
+            adr: "50.6",
+            elo: "1952",
+            elo_zmiana: "29",
+            link: "https://www.faceit.com/pl/cs2/room/1-6a911c25-e924-4f1f-89fc-975ad8ab248d",
+          },
+          {
+            mecz: "73",
+            data: "2026-12-06T00:13:52Z",
+            mapa: "Ancient",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "4",
+            kille: "12",
+            smierci: "14",
+            asysty: "2",
+            mvp: "1",
+            hs: "3",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.86",
+            kr: "0.71",
+            hs_proc: "25",
+            adr: "62.4",
+            elo: "1923",
+            elo_zmiana: "21",
+            link: "https://www.faceit.com/pl/cs2/room/1-80f26a28-7fdb-4369-8477-737056dc0440",
+          },
+          {
+            mecz: "72",
+            data: "2026-11-18T20:25:13Z",
+            mapa: "Cache",
+            wynik: "P",
+            rundy_my: "8",
+            rundy_oni: "13",
+            kille: "14",
+            smierci: "17",
+            asysty: "3",
+            mvp: "1",
+            hs: "6",
+            "3k": "1",
+            "4k": "1",
+            "5k": "0",
+            kd: "0.82",
+            kr: "0.67",
+            hs_proc: "43",
+            adr: "81.7",
+            elo: "1902",
+            elo_zmiana: "-24",
+            link: "https://www.faceit.com/pl/cs2/room/1-8ee2ac56-f5cc-44ae-9ffb-358aa8aaf95b",
+          },
+          {
+            mecz: "71",
+            data: "2026-11-18T19:46:27Z",
+            mapa: "Inferno",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "6",
+            kille: "14",
+            smierci: "13",
+            asysty: "3",
+            mvp: "2",
+            hs: "9",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.08",
+            kr: "0.74",
+            hs_proc: "64",
+            adr: "76.7",
+            elo: "1926",
+            elo_zmiana: "26",
+            link: "https://www.faceit.com/pl/cs2/room/1-b4f6bec7-3f11-481e-9f28-0b26d7a994cf",
+          },
+          {
+            mecz: "70",
+            data: "2026-11-18T19:04:39Z",
+            mapa: "Ancient",
+            wynik: "W",
+            rundy_my: "22",
+            rundy_oni: "18",
+            kille: "37",
+            smierci: "27",
+            asysty: "17",
+            mvp: "4",
+            hs: "22",
+            "3k": "4",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.37",
+            kr: "0.92",
+            hs_proc: "59",
+            adr: "103.9",
+            elo: "1900",
+            elo_zmiana: "27",
+            link: "https://www.faceit.com/pl/cs2/room/1-54dcb00d-ef4a-483e-821d-53976a48c23f",
+          },
+          {
+            mecz: "69",
+            data: "2026-11-18T17:55:07Z",
+            mapa: "Dust 2",
+            wynik: "P",
+            rundy_my: "7",
+            rundy_oni: "13",
+            kille: "12",
+            smierci: "15",
+            asysty: "2",
+            mvp: "0",
+            hs: "5",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.8",
+            kr: "0.6",
+            hs_proc: "42",
+            adr: "49.4",
+            elo: "1873",
+            elo_zmiana: "-26",
+            link: "https://www.faceit.com/pl/cs2/room/1-8592890b-9137-4617-82cf-87fb235b2bea",
+          },
+          {
+            mecz: "68",
+            data: "2026-11-17T22:53:59Z",
+            mapa: "Ancient",
+            wynik: "P",
+            rundy_my: "5",
+            rundy_oni: "13",
+            kille: "15",
+            smierci: "13",
+            asysty: "6",
+            mvp: "1",
+            hs: "5",
+            "3k": "0",
+            "4k": "1",
+            "5k": "0",
+            kd: "1.15",
+            kr: "0.83",
+            hs_proc: "33",
+            adr: "84.2",
+            elo: "1899",
+            elo_zmiana: "-27",
+            link: "https://www.faceit.com/pl/cs2/room/1-6a40365a-08a8-4950-8008-5cb92380c91a",
+          },
+          {
+            mecz: "67",
+            data: "2026-11-16T21:23:56Z",
+            mapa: "Inferno",
+            wynik: "W",
+            rundy_my: "16",
+            rundy_oni: "14",
+            kille: "22",
+            smierci: "23",
+            asysty: "5",
+            mvp: "2",
+            hs: "5",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.96",
+            kr: "0.73",
+            hs_proc: "23",
+            adr: "80.6",
+            elo: "1898",
+            elo_zmiana: "21",
+            link: "https://www.faceit.com/pl/cs2/room/1-d233bad4-acc5-4322-b899-69bf2dfe092e",
+          },
+          {
+            mecz: "66",
+            data: "2026-11-15T20:10:14Z",
+            mapa: "Anubis",
+            wynik: "P",
+            rundy_my: "9",
+            rundy_oni: "13",
+            kille: "15",
+            smierci: "17",
+            asysty: "4",
+            mvp: "1",
+            hs: "3",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.88",
+            kr: "0.68",
+            hs_proc: "20",
+            adr: "70.3",
+            elo: "1877",
+            elo_zmiana: "-26",
+            link: "https://www.faceit.com/pl/cs2/room/1-2d66d45f-a159-40b0-9355-d5c273839525",
+          },
+          {
+            mecz: "65",
+            data: "2026-11-15T19:30:31Z",
+            mapa: "Inferno",
+            wynik: "P",
+            rundy_my: "10",
+            rundy_oni: "13",
+            kille: "19",
+            smierci: "18",
+            asysty: "7",
+            mvp: "2",
+            hs: "9",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.06",
+            kr: "0.83",
+            hs_proc: "47",
+            adr: "104.7",
+            elo: "1903",
+            elo_zmiana: "-24",
+            link: "https://www.faceit.com/pl/cs2/room/1-d149369f-3541-45ae-b1e1-ec4b0607175d",
+          },
+          {
+            mecz: "64",
+            data: "2026-11-15T17:49:56Z",
+            mapa: "Cache",
+            wynik: "P",
+            rundy_my: "8",
+            rundy_oni: "13",
+            kille: "12",
+            smierci: "19",
+            asysty: "9",
+            mvp: "1",
+            hs: "3",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.63",
+            kr: "0.57",
+            hs_proc: "25",
+            adr: "95",
+            elo: "1927",
+            elo_zmiana: "-26",
+            link: "https://www.faceit.com/pl/cs2/room/1-c53da686-e57f-4159-ba72-9c5b2f07d212",
+          },
+          {
+            mecz: "63",
+            data: "2026-11-15T15:59:13Z",
+            mapa: "Anubis",
+            wynik: "P",
+            rundy_my: "8",
+            rundy_oni: "13",
+            kille: "11",
+            smierci: "18",
+            asysty: "7",
+            mvp: "2",
+            hs: "6",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.61",
+            kr: "0.52",
+            hs_proc: "55",
+            adr: "73.3",
+            elo: "1953",
+            elo_zmiana: "-28",
+            link: "https://www.faceit.com/pl/cs2/room/1-2e43cfc3-12c9-467d-9de9-065adb612cae",
+          },
+          {
+            mecz: "62",
+            data: "2026-11-15T15:12:24Z",
+            mapa: "Mirage",
+            wynik: "P",
+            rundy_my: "7",
+            rundy_oni: "13",
+            kille: "9",
+            smierci: "18",
+            asysty: "5",
+            mvp: "0",
+            hs: "1",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.5",
+            kr: "0.45",
+            hs_proc: "11",
+            adr: "57.8",
+            elo: "1981",
+            elo_zmiana: "-23",
+            link: "https://www.faceit.com/pl/cs2/room/1-3fe99dbc-dcfa-4e41-8727-47da71d4cab8",
+          },
+          {
+            mecz: "61",
+            data: "2026-11-15T01:41:12Z",
+            mapa: "Dust 2",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "7",
+            kille: "18",
+            smierci: "14",
+            asysty: "7",
+            mvp: "3",
+            hs: "9",
+            "3k": "2",
+            "4k": "1",
+            "5k": "0",
+            kd: "1.29",
+            kr: "0.9",
+            hs_proc: "50",
+            adr: "85.4",
+            elo: "2004",
+            elo_zmiana: "26",
+            link: "https://www.faceit.com/pl/cs2/room/1-d74dec77-5ff1-4ff2-b3d0-986b4c1b0e05",
+          },
+          {
+            mecz: "60",
+            data: "2026-11-15T00:52:20Z",
+            mapa: "Inferno",
+            wynik: "W",
+            rundy_my: "16",
+            rundy_oni: "13",
+            kille: "22",
+            smierci: "20",
+            asysty: "5",
+            mvp: "5",
+            hs: "13",
+            "3k": "0",
+            "4k": "1",
+            "5k": "0",
+            kd: "1.1",
+            kr: "0.76",
+            hs_proc: "59",
+            adr: "75.1",
+            elo: "1978",
+            elo_zmiana: "25",
+            link: "https://www.faceit.com/pl/cs2/room/1-1d6d8ea0-e684-402b-9911-f494ad9e3ffd",
+          },
+          {
+            mecz: "59",
+            data: "2026-11-14T23:38:12Z",
+            mapa: "Ancient",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "8",
+            kille: "25",
+            smierci: "15",
+            asysty: "5",
+            mvp: "2",
+            hs: "10",
+            "3k": "1",
+            "4k": "1",
+            "5k": "0",
+            kd: "1.67",
+            kr: "1.19",
+            hs_proc: "40",
+            adr: "123.8",
+            elo: "1953",
+            elo_zmiana: "33",
+            link: "https://www.faceit.com/pl/cs2/room/1-7192bf12-2c2c-4933-b3ec-37b158e3db8d",
+          },
+          {
+            mecz: "58",
+            data: "2026-11-14T22:54:25Z",
+            mapa: "Dust 2",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "10",
+            kille: "20",
+            smierci: "14",
+            asysty: "5",
+            mvp: "5",
+            hs: "8",
+            "3k": "1",
+            "4k": "1",
+            "5k": "0",
+            kd: "1.43",
+            kr: "0.87",
+            hs_proc: "40",
+            adr: "79.7",
+            elo: "1920",
+            elo_zmiana: "26",
+            link: "https://www.faceit.com/pl/cs2/room/1-e95d545c-15c2-474f-92ac-ac22c76122aa",
+          },
+          {
+            mecz: "57",
+            data: "2026-11-14T03:00:26Z",
+            mapa: "Mirage",
+            wynik: "P",
+            rundy_my: "14",
+            rundy_oni: "16",
+            kille: "19",
+            smierci: "21",
+            asysty: "7",
+            mvp: "3",
+            hs: "3",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.9",
+            kr: "0.63",
+            hs_proc: "16",
+            adr: "64.2",
+            elo: "1894",
+            elo_zmiana: "-24",
+            link: "https://www.faceit.com/pl/cs2/room/1-ad305968-476a-423c-852e-80569a5380ea",
+          },
+          {
+            mecz: "56",
+            data: "2026-11-14T01:58:54Z",
+            mapa: "Ancient",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "10",
+            kille: "16",
+            smierci: "17",
+            asysty: "3",
+            mvp: "3",
+            hs: "6",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.94",
+            kr: "0.7",
+            hs_proc: "38",
+            adr: "73.7",
+            elo: "1918",
+            elo_zmiana: "24",
+            link: "https://www.faceit.com/pl/cs2/room/1-79d23467-394a-43c2-b248-f67b168b88df",
+          },
+          {
+            mecz: "55",
+            data: "2026-11-14T01:05:08Z",
+            mapa: "Cache",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "9",
+            kille: "21",
+            smierci: "14",
+            asysty: "3",
+            mvp: "4",
+            hs: "10",
+            "3k": "3",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.5",
+            kr: "0.95",
+            hs_proc: "48",
+            adr: "85.5",
+            elo: "1894",
+            elo_zmiana: "28",
+            link: "https://www.faceit.com/pl/cs2/room/1-7d560d55-1129-425d-b819-b98114bbb771",
+          },
+          {
+            mecz: "54",
+            data: "2026-11-14T00:12:20Z",
+            mapa: "Dust 2",
+            wynik: "P",
+            rundy_my: "10",
+            rundy_oni: "13",
+            kille: "10",
+            smierci: "17",
+            asysty: "7",
+            mvp: "0",
+            hs: "3",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.59",
+            kr: "0.43",
+            hs_proc: "30",
+            adr: "69",
+            elo: "1866",
+            elo_zmiana: "-26",
+            link: "https://www.faceit.com/pl/cs2/room/1-abe920c2-d694-4a8b-9f3e-98ea48b2d615",
+          },
+          {
+            mecz: "53",
+            data: "2026-11-13T23:32:06Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "5",
+            kille: "12",
+            smierci: "12",
+            asysty: "2",
+            mvp: "0",
+            hs: "3",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "1",
+            kr: "0.67",
+            hs_proc: "25",
+            adr: "71.1",
+            elo: "1892",
+            elo_zmiana: "24",
+            link: "https://www.faceit.com/pl/cs2/room/1-61263e75-a317-4446-8b51-fc533a459392",
+          },
+          {
+            mecz: "52",
+            data: "2026-11-13T22:57:51Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "9",
+            kille: "13",
+            smierci: "15",
+            asysty: "11",
+            mvp: "2",
+            hs: "9",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.87",
+            kr: "0.59",
+            hs_proc: "69",
+            adr: "87.2",
+            elo: "1868",
+            elo_zmiana: "27",
+            link: "https://www.faceit.com/pl/cs2/room/1-0b19e27d-6c03-48e4-b601-e31e5a2be85b",
+          },
+          {
+            mecz: "51",
+            data: "2026-11-13T22:16:41Z",
+            mapa: "Ancient",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "6",
+            kille: "21",
+            smierci: "13",
+            asysty: "3",
+            mvp: "3",
+            hs: "7",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.62",
+            kr: "1.11",
+            hs_proc: "33",
+            adr: "105.7",
+            elo: "1841",
+            elo_zmiana: "28",
+            link: "https://www.faceit.com/pl/cs2/room/1-ad6eb387-5578-42e7-9a9b-de333049a060",
+          },
+          {
+            mecz: "50",
+            data: "2026-11-13T21:22:25Z",
+            mapa: "Cache",
+            wynik: "P",
+            rundy_my: "9",
+            rundy_oni: "13",
+            kille: "18",
+            smierci: "18",
+            asysty: "6",
+            mvp: "2",
+            hs: "5",
+            "3k": "1",
+            "4k": "1",
+            "5k": "0",
+            kd: "1",
+            kr: "0.82",
+            hs_proc: "28",
+            adr: "78.1",
+            elo: "1813",
+            elo_zmiana: "-22",
+            link: "https://www.faceit.com/pl/cs2/room/1-4d94d1c0-7056-4cb0-a700-0712ed134f19",
+          },
+          {
+            mecz: "49",
+            data: "2026-11-13T20:32:00Z",
+            mapa: "Cache",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "7",
+            kille: "15",
+            smierci: "9",
+            asysty: "5",
+            mvp: "2",
+            hs: "8",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.67",
+            kr: "0.75",
+            hs_proc: "53",
+            adr: "79.8",
+            elo: "1835",
+            elo_zmiana: "27",
+            link: "https://www.faceit.com/pl/cs2/room/1-b0d8f2ec-7b6f-4eea-9dc0-019186dff825",
+          },
+          {
+            mecz: "48",
+            data: "2026-11-13T19:42:21Z",
+            mapa: "Dust 2",
+            wynik: "P",
+            rundy_my: "9",
+            rundy_oni: "13",
+            kille: "12",
+            smierci: "18",
+            asysty: "5",
+            mvp: "0",
+            hs: "5",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.67",
+            kr: "0.55",
+            hs_proc: "42",
+            adr: "64.8",
+            elo: "1808",
+            elo_zmiana: "-27",
+            link: "https://www.faceit.com/pl/cs2/room/1-f3252aea-af62-41d6-aea7-49d9ef0cd713",
+          },
+          {
+            mecz: "47",
+            data: "2026-11-13T18:48:03Z",
+            mapa: "Ancient",
+            wynik: "P",
+            rundy_my: "8",
+            rundy_oni: "13",
+            kille: "19",
+            smierci: "17",
+            asysty: "7",
+            mvp: "4",
+            hs: "11",
+            "3k": "3",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.12",
+            kr: "0.9",
+            hs_proc: "58",
+            adr: "97.5",
+            elo: "1835",
+            elo_zmiana: "-23",
+            link: "https://www.faceit.com/pl/cs2/room/1-8e87f87c-e819-479f-a5a8-14e33274bf08",
+          },
+          {
+            mecz: "46",
+            data: "2026-11-13T17:54:47Z",
+            mapa: "Dust 2",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "4",
+            kille: "14",
+            smierci: "8",
+            asysty: "8",
+            mvp: "3",
+            hs: "10",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.75",
+            kr: "0.82",
+            hs_proc: "71",
+            adr: "97.1",
+            elo: "1858",
+            elo_zmiana: "27",
+            link: "https://www.faceit.com/pl/cs2/room/1-84afb02f-7335-488d-b880-62fb4316de18",
+          },
+          {
+            mecz: "45",
+            data: "2026-11-13T17:03:46Z",
+            mapa: "Inferno",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "10",
+            kille: "16",
+            smierci: "15",
+            asysty: "3",
+            mvp: "3",
+            hs: "2",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.07",
+            kr: "0.7",
+            hs_proc: "12",
+            adr: "78.6",
+            elo: "1831",
+            elo_zmiana: "26",
+            link: "https://www.faceit.com/pl/cs2/room/1-f79c2e8c-31c1-4d89-a2a8-a60115e2ae4d",
+          },
+          {
+            mecz: "44",
+            data: "2026-11-13T16:14:56Z",
+            mapa: "Anubis",
+            wynik: "P",
+            rundy_my: "11",
+            rundy_oni: "13",
+            kille: "21",
+            smierci: "15",
+            asysty: "11",
+            mvp: "5",
+            hs: "5",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.4",
+            kr: "0.88",
+            hs_proc: "24",
+            adr: "106.8",
+            elo: "1805",
+            elo_zmiana: "-22",
+            link: "https://www.faceit.com/pl/cs2/room/1-6df19662-e00f-4f43-acf2-3254db949662",
+          },
+          {
+            mecz: "43",
+            data: "2026-11-13T15:28:27Z",
+            mapa: "Inferno",
+            wynik: "P",
+            rundy_my: "8",
+            rundy_oni: "13",
+            kille: "8",
+            smierci: "17",
+            asysty: "4",
+            mvp: "1",
+            hs: "2",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.47",
+            kr: "0.38",
+            hs_proc: "25",
+            adr: "40.1",
+            elo: "1827",
+            elo_zmiana: "-32",
+            link: "https://www.faceit.com/pl/cs2/room/1-f7129d3c-3a32-4532-8216-f8161c489d19",
+          },
+          {
+            mecz: "42",
+            data: "2026-11-13T14:43:17Z",
+            mapa: "Cache",
+            wynik: "P",
+            rundy_my: "4",
+            rundy_oni: "13",
+            kille: "15",
+            smierci: "14",
+            asysty: "2",
+            mvp: "1",
+            hs: "1",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.07",
+            kr: "0.88",
+            hs_proc: "7",
+            adr: "82.2",
+            elo: "1859",
+            elo_zmiana: "-28",
+            link: "https://www.faceit.com/pl/cs2/room/1-adb83253-ea45-4eb9-ba69-7b0a156372fc",
+          },
+          {
+            mecz: "41",
+            data: "2026-11-12T23:45:59Z",
+            mapa: "Anubis",
+            wynik: "P",
+            rundy_my: "7",
+            rundy_oni: "13",
+            kille: "16",
+            smierci: "14",
+            asysty: "6",
+            mvp: "5",
+            hs: "6",
+            "3k": "3",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.14",
+            kr: "0.8",
+            hs_proc: "38",
+            adr: "93.6",
+            elo: "1887",
+            elo_zmiana: "-27",
+            link: "https://www.faceit.com/pl/cs2/room/1-ec376bde-361e-492f-a48d-a276278c3a3f",
+          },
+          {
+            mecz: "40",
+            data: "2026-11-12T23:05:19Z",
+            mapa: "Mirage",
+            wynik: "P",
+            rundy_my: "13",
+            rundy_oni: "16",
+            kille: "14",
+            smierci: "20",
+            asysty: "11",
+            mvp: "3",
+            hs: "7",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.7",
+            kr: "0.48",
+            hs_proc: "50",
+            adr: "57.4",
+            elo: "1914",
+            elo_zmiana: "-31",
+            link: "https://www.faceit.com/pl/cs2/room/1-61bacee2-a29d-45a2-8028-1f6b3eb75e23",
+          },
+          {
+            mecz: "39",
+            data: "2026-11-12T18:14:16Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "8",
+            kille: "19",
+            smierci: "15",
+            asysty: "4",
+            mvp: "2",
+            hs: "9",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.27",
+            kr: "0.9",
+            hs_proc: "47",
+            adr: "90.9",
+            elo: "1945",
+            elo_zmiana: "27",
+            link: "https://www.faceit.com/pl/cs2/room/1-3defc9c3-d36c-447d-9a77-12845e4e2593",
+          },
+          {
+            mecz: "38",
+            data: "2026-11-12T03:33:20Z",
+            mapa: "Nuke",
+            wynik: "P",
+            rundy_my: "8",
+            rundy_oni: "13",
+            kille: "12",
+            smierci: "17",
+            asysty: "6",
+            mvp: "2",
+            hs: "3",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.71",
+            kr: "0.57",
+            hs_proc: "25",
+            adr: "67.1",
+            elo: "1918",
+            elo_zmiana: "-15",
+            link: "https://www.faceit.com/pl/cs2/room/1-65910cc4-fc6c-4dc0-8137-abeb739c6864",
+          },
+          {
+            mecz: "37",
+            data: "2026-11-12T02:43:03Z",
+            mapa: "Anubis",
+            wynik: "P",
+            rundy_my: "14",
+            rundy_oni: "16",
+            kille: "23",
+            smierci: "23",
+            asysty: "13",
+            mvp: "4",
+            hs: "6",
+            "3k": "1",
+            "4k": "1",
+            "5k": "0",
+            kd: "1",
+            kr: "0.77",
+            hs_proc: "26",
+            adr: "99.7",
+            elo: "1933",
+            elo_zmiana: "-28",
+            link: "https://www.faceit.com/pl/cs2/room/1-f13b05da-69c2-4e9b-b3a3-9188a2ff1f17",
+          },
+          {
+            mecz: "36",
+            data: "2026-11-12T01:29:06Z",
+            mapa: "Ancient",
+            wynik: "P",
+            rundy_my: "4",
+            rundy_oni: "13",
+            kille: "10",
+            smierci: "16",
+            asysty: "4",
+            mvp: "0",
+            hs: "6",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.62",
+            kr: "0.59",
+            hs_proc: "60",
+            adr: "73.9",
+            elo: "1961",
+            elo_zmiana: "-27",
+            link: "https://www.faceit.com/pl/cs2/room/1-739fb5f5-5f68-4ce0-a644-24d238f67e91",
+          },
+          {
+            mecz: "35",
+            data: "2026-11-11T19:14:56Z",
+            mapa: "Anubis",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "7",
+            kille: "21",
+            smierci: "14",
+            asysty: "6",
+            mvp: "4",
+            hs: "6",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.5",
+            kr: "1.05",
+            hs_proc: "29",
+            adr: "106.6",
+            elo: "1988",
+            elo_zmiana: "26",
+            link: "https://www.faceit.com/pl/cs2/room/1-8761ee2f-a5a3-4da6-872f-a9c2c150da32",
+          },
+          {
+            mecz: "34",
+            data: "2026-11-11T18:21:08Z",
+            mapa: "Cache",
+            wynik: "P",
+            rundy_my: "11",
+            rundy_oni: "13",
+            kille: "13",
+            smierci: "19",
+            asysty: "5",
+            mvp: "1",
+            hs: "7",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.68",
+            kr: "0.54",
+            hs_proc: "54",
+            adr: "68.4",
+            elo: "1962",
+            elo_zmiana: "-26",
+            link: "https://www.faceit.com/pl/cs2/room/1-590876dc-bbbe-4561-b8c9-eda7fba6ac38",
+          },
+          {
+            mecz: "33",
+            data: "2026-11-11T17:35:37Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "9",
+            kille: "13",
+            smierci: "17",
+            asysty: "8",
+            mvp: "0",
+            hs: "5",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.76",
+            kr: "0.59",
+            hs_proc: "38",
+            adr: "73",
+            elo: "1988",
+            elo_zmiana: "25",
+            link: "https://www.faceit.com/pl/cs2/room/1-fe5d17db-7718-48ce-b152-666a97a0c59d",
+          },
+          {
+            mecz: "32",
+            data: "2026-11-11T16:49:32Z",
+            mapa: "Anubis",
+            wynik: "P",
+            rundy_my: "9",
+            rundy_oni: "13",
+            kille: "16",
+            smierci: "16",
+            asysty: "9",
+            mvp: "3",
+            hs: "4",
+            "3k": "1",
+            "4k": "1",
+            "5k": "0",
+            kd: "1",
+            kr: "0.73",
+            hs_proc: "25",
+            adr: "86.1",
+            elo: "1963",
+            elo_zmiana: "-22",
+            link: "https://www.faceit.com/pl/cs2/room/1-7602ecf8-8da2-460e-8def-c9d704e738cf",
+          },
+          {
+            mecz: "31",
+            data: "2026-11-11T15:59:16Z",
+            mapa: "Mirage",
+            wynik: "P",
+            rundy_my: "9",
+            rundy_oni: "13",
+            kille: "16",
+            smierci: "19",
+            asysty: "3",
+            mvp: "3",
+            hs: "8",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.84",
+            kr: "0.73",
+            hs_proc: "50",
+            adr: "75.1",
+            elo: "1985",
+            elo_zmiana: "-30",
+            link: "https://www.faceit.com/pl/cs2/room/1-30c3e13d-5857-453c-8637-ba4f3dfda0bd",
+          },
+          {
+            mecz: "30",
+            data: "2026-11-11T14:01:43Z",
+            mapa: "Anubis",
+            wynik: "P",
+            rundy_my: "10",
+            rundy_oni: "13",
+            kille: "8",
+            smierci: "18",
+            asysty: "5",
+            mvp: "0",
+            hs: "4",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.44",
+            kr: "0.35",
+            hs_proc: "50",
+            adr: "44.7",
+            elo: "2015",
+            elo_zmiana: "-26",
+            link: "https://www.faceit.com/pl/cs2/room/1-d90fceb4-8b9d-453c-94cd-0307c284a6e3",
+          },
+          {
+            mecz: "29",
+            data: "2026-11-11T13:11:35Z",
+            mapa: "Ancient",
+            wynik: "P",
+            rundy_my: "10",
+            rundy_oni: "13",
+            kille: "22",
+            smierci: "18",
+            asysty: "5",
+            mvp: "3",
+            hs: "13",
+            "3k": "3",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.22",
+            kr: "0.96",
+            hs_proc: "59",
+            adr: "94.2",
+            elo: "2041",
+            elo_zmiana: "-26",
+            link: "https://www.faceit.com/pl/cs2/room/1-0740e6e9-3c54-4730-9505-af0bcc3bc6e7",
+          },
+          {
+            mecz: "28",
+            data: "2026-11-11T12:16:41Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "3",
+            kille: "15",
+            smierci: "10",
+            asysty: "4",
+            mvp: "4",
+            hs: "8",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.5",
+            kr: "0.94",
+            hs_proc: "53",
+            adr: "105",
+            elo: "2067",
+            elo_zmiana: "30",
+            link: "https://www.faceit.com/pl/cs2/room/1-7916ff1a-e36d-4015-ba7d-d01c1488e1ae",
+          },
+          {
+            mecz: "27",
+            data: "2026-11-11T01:57:18Z",
+            mapa: "Inferno",
+            wynik: "P",
+            rundy_my: "9",
+            rundy_oni: "13",
+            kille: "17",
+            smierci: "17",
+            asysty: "7",
+            mvp: "4",
+            hs: "7",
+            "3k": "3",
+            "4k": "0",
+            "5k": "0",
+            kd: "1",
+            kr: "0.77",
+            hs_proc: "41",
+            adr: "85.1",
+            elo: "2037",
+            elo_zmiana: "-20",
+            link: "https://www.faceit.com/pl/cs2/room/1-bb6ac7d3-2a3c-4960-b5f8-10144cf0029f",
+          },
+          {
+            mecz: "26",
+            data: "2026-11-11T01:04:34Z",
+            mapa: "Nuke",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "5",
+            kille: "15",
+            smierci: "11",
+            asysty: "1",
+            mvp: "4",
+            hs: "7",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.36",
+            kr: "0.83",
+            hs_proc: "47",
+            adr: "74.7",
+            elo: "2057",
+            elo_zmiana: "19",
+            link: "https://www.faceit.com/pl/cs2/room/1-789486dc-2822-4d8f-b692-6524f9a79989",
+          },
+          {
+            mecz: "25",
+            data: "2026-11-10T20:19:49Z",
+            mapa: "Dust 2",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "5",
+            kille: "18",
+            smierci: "10",
+            asysty: "5",
+            mvp: "6",
+            hs: "6",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.8",
+            kr: "1",
+            hs_proc: "33",
+            adr: "98.1",
+            elo: "2038",
+            elo_zmiana: "24",
+            link: "https://www.faceit.com/pl/cs2/room/1-a0c63945-2c7c-4920-ba7b-a0f72a15a37a",
+          },
+          {
+            mecz: "24",
+            data: "2026-11-10T19:33:08Z",
+            mapa: "Anubis",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "7",
+            kille: "20",
+            smierci: "11",
+            asysty: "9",
+            mvp: "4",
+            hs: "7",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.82",
+            kr: "1",
+            hs_proc: "35",
+            adr: "123.7",
+            elo: "2014",
+            elo_zmiana: "26",
+            link: "https://www.faceit.com/pl/cs2/room/1-73cebb24-8ce4-4413-8d91-6d8736c57d7f",
+          },
+          {
+            mecz: "23",
+            data: "2026-11-10T18:51:35Z",
+            mapa: "Dust 2",
+            wynik: "P",
+            rundy_my: "11",
+            rundy_oni: "13",
+            kille: "12",
+            smierci: "17",
+            asysty: "7",
+            mvp: "1",
+            hs: "9",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.71",
+            kr: "0.5",
+            hs_proc: "75",
+            adr: "62.1",
+            elo: "1988",
+            elo_zmiana: "-24",
+            link: "https://www.faceit.com/pl/cs2/room/1-100ad723-4c8e-451f-aa9b-b0814220b1eb",
+          },
+          {
+            mecz: "22",
+            data: "2026-11-09T21:36:51Z",
+            mapa: "Dust 2",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "9",
+            kille: "12",
+            smierci: "17",
+            asysty: "7",
+            mvp: "1",
+            hs: "3",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.71",
+            kr: "0.55",
+            hs_proc: "25",
+            adr: "60.3",
+            elo: "2012",
+            elo_zmiana: "22",
+            link: "https://www.faceit.com/pl/cs2/room/1-415e384b-558a-446f-b5d6-ab9f56067598",
+          },
+          {
+            mecz: "21",
+            data: "2026-11-09T20:45:01Z",
+            mapa: "Vertigo",
+            wynik: "P",
+            rundy_my: "11",
+            rundy_oni: "13",
+            kille: "19",
+            smierci: "18",
+            asysty: "2",
+            mvp: "2",
+            hs: "12",
+            "3k": "0",
+            "4k": "2",
+            "5k": "0",
+            kd: "1.06",
+            kr: "0.79",
+            hs_proc: "63",
+            adr: "81.1",
+            elo: "1990",
+            elo_zmiana: "-23",
+            link: "https://www.faceit.com/pl/cs2/room/1-be8c0802-f8d6-421d-bae2-5245737b2715",
+          },
+          {
+            mecz: "20",
+            data: "2026-11-09T20:02:37Z",
+            mapa: "Anubis",
+            wynik: "P",
+            rundy_my: "6",
+            rundy_oni: "13",
+            kille: "11",
+            smierci: "15",
+            asysty: "2",
+            mvp: "1",
+            hs: "5",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.73",
+            kr: "0.58",
+            hs_proc: "45",
+            adr: "58.7",
+            elo: "2013",
+            elo_zmiana: "-23",
+            link: "https://www.faceit.com/pl/cs2/room/1-2724bf11-25f5-4035-bf29-4c02bf35bd13",
+          },
+          {
+            mecz: "19",
+            data: "2026-11-08T19:10:59Z",
+            mapa: "Ancient",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "8",
+            kille: "15",
+            smierci: "15",
+            asysty: "6",
+            mvp: "3",
+            hs: "4",
+            "3k": "0",
+            "4k": "1",
+            "5k": "0",
+            kd: "1",
+            kr: "0.71",
+            hs_proc: "27",
+            adr: "80.5",
+            elo: "2036",
+            elo_zmiana: "22",
+            link: "https://www.faceit.com/pl/cs2/room/1-b8af5834-0cdd-4428-8947-40cfe44a1cc0",
+          },
+          {
+            mecz: "18",
+            data: "2026-11-08T18:27:33Z",
+            mapa: "Cache",
+            wynik: "P",
+            rundy_my: "10",
+            rundy_oni: "13",
+            kille: "11",
+            smierci: "22",
+            asysty: "8",
+            mvp: "2",
+            hs: "3",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.5",
+            kr: "0.48",
+            hs_proc: "27",
+            adr: "68.7",
+            elo: "2014",
+            elo_zmiana: "-23",
+            link: "https://www.faceit.com/pl/cs2/room/1-5668d28d-8e82-4e3e-a646-abff7bb70d73",
+          },
+          {
+            mecz: "17",
+            data: "2026-11-08T17:22:51Z",
+            mapa: "Cache",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "11",
+            kille: "21",
+            smierci: "19",
+            asysty: "9",
+            mvp: "2",
+            hs: "9",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.11",
+            kr: "0.88",
+            hs_proc: "43",
+            adr: "79.2",
+            elo: "2037",
+            elo_zmiana: "25",
+            link: "https://www.faceit.com/pl/cs2/room/1-89bf721d-7077-4b73-9444-e549d37bc601",
+          },
+          {
+            mecz: "16",
+            data: "2026-11-08T16:16:09Z",
+            mapa: "Anubis",
+            wynik: "P",
+            rundy_my: "3",
+            rundy_oni: "13",
+            kille: "13",
+            smierci: "14",
+            asysty: "0",
+            mvp: "2",
+            hs: "10",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.93",
+            kr: "0.81",
+            hs_proc: "77",
+            adr: "87.6",
+            elo: "2012",
+            elo_zmiana: "-23",
+            link: "https://www.faceit.com/pl/cs2/room/1-6d1b7a55-d06d-4372-9a2c-f9f20f3cd84a",
+          },
+          {
+            mecz: "15",
+            data: "2026-11-08T15:18:29Z",
+            mapa: "Ancient",
+            wynik: "P",
+            rundy_my: "11",
+            rundy_oni: "13",
+            kille: "14",
+            smierci: "20",
+            asysty: "8",
+            mvp: "2",
+            hs: "4",
+            "3k": "1",
+            "4k": "1",
+            "5k": "0",
+            kd: "0.7",
+            kr: "0.58",
+            hs_proc: "29",
+            adr: "72.8",
+            elo: "2035",
+            elo_zmiana: "-1",
+            link: "https://www.faceit.com/pl/cs2/room/1-80359b99-df6b-46ad-bad2-91ae33f13b53",
+          },
+          {
+            mecz: "14",
+            data: "2026-11-08T14:21:35Z",
+            mapa: "Mirage",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "10",
+            kille: "18",
+            smierci: "15",
+            asysty: "6",
+            mvp: "3",
+            hs: "3",
+            "3k": "0",
+            "4k": "1",
+            "5k": "0",
+            kd: "1.2",
+            kr: "0.78",
+            hs_proc: "17",
+            adr: "86.1",
+            elo: "2036",
+            elo_zmiana: "23",
+            link: "https://www.faceit.com/pl/cs2/room/1-7071cb14-0c52-4f99-bea5-0392dfb06a5f",
+          },
+          {
+            mecz: "13",
+            data: "2026-11-08T13:34:50Z",
+            mapa: "Inferno",
+            wynik: "P",
+            rundy_my: "8",
+            rundy_oni: "13",
+            kille: "15",
+            smierci: "16",
+            asysty: "1",
+            mvp: "0",
+            hs: "7",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.94",
+            kr: "0.71",
+            hs_proc: "47",
+            adr: "75.2",
+            elo: "2013",
+            elo_zmiana: "-18",
+            link: "https://www.faceit.com/pl/cs2/room/1-d6050fb0-bfc9-436e-a490-d2b2b681227c",
+          },
+          {
+            mecz: "12",
+            data: "2026-11-08T02:42:28Z",
+            mapa: "Nuke",
+            wynik: "P",
+            rundy_my: "7",
+            rundy_oni: "13",
+            kille: "19",
+            smierci: "18",
+            asysty: "6",
+            mvp: "3",
+            hs: "6",
+            "3k": "1",
+            "4k": "2",
+            "5k": "0",
+            kd: "1.06",
+            kr: "0.95",
+            hs_proc: "32",
+            adr: "94.2",
+            elo: "2031",
+            elo_zmiana: "-24",
+            link: "https://www.faceit.com/pl/cs2/room/1-0678d459-55ef-4757-a32e-a233d1ea4ad1",
+          },
+          {
+            mecz: "11",
+            data: "2026-11-08T02:04:43Z",
+            mapa: "Ancient",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "6",
+            kille: "21",
+            smierci: "13",
+            asysty: "5",
+            mvp: "3",
+            hs: "5",
+            "3k": "2",
+            "4k": "1",
+            "5k": "0",
+            kd: "1.62",
+            kr: "1.11",
+            hs_proc: "24",
+            adr: "122.1",
+            elo: "2055",
+            elo_zmiana: "22",
+            link: "https://www.faceit.com/pl/cs2/room/1-7284b7de-20ea-4e21-b87d-8f2f55f87760",
+          },
+          {
+            mecz: "10",
+            data: "2026-11-08T01:28:27Z",
+            mapa: "Ancient",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "6",
+            kille: "24",
+            smierci: "13",
+            asysty: "7",
+            mvp: "4",
+            hs: "10",
+            "3k": "4",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.85",
+            kr: "1.26",
+            hs_proc: "42",
+            adr: "109.4",
+            elo: "2033",
+            elo_zmiana: "21",
+            link: "https://www.faceit.com/pl/cs2/room/1-586f9303-cb2e-42ea-b511-1042dd65f268",
+          },
+          {
+            mecz: "9",
+            data: "2026-11-08T00:49:38Z",
+            mapa: "Anubis",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "8",
+            kille: "16",
+            smierci: "16",
+            asysty: "4",
+            mvp: "1",
+            hs: "9",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "1",
+            kr: "0.76",
+            hs_proc: "56",
+            adr: "82.3",
+            elo: "2012",
+            elo_zmiana: "24",
+            link: "https://www.faceit.com/pl/cs2/room/1-b7bee48b-3611-4356-8204-bb1c9ed12f01",
+          },
+          {
+            mecz: "8",
+            data: "2026-11-07T23:04:37Z",
+            mapa: "Mirage",
+            wynik: "P",
+            rundy_my: "10",
+            rundy_oni: "13",
+            kille: "22",
+            smierci: "16",
+            asysty: "5",
+            mvp: "2",
+            hs: "10",
+            "3k": "2",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.38",
+            kr: "0.96",
+            hs_proc: "45",
+            adr: "96.9",
+            elo: "1988",
+            elo_zmiana: "-27",
+            link: "https://www.faceit.com/pl/cs2/room/1-af361d4b-674e-4980-8dfb-6cc9c4fa196e",
+          },
+          {
+            mecz: "7",
+            data: "2026-11-07T22:15:21Z",
+            mapa: "Cache",
+            wynik: "P",
+            rundy_my: "6",
+            rundy_oni: "13",
+            kille: "14",
+            smierci: "16",
+            asysty: "4",
+            mvp: "2",
+            hs: "5",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.88",
+            kr: "0.74",
+            hs_proc: "36",
+            adr: "84.4",
+            elo: "2015",
+            elo_zmiana: "-24",
+            link: "https://www.faceit.com/pl/cs2/room/1-ced040b3-2191-4eaa-8ac9-9d892fedafab",
+          },
+          {
+            mecz: "6",
+            data: "2026-11-07T21:34:22Z",
+            mapa: "Cache",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "7",
+            kille: "9",
+            smierci: "12",
+            asysty: "6",
+            mvp: "2",
+            hs: "2",
+            "3k": "0",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.75",
+            kr: "0.45",
+            hs_proc: "22",
+            adr: "57.6",
+            elo: "2039",
+            elo_zmiana: "25",
+            link: "https://www.faceit.com/pl/cs2/room/1-f0470e51-ac86-469e-8481-3793c2c5f10d",
+          },
+          {
+            mecz: "5",
+            data: "2026-11-07T00:23:12Z",
+            mapa: "Ancient",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "10",
+            kille: "12",
+            smierci: "20",
+            asysty: "7",
+            mvp: "2",
+            hs: "4",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.6",
+            kr: "0.52",
+            hs_proc: "33",
+            adr: "67",
+            elo: "2014",
+            elo_zmiana: "22",
+            link: "https://www.faceit.com/pl/cs2/room/1-eabd58fe-9ded-4ae5-9a81-edb72abdc28a",
+          },
+          {
+            mecz: "4",
+            data: "2026-11-06T23:42:17Z",
+            mapa: "Cache",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "8",
+            kille: "18",
+            smierci: "14",
+            asysty: "6",
+            mvp: "3",
+            hs: "9",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.29",
+            kr: "0.86",
+            hs_proc: "50",
+            adr: "105.3",
+            elo: "1992",
+            elo_zmiana: "26",
+            link: "https://www.faceit.com/pl/cs2/room/1-f6b485e0-c22f-400b-9de0-c956c9796e77",
+          },
+          {
+            mecz: "3",
+            data: "2026-11-06T22:58:21Z",
+            mapa: "Dust 2",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "11",
+            kille: "17",
+            smierci: "14",
+            asysty: "5",
+            mvp: "3",
+            hs: "10",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "1.21",
+            kr: "0.71",
+            hs_proc: "59",
+            adr: "78.2",
+            elo: "1966",
+            elo_zmiana: "26",
+            link: "https://www.faceit.com/pl/cs2/room/1-704eacf3-6ad1-4711-b694-6dad082dbd0a",
+          },
+          {
+            mecz: "2",
+            data: "2026-11-06T22:07:55Z",
+            mapa: "Anubis",
+            wynik: "W",
+            rundy_my: "13",
+            rundy_oni: "5",
+            kille: "11",
+            smierci: "12",
+            asysty: "4",
+            mvp: "1",
+            hs: "4",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.92",
+            kr: "0.61",
+            hs_proc: "36",
+            adr: "76.3",
+            elo: "1940",
+            elo_zmiana: "24",
+            link: "https://www.faceit.com/pl/cs2/room/1-9ca70d10-a062-4653-8ca5-853c4519aea3",
+          },
+          {
+            mecz: "1",
+            data: "2026-11-06T17:30:00Z",
+            mapa: "Ancient",
+            wynik: "P",
+            rundy_my: "13",
+            rundy_oni: "16",
+            kille: "17",
+            smierci: "26",
+            asysty: "5",
+            mvp: "2",
+            hs: "9",
+            "3k": "1",
+            "4k": "0",
+            "5k": "0",
+            kd: "0.65",
+            kr: "0.59",
+            hs_proc: "53",
+            adr: "69.7",
+            elo: "1916",
+            elo_zmiana: "-23",
+            link: "https://www.faceit.com/pl/cs2/room/1-83d509d0-d7db-4fb5-99ad-4a4a656fc74a",
+          },
+        ],
+        mapy: [
+          {
+            mapa: "Mirage",
+            mecze: "169",
+            wygrane: "86",
+            kille: "3003",
+            smierci: "2794",
+            asysty: "934",
+            mvp: "427",
+            hs: "1268",
+            k3: "161",
+            k4: "41",
+            ace: "3",
+            adr: "82.79",
+            obrazenia: "245795",
+            rundy: "2969",
+            kille_rozsz: "2242",
+            entry_wygrane: "351",
+            entry_proby: "686",
+            clutch1v1_wygrane: "28",
+            clutch1v1_proby: "69",
+            clutch1v2_wygrane: "13",
+            clutch1v2_proby: "67",
+            oslepieni_wrogowie: "575",
+            flash_udane: "345",
+            flash_rzucone: "687",
+            obrazenia_granaty: "9816",
+            granaty_rzucone: "801",
+            granaty_udane: "290",
+            kille_snajperka: "129",
+          },
+          {
+            mapa: "Anubis",
+            mecze: "149",
+            wygrane: "77",
+            kille: "2820",
+            smierci: "2484",
+            asysty: "826",
+            mvp: "396",
+            hs: "1130",
+            k3: "175",
+            k4: "40",
+            ace: "1",
+            adr: "87.52",
+            obrazenia: "233933",
+            rundy: "2673",
+            kille_rozsz: "2138",
+            entry_wygrane: "335",
+            entry_proby: "648",
+            clutch1v1_wygrane: "25",
+            clutch1v1_proby: "64",
+            clutch1v2_wygrane: "21",
+            clutch1v2_proby: "77",
+            oslepieni_wrogowie: "417",
+            flash_udane: "325",
+            flash_rzucone: "837",
+            obrazenia_granaty: "10518",
+            granaty_rzucone: "961",
+            granaty_udane: "302",
+            kille_snajperka: "116",
+          },
+          {
+            mapa: "Inferno",
+            mecze: "103",
+            wygrane: "56",
+            kille: "1808",
+            smierci: "1664",
+            asysty: "570",
+            mvp: "236",
+            hs: "747",
+            k3: "98",
+            k4: "17",
+            ace: "4",
+            adr: "84.91",
+            obrazenia: "186030",
+            rundy: "2191",
+            kille_rozsz: "1708",
+            entry_wygrane: "274",
+            entry_proby: "512",
+            clutch1v1_wygrane: "27",
+            clutch1v1_proby: "61",
+            clutch1v2_wygrane: "11",
+            clutch1v2_proby: "63",
+            oslepieni_wrogowie: "312",
+            flash_udane: "233",
+            flash_rzucone: "524",
+            obrazenia_granaty: "15206",
+            granaty_rzucone: "887",
+            granaty_udane: "400",
+            kille_snajperka: "97",
+          },
+          {
+            mapa: "Ancient",
+            mecze: "102",
+            wygrane: "49",
+            kille: "1802",
+            smierci: "1732",
+            asysty: "570",
+            mvp: "256",
+            hs: "740",
+            k3: "96",
+            k4: "22",
+            ace: "0",
+            adr: "84.82",
+            obrazenia: "161326",
+            rundy: "1902",
+            kille_rozsz: "1454",
+            entry_wygrane: "219",
+            entry_proby: "438",
+            clutch1v1_wygrane: "21",
+            clutch1v1_proby: "60",
+            clutch1v2_wygrane: "7",
+            clutch1v2_proby: "52",
+            oslepieni_wrogowie: "442",
+            flash_udane: "311",
+            flash_rzucone: "630",
+            obrazenia_granaty: "6351",
+            granaty_rzucone: "661",
+            granaty_udane: "197",
+            kille_snajperka: "84",
+          },
+          {
+            mapa: "Nuke",
+            mecze: "72",
+            wygrane: "36",
+            kille: "1338",
+            smierci: "1139",
+            asysty: "384",
+            mvp: "182",
+            hs: "557",
+            k3: "81",
+            k4: "23",
+            ace: "1",
+            adr: "89.95",
+            obrazenia: "112973",
+            rundy: "1256",
+            kille_rozsz: "1049",
+            entry_wygrane: "187",
+            entry_proby: "331",
+            clutch1v1_wygrane: "17",
+            clutch1v1_proby: "33",
+            clutch1v2_wygrane: "8",
+            clutch1v2_proby: "31",
+            oslepieni_wrogowie: "130",
+            flash_udane: "91",
+            flash_rzucone: "193",
+            obrazenia_granaty: "3027",
+            granaty_rzucone: "335",
+            granaty_udane: "93",
+            kille_snajperka: "57",
+          },
+          {
+            mapa: "Vertigo",
+            mecze: "58",
+            wygrane: "34",
+            kille: "1027",
+            smierci: "877",
+            asysty: "305",
+            mvp: "135",
+            hs: "423",
+            k3: "68",
+            k4: "10",
+            ace: "2",
+            adr: "86.87",
+            obrazenia: "53251",
+            rundy: "613",
+            kille_rozsz: "503",
+            entry_wygrane: "89",
+            entry_proby: "158",
+            clutch1v1_wygrane: "9",
+            clutch1v1_proby: "16",
+            clutch1v2_wygrane: "9",
+            clutch1v2_proby: "20",
+            oslepieni_wrogowie: "130",
+            flash_udane: "84",
+            flash_rzucone: "164",
+            obrazenia_granaty: "2583",
+            granaty_rzucone: "185",
+            granaty_udane: "93",
+            kille_snajperka: "28",
+          },
+          {
+            mapa: "Dust 2",
+            mecze: "54",
+            wygrane: "27",
+            kille: "867",
+            smierci: "858",
+            asysty: "279",
+            mvp: "114",
+            hs: "373",
+            k3: "41",
+            k4: "8",
+            ace: "0",
+            adr: "78.37",
+            obrazenia: "84479",
+            rundy: "1078",
+            kille_rozsz: "773",
+            entry_wygrane: "130",
+            entry_proby: "254",
+            clutch1v1_wygrane: "12",
+            clutch1v1_proby: "24",
+            clutch1v2_wygrane: "2",
+            clutch1v2_proby: "24",
+            oslepieni_wrogowie: "218",
+            flash_udane: "143",
+            flash_rzucone: "310",
+            obrazenia_granaty: "4022",
+            granaty_rzucone: "292",
+            granaty_udane: "106",
+            kille_snajperka: "49",
+          },
+          {
+            mapa: "Cache",
+            mecze: "44",
+            wygrane: "24",
+            kille: "747",
+            smierci: "687",
+            asysty: "214",
+            mvp: "104",
+            hs: "285",
+            k3: "41",
+            k4: "9",
+            ace: "0",
+            adr: "82.02",
+            obrazenia: "80048",
+            rundy: "976",
+            kille_rozsz: "747",
+            entry_wygrane: "111",
+            entry_proby: "210",
+            clutch1v1_wygrane: "12",
+            clutch1v1_proby: "31",
+            clutch1v2_wygrane: "6",
+            clutch1v2_proby: "25",
+            oslepieni_wrogowie: "139",
+            flash_udane: "106",
+            flash_rzucone: "243",
+            obrazenia_granaty: "3286",
+            granaty_rzucone: "273",
+            granaty_udane: "94",
+            kille_snajperka: "44",
+          },
+          {
+            mapa: "Overpass",
+            mecze: "9",
+            wygrane: "3",
+            kille: "180",
+            smierci: "163",
+            asysty: "52",
+            mvp: "18",
+            hs: "73",
+            k3: "14",
+            k4: "2",
+            ace: "1",
+            adr: "91",
+            obrazenia: "18201",
+            rundy: "200",
+            kille_rozsz: "168",
+            entry_wygrane: "21",
+            entry_proby: "43",
+            clutch1v1_wygrane: "2",
+            clutch1v1_proby: "9",
+            clutch1v2_wygrane: "3",
+            clutch1v2_proby: "11",
+            oslepieni_wrogowie: "39",
+            flash_udane: "26",
+            flash_rzucone: "59",
+            obrazenia_granaty: "850",
+            granaty_rzucone: "55",
+            granaty_udane: "15",
+            kille_snajperka: "8",
+          },
+          {
+            mapa: "Train",
+            mecze: "4",
+            wygrane: "1",
+            kille: "72",
+            smierci: "69",
+            asysty: "18",
+            mvp: "13",
+            hs: "32",
+            k3: "4",
+            k4: "1",
+            ace: "0",
+            adr: "85.65",
+            obrazenia: "7537",
+            rundy: "88",
+            kille_rozsz: "72",
+            entry_wygrane: "14",
+            entry_proby: "21",
+            clutch1v1_wygrane: "0",
+            clutch1v1_proby: "2",
+            clutch1v2_wygrane: "0",
+            clutch1v2_proby: "3",
+            oslepieni_wrogowie: "43",
+            flash_udane: "17",
+            flash_rzucone: "22",
+            obrazenia_granaty: "97",
+            granaty_rzucone: "10",
+            granaty_udane: "5",
+            kille_snajperka: "4",
+          },
+        ],
+      };
+      const SNAP_AT = "2026-12-15T20:32:44Z";
+      // ===== KONFIGURACJA =====
+      // Wklej tutaj swój klucz "Client side" z https://developers.faceit.com (App Studio → API Keys).
+      const FACEIT_API_KEY = "ca160401-7e32-43a6-9234-43cb82479426";
+      const NICK = "Zborson";
+      // ========================
+
+      const API = "https://open.faceit.com/data/v4";
+      const DATA = {};
+      const calcs = {},
+        draws = {};
+      window.dash = {
+        data(id) {
+          if (calcs[id]) {
+            const c = calcs[id];
+            const ins = c.inputs.map((i) => dash.data(i));
+            if (ins.some((x) => x.status !== "ok"))
+              return { status: "loading", data: null };
+            try {
+              return { status: "ok", data: c.fn(...ins.map((x) => x.data)) };
+            } catch (e) {
+              console.error(id, e);
+              return { status: "error", data: null };
+            }
+          }
+          return DATA[id]
+            ? { status: "ok", data: DATA[id] }
+            : { status: "loading", data: [] };
+        },
+        calc(id, o) {
+          calcs[id] = o;
+        },
+        draw(name, fn) {
+          if (typeof fn === "function") draws[name] = fn;
+          else runDraw(name);
+        },
+        onData() {},
+        params: () => ({}),
+        setParams() {},
+        setLink() {},
+        colors: ["#ff5500"],
+      };
+      function runDraw(name) {
+        for (const el of document.querySelectorAll(`[data-draw="${name}"]`)) {
+          try {
+            draws[name](el);
+          } catch (e) {
+            console.error(name, e);
+          }
+        }
+      }
+      function runAll() {
+        Object.keys(draws).forEach(runDraw);
+      }
+
+      // --- pomocnicze ---
+      const mapName = (m) => {
+        m = String(m || "").replace(/^de_/, "");
+        if (/^dust ?2$/i.test(m)) return "Dust 2";
+        return m.charAt(0).toUpperCase() + m.slice(1);
+      };
+      const pick = (o, names) => {
+        for (const n of names) {
+          if (o && o[n] != null && o[n] !== "") return o[n];
+        }
+        return null;
+      };
+      const num = (v) => (v == null ? null : +String(v).replace(",", "."));
+      async function get(path) {
+        const r = await fetch(API + path, {
+          headers: { Authorization: "Bearer " + FACEIT_API_KEY },
+        });
+        if (!r.ok) throw new Error(path + " → HTTP " + r.status);
+        return r.json();
+      }
+
+      // Pamięć ELO: zapisane mecze + to, co ta przeglądarka zobaczyła przy kolejnych wejściach.
+      function eloMemory() {
+        const m = {};
+        for (const r of SNAP.mecze)
+          if (r.elo !== "") m[r.link.split("/").pop()] = +r.elo;
+        try {
+          Object.assign(
+            m,
+            JSON.parse(localStorage.getItem("fc-elo-" + NICK) || "{}"),
+          );
+        } catch (e) {}
+        return m;
+      }
+      function saveElo(id, elo) {
+        try {
+          const k = "fc-elo-" + NICK,
+            m = JSON.parse(localStorage.getItem(k) || "{}");
+          m[id] = elo;
+          localStorage.setItem(k, JSON.stringify(m));
+        } catch (e) {}
+      }
+
+      // Zamiana jednego meczu z API na wiersz tabeli
+      function matchRow(s) {
+        const sc = String(pick(s, ["Score", "Final Score"]) || "0 / 0")
+          .split("/")
+          .map((x) => +x.trim());
+        const w = String(pick(s, ["Result"])) === "1";
+        const own = w ? Math.max(...sc) : Math.min(...sc),
+          opp = w ? Math.min(...sc) : Math.max(...sc);
+        const k = num(pick(s, ["Kills"])) || 0,
+          d = num(pick(s, ["Deaths"])) || 0,
+          rounds = own + opp;
+        const hsn = num(pick(s, ["Headshots"]));
+        const hsp = num(pick(s, ["Headshots %"]));
+        const id = pick(s, ["Match Id"]);
+        let t = pick(s, ["Created At", "Match Finished At", "Updated At"]);
+        if (t != null && /^\d+$/.test(String(t)))
+          t = new Date(+t * (String(t).length <= 10 ? 1000 : 1)).toISOString();
+        return {
+          data: t || "",
+          mapa: mapName(pick(s, ["Map"])),
+          tryb: pick(s, ["Game Mode"]) || "5v5",
+          wynik: w ? "W" : "P",
+          rundy_my: own,
+          rundy_oni: opp,
+          kille: k,
+          smierci: d,
+          asysty: num(pick(s, ["Assists"])) || 0,
+          mvp: num(pick(s, ["MVPs"])) || 0,
+          hs: hsn != null ? hsn : Math.round(((hsp || 0) * k) / 100),
+          "3k": num(pick(s, ["Triple Kills"])) || 0,
+          "4k": num(pick(s, ["Quadro Kills"])) || 0,
+          "5k": num(pick(s, ["Penta Kills"])) || 0,
+          kd:
+            num(pick(s, ["K/D Ratio"])) ??
+            (d ? Math.round((k / d) * 100) / 100 : k),
+          kr:
+            num(pick(s, ["K/R Ratio"])) ??
+            (rounds ? Math.round((k / rounds) * 100) / 100 : 0),
+          hs_proc: hsp ?? (k ? Math.round((hsn / k) * 100) : 0),
+          adr: num(pick(s, ["ADR"])) ?? "",
+          elo: "",
+          elo_zmiana: "",
+          link: "https://www.faceit.com/pl/cs2/room/" + id,
+          _id: id,
+        };
+      }
+
+      // Statystyki mapy (sumy) z segmentu API; czego brak, zostaje z zapisanych danych
+      function mapRow(seg, old) {
+        const s = seg.stats || {},
+          g = (names, f) => {
+            const v = num(pick(s, names));
+            return v != null ? v : old ? num(old[f]) : 0;
+          };
+        return {
+          mapa: mapName(seg.label),
+          mecze: g(["Matches"], "mecze"),
+          wygrane: g(["Wins"], "wygrane"),
+          kille: g(["Kills", "Total Kills"], "kille"),
+          smierci: g(["Deaths", "Total Deaths"], "smierci"),
+          asysty: g(["Assists"], "asysty"),
+          mvp: g(["MVPs"], "mvp"),
+          hs: g(["Headshots", "Total Headshots"], "hs"),
+          k3: g(["Triple Kills"], "k3"),
+          k4: g(["Quadro Kills"], "k4"),
+          ace: g(["Penta Kills"], "ace"),
+          adr: g(["ADR"], "adr"),
+          rundy: g(["Total Rounds with extended stats", "Rounds"], "rundy"),
+          kille_rozsz: g(["Total Kills with extended stats"], "kille_rozsz"),
+          entry_wygrane: g(["Total Entry Wins"], "entry_wygrane"),
+          entry_proby: g(["Total Entry Count"], "entry_proby"),
+          clutch1v1_wygrane: g(["Total 1v1 Wins"], "clutch1v1_wygrane"),
+          clutch1v1_proby: g(["Total 1v1 Count"], "clutch1v1_proby"),
+          clutch1v2_wygrane: g(["Total 1v2 Wins"], "clutch1v2_wygrane"),
+          clutch1v2_proby: g(["Total 1v2 Count"], "clutch1v2_proby"),
+          oslepieni_wrogowie: g(
+            ["Total Enemies Flashed"],
+            "oslepieni_wrogowie",
+          ),
+          flash_udane: g(["Total Flash Successes"], "flash_udane"),
+          flash_rzucone: g(["Total Flash Count"], "flash_rzucone"),
+          obrazenia_granaty: g(["Total Utility Damage"], "obrazenia_granaty"),
+          granaty_rzucone: g(["Total Utility Count"], "granaty_rzucone"),
+          granaty_udane: g(["Total Utility Successes"], "granaty_udane"),
+          kille_snajperka: g(["Total Sniper Kills"], "kille_snajperka"),
+        };
+      }
+
+      function setStatus(txt, bad) {
+        for (const el of document.querySelectorAll("#fc-status")) {
+          el.textContent = txt;
+          el.className = bad ? "fc-status fc-bad" : "fc-status";
+        }
+      }
+      const fmtTime = (d) =>
+        d.toLocaleString("pl-PL", {
+          day: "numeric",
+          month: "long",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+      function useSnapshot(reason) {
+        DATA.profil = SNAP.profil;
+        DATA.mecze = SNAP.mecze;
+        DATA.mapy = SNAP.mapy;
+        runAll();
+        setStatus(
+          "Pokazuję zapisane dane z " +
+            fmtTime(new Date(SNAP_AT)) +
+            ". " +
+            reason,
+          true,
+        );
+      }
+
+      async function loadLive() {
+        if (!FACEIT_API_KEY || FACEIT_API_KEY === "TU_WKLEJ_KLUCZ") {
+          useSnapshot(
+            "Wklej klucz API FACEIT w pliku, żeby dane odświeżały się same.",
+          );
+          return;
+        }
+        try {
+          const p = await get(
+            "/players?nickname=" + encodeURIComponent(NICK) + "&game=cs2",
+          );
+          const id = p.player_id,
+            cs = (p.games && p.games.cs2) || {};
+          const [st, h1, h2] = await Promise.all([
+            get(`/players/${id}/stats/cs2`),
+            get(`/players/${id}/games/cs2/stats?offset=0&limit=100`),
+            get(`/players/${id}/games/cs2/stats?offset=100&limit=100`).catch(
+              () => ({ items: [] }),
+            ),
+          ]);
+          // mecze 5v5
+          let ms = [...(h1.items || []), ...(h2.items || [])]
+            .map((i) => matchRow(i.stats || i))
+            .filter((m) => m.tryb === "5v5")
+            .slice(0, 100);
+          if (!ms.length) throw new Error("API nie zwróciło meczów");
+          ms.sort((a, b) => new Date(b.data) - new Date(a.data));
+          // ELO: najnowszy mecz = aktualne ELO; reszta z pamięci; zmiana z różnicy kolejnych meczów
+          const elo = +cs.faceit_elo;
+          if (elo && ms[0]._id) saveElo(ms[0]._id, elo);
+          const mem = eloMemory();
+          if (elo) mem[ms[0]._id] = elo;
+          ms.forEach((m) => {
+            if (mem[m._id] != null) m.elo = mem[m._id];
+          });
+          const snapDelta = {};
+          for (const r of SNAP.mecze)
+            snapDelta[r.link.split("/").pop()] = r.elo_zmiana;
+          ms.forEach((m, i) => {
+            const prev = ms[i + 1];
+            if (snapDelta[m._id] != null && snapDelta[m._id] !== "")
+              m.elo_zmiana = snapDelta[m._id];
+            else if (m.elo !== "" && prev && prev.elo !== "")
+              m.elo_zmiana = m.elo - prev.elo;
+          });
+          ms.forEach((m, i) => {
+            m.mecz = ms.length - i;
+            delete m._id;
+            delete m.tryb;
+          });
+          // mapy 5v5
+          const oldMap = Object.fromEntries(SNAP.mapy.map((r) => [r.mapa, r]));
+          let maps = (st.segments || [])
+            .filter(
+              (s) =>
+                (s.type || "").toLowerCase() === "map" &&
+                (!s.mode || s.mode === "5v5"),
+            )
+            .map((s) => mapRow(s, oldMap[mapName(s.label)]))
+            .filter((m) => m.mecze > 0)
+            .sort((a, b) => b.mecze - a.mecze);
+          if (!maps.length) maps = SNAP.mapy;
+          // profil = suma map 5v5
+          const sum = (f) => maps.reduce((a, m) => a + (+m[f] || 0), 0);
+          const lt = st.lifetime || {};
+          const prof = {
+            nick: p.nickname || NICK,
+            kraj:
+              (p.country || "").toUpperCase() === "PL"
+                ? "Polska"
+                : (p.country || "").toUpperCase(),
+            poziom: cs.skill_level || SNAP.profil[0].poziom,
+            elo: elo || SNAP.profil[0].elo,
+            region: cs.region || SNAP.profil[0].region,
+            czlonek_od: SNAP.profil[0].czlonek_od,
+          };
+          [
+            "mecze",
+            "wygrane",
+            "kille",
+            "smierci",
+            "asysty",
+            "mvp",
+            "hs",
+            "k3",
+            "k4",
+            "ace",
+            "rundy",
+            "kille_rozsz",
+            "entry_wygrane",
+            "entry_proby",
+            "clutch1v1_wygrane",
+            "clutch1v1_proby",
+            "clutch1v2_wygrane",
+            "clutch1v2_proby",
+            "oslepieni_wrogowie",
+            "flash_udane",
+            "flash_rzucone",
+            "obrazenia_granaty",
+            "granaty_rzucone",
+            "granaty_udane",
+            "kille_snajperka",
+          ].forEach((f) => (prof[f] = sum(f)));
+          prof.adr =
+            num(pick(lt, ["ADR"])) ??
+            (prof.rundy
+              ? Math.round(
+                  (maps.reduce((a, m) => a + m.adr * m.rundy, 0) / prof.rundy) *
+                    100,
+                ) / 100
+              : SNAP.profil[0].adr);
+          DATA.profil = [prof];
+          DATA.mecze = ms;
+          DATA.mapy = maps;
+          runAll();
+          setStatus(
+            "Dane na żywo z FACEIT, pobrane " + fmtTime(new Date()) + ".",
+          );
+        } catch (e) {
+          console.error(e);
+          useSnapshot(
+            "Nie udało się pobrać nowych danych (" + e.message + ").",
+          );
+        }
+      }
+
+      let rt;
+      window.addEventListener("resize", () => {
+        clearTimeout(rt);
+        rt = setTimeout(runAll, 150);
+      });
+      for (const b of document.querySelectorAll("#fc-reload"))
+        b.addEventListener("click", () => {
+          setStatus("Odświeżam…");
+          loadLive();
+        });
+
+      {
+        const N = (v) => (v == null || v === "" ? null : +v);
+        const R = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
+        dash.calc("ostatnie30", {
+          inputs: ["mecze"],
+          title: "Forma – ostatnie 30 meczów",
+          description: "Podsumowanie 30 najnowszych meczów 5v5.",
+          fn: (mecze) => {
+            const r = mecze.slice(0, 30),
+              n = r.length;
+            const s = (f) => r.reduce((a, m) => a + (+m[f] || 0), 0);
+            const rounds = s("rundy_my") + s("rundy_oni"),
+              w = r.filter((m) => m.wynik === "W").length;
+            return [
+              {
+                mecze: n,
+                wygrane: w,
+                winrate: R((w / n) * 100, 1),
+                kd: R(s("kille") / s("smierci"), 2),
+                kr: R(s("kille") / rounds, 2),
+                adr: R(s("adr") / n, 1),
+                hs: R((s("hs") / s("kille")) * 100, 1),
+                sr_kille: R(s("kille") / n, 1),
+                sr_smierci: R(s("smierci") / n, 1),
+                sr_asysty: R(s("asysty") / n, 1),
+                mvp_mecz: R(s("mvp") / n, 1),
+                elo_zmiana: s("elo_zmiana"),
+              },
+            ];
+          },
+        });
+        dash.calc("rekordy", {
+          inputs: ["mecze"],
+          title: "Rekordy z ostatnich 100 meczów",
+          description: "Najlepsze mecze, serie i suma multikilli.",
+          fn: (mecze) => {
+            const top = (f) =>
+              mecze.reduce((b, m) => (+m[f] > +b[f] ? m : b), mecze[0]);
+            const k = top("kille"),
+              a = top("adr"),
+              d = top("kd");
+            let bw = 0,
+              bl = 0,
+              cw = 0,
+              cl = 0;
+            [...mecze].reverse().forEach((m) => {
+              if (m.wynik === "W") {
+                cw++;
+                cl = 0;
+              } else {
+                cl++;
+                cw = 0;
+              }
+              bw = Math.max(bw, cw);
+              bl = Math.max(bl, cl);
+            });
+            let cur = 0;
+            const first = mecze[0]?.wynik;
+            for (const m of mecze) {
+              if (m.wynik === first) cur++;
+              else break;
+            }
+            const s = (f) => mecze.reduce((x, m) => x + (+m[f] || 0), 0);
+            return [
+              {
+                max_kille: +k.kille,
+                max_kille_mecz: `${k.mapa}, ${k.rundy_my}:${k.rundy_oni}`,
+                max_adr: +a.adr,
+                max_adr_mecz: `${a.mapa}, ${a.rundy_my}:${a.rundy_oni}`,
+                max_kd: +d.kd,
+                max_kd_mecz: `${d.mapa}, ${d.kille}/${d.smierci}`,
+                seria_w: bw,
+                seria_p: bl,
+                seria_teraz: (first === "W" ? "W" : "P") + cur,
+                k3: s("3k"),
+                k4: s("4k"),
+                ace: s("5k"),
+                elo_bilans: s("elo_zmiana"),
+              },
+            ];
+          },
+        });
+        dash.calc("kariera", {
+          inputs: ["profil"],
+          title: "Cała kariera 5v5",
+          description:
+            "Procent wygranych, K/D, HS% i średnie zabójstwa z sum całej kariery.",
+          fn: (profil) => {
+            const p = profil[0];
+            return [
+              {
+                winrate: R((p.wygrane / p.mecze) * 100, 1),
+                kd: R(p.kille / p.smierci, 2),
+                hs: R((p.hs / p.kille) * 100, 1),
+                sr_kille: R(p.kille / p.mecze, 1),
+              },
+            ];
+          },
+        });
+        dash.calc("zaawansowane", {
+          inputs: ["profil"],
+          title: "Szczegółowe statystyki kariery",
+          description:
+            "Wejścia, clutche, granaty i AWP z rozszerzonych statystyk FACEIT.",
+          fn: (profil) => {
+            const p = profil[0],
+              pc = (a, b) => (b ? R((a / b) * 100, 1) : 0);
+            return [
+              {
+                entry_udane: pc(p.entry_wygrane, p.entry_proby),
+                entry_czestosc: pc(p.entry_proby, p.rundy),
+                clutch1v1: pc(p.clutch1v1_wygrane, p.clutch1v1_proby),
+                clutch1v2: pc(p.clutch1v2_wygrane, p.clutch1v2_proby),
+                flash_udane: pc(p.flash_udane, p.flash_rzucone),
+                oslepieni_runda: R(p.oslepieni_wrogowie / p.rundy, 2),
+                flash_runda: R(p.flash_rzucone / p.rundy, 2),
+                granaty_udane: pc(p.granaty_udane, p.granaty_rzucone),
+                granaty_dmg_runda: R(p.obrazenia_granaty / p.rundy, 1),
+                awp_proc: pc(p.kille_snajperka, p.kille_rozsz),
+                awp_runda: R(p.kille_snajperka / p.rundy, 3),
+              },
+            ];
+          },
+        });
+        dash.calc("mapy_tab", {
+          inputs: ["mapy", "mecze"],
+          title: "Statystyki na mapach",
+          description:
+            "Kariera z pliku map oraz ostatnie 100 meczów z historii, połączone po nazwie mapy.",
+          fn: (mapy, mecze) => {
+            const pc = (a, b) => (b ? R((a / b) * 100, 1) : null);
+            return mapy.map((m) => {
+              const r = mecze.filter((x) => x.mapa === m.mapa),
+                w = r.filter((x) => x.wynik === "W").length;
+              return {
+                mapa: m.mapa,
+                mecze: +m.mecze,
+                winrate: pc(m.wygrane, m.mecze),
+                kd: R(m.kille / m.smierci, 2),
+                adr: +m.adr,
+                hs: pc(m.hs, m.kille),
+                entry: pc(m.entry_wygrane, m.entry_proby),
+                clutch1v1: pc(m.clutch1v1_wygrane, m.clutch1v1_proby),
+                flash: pc(m.flash_udane, m.flash_rzucone),
+                ost_mecze: r.length,
+                ost_winrate: r.length ? pc(w, r.length) : null,
+                ost_elo: r.reduce((a, x) => a + (+x.elo_zmiana || 0), 0),
+              };
+            });
+          },
+        });
+
+        const fmt = new Intl.NumberFormat("pl-PL"),
+          pl = (v) => (+v).toLocaleString("pl-PL"),
+          sg = (v) => (v > 0 ? "+" : "") + v;
+        const one = (name, src, f) =>
+          dash.draw(name, (el) => {
+            const d = dash.data(src);
+            if (d.status !== "loading") el.classList.remove("dash-skeleton");
+            el.textContent =
+              d.status === "ok" && d.data && d.data[0] ? f(d.data[0]) : "—";
+          });
+        one("lvl", "profil", (p) => p.poziom);
+        one("region", "profil", (p) => p.region);
+        one("kraj", "profil", (p) => p.kraj);
+        one("elo", "profil", (p) => fmt.format(+p.elo));
+        one("t-n", "ostatnie30", (r) => r.mecze);
+        one("t-w", "ostatnie30", (r) => r.wygrane);
+        one("t-e", "ostatnie30", (r) => sg(r.elo_zmiana));
+        dash.draw("t-map", (el) => {
+          const d = dash.data("mapy_tab");
+          el.textContent =
+            d.status === "ok" && d.data?.length
+              ? d.data
+                  .filter((m) => m.mecze >= 20)
+                  .sort((a, b) => b.winrate - a.winrate)[0].mapa
+              : "—";
+        });
+        one("k-wr", "ostatnie30", (r) => pl(r.winrate) + "%");
+        one("k-kd", "ostatnie30", (r) => pl(r.kd));
+        one("k-kr", "ostatnie30", (r) => pl(r.kr));
+        one("k-adr", "ostatnie30", (r) => pl(r.adr));
+        one("k-hs", "ostatnie30", (r) => pl(r.hs) + "%");
+        one(
+          "k-kda",
+          "ostatnie30",
+          (r) => `${pl(r.sr_kille)} / ${pl(r.sr_smierci)} / ${pl(r.sr_asysty)}`,
+        );
+        one("k-mvp", "ostatnie30", (r) => pl(r.mvp_mecz));
+        one("r-k", "rekordy", (r) => r.max_kille);
+        one("r-k2", "rekordy", (r) => r.max_kille_mecz);
+        one("r-adr", "rekordy", (r) => pl(r.max_adr));
+        one("r-adr2", "rekordy", (r) => r.max_adr_mecz);
+        one("r-kd", "rekordy", (r) => pl(r.max_kd));
+        one("r-kd2", "rekordy", (r) => r.max_kd_mecz);
+        one("r-ws", "rekordy", (r) => r.seria_w);
+        one("r-ls", "rekordy", (r) => r.seria_p);
+        one("r-cur", "rekordy", (r) => r.seria_teraz);
+        one("r-multi", "rekordy", (r) => `${r.k3} / ${r.k4} / ${r.ace}`);
+        one("r-elo", "rekordy", (r) => sg(r.elo_bilans));
+        one("c-n", "profil", (p) => fmt.format(+p.mecze));
+        one("c-adr", "profil", (p) => pl(p.adr));
+        one("c-k", "profil", (p) => fmt.format(+p.kille));
+        one("c-a", "profil", (p) => fmt.format(+p.asysty));
+        one("c-mvp", "profil", (p) => fmt.format(+p.mvp));
+        one("c-multi", "profil", (p) => `${p.k3} / ${p.k4} / ${p.ace}`);
+        one("c-wr", "kariera", (r) => pl(r.winrate) + "%");
+        one("c-kd", "kariera", (r) => pl(r.kd));
+        one("c-hs", "kariera", (r) => pl(r.hs) + "%");
+        one("c-ak", "kariera", (r) => pl(r.sr_kille));
+
+        const dt = (s) =>
+          new Date(s).toLocaleString("pl-PL", {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        const mk = (t, c, txt) => {
+          const e = document.createElement(t);
+          if (c) e.className = c;
+          if (txt != null) e.textContent = txt;
+          return e;
+        };
+        const bar = (pct, good) => {
+          const b = mk("div", "fc-bar"),
+            i = mk("i");
+          i.style.width = Math.max(0, Math.min(100, pct)) + "%";
+          i.style.background = good ? "#ff5500" : "var(--cds-chart-muted)";
+          b.append(i);
+          return b;
+        };
+
+        dash.draw("form", (el) => {
+          const d = dash.data("mecze");
+          el.replaceChildren();
+          if (d.status !== "ok") {
+            el.textContent = "—";
+            return;
+          }
+          d.data.slice(0, 30).forEach((m) => {
+            const i = mk("i", null, m.wynik);
+            i.style.background =
+              m.wynik === "W" ? "var(--color-ok)" : "var(--color-bad)";
+            i.title = `${m.mapa} ${m.rundy_my}:${m.rundy_oni}`;
+            el.append(i);
+          });
+        });
+
+        const ADV = [
+          [
+            "Wejścia (pierwszy pojedynek w rundzie)",
+            [
+              ["entry_udane", "Wygrane wejścia", "%", 100, 50],
+              ["entry_czestosc", "Jak często idziesz na wejście", "%", 50, 25],
+            ],
+          ],
+          [
+            "Clutche",
+            [
+              ["clutch1v1", "Wygrane 1v1", "%", 100, 50],
+              ["clutch1v2", "Wygrane 1v2", "%", 100, 25],
+            ],
+          ],
+          [
+            "Granaty i flashe",
+            [
+              ["flash_udane", "Flashe, które kogoś oślepiły", "%", 100, 50],
+              ["oslepieni_runda", "Oślepieni wrogowie na rundę", "", 1, 0.5],
+              ["flash_runda", "Rzucone flashe na rundę", "", 1, 0.5],
+              ["granaty_udane", "Skuteczne granaty", "%", 100, 50],
+              ["granaty_dmg_runda", "Obrażenia z granatów na rundę", "", 10, 5],
+            ],
+          ],
+          [
+            "AWP",
+            [
+              ["awp_proc", "Zabójstwa ze snajperki", "%", 100, 15],
+              ["awp_runda", "Zabójstwa ze snajperki na rundę", "", 0.5, 0.1],
+            ],
+          ],
+        ];
+        dash.draw("adv", (el) => {
+          const d = dash.data("zaawansowane");
+          el.replaceChildren();
+          if (d.status !== "ok" || !d.data?.[0]) {
+            el.textContent =
+              d.status === "error" ? "Nie udało się wczytać statystyk." : "—";
+            return;
+          }
+          const r = d.data[0];
+          ADV.forEach(([h, rows]) => {
+            const g = mk("div");
+            g.append(mk("h3", null, h));
+            rows.forEach(([f, l, u, max, good]) => {
+              const row = mk("div", "fc-row");
+              const b = mk("b", null, pl(r[f]) + u);
+              b.dataset.source = "zaawansowane";
+              b.dataset.field = f;
+              b.dataset.row = "0";
+              row.append(
+                mk("span", null, l),
+                b,
+                bar((r[f] / max) * 100, r[f] >= good),
+              );
+              g.append(row);
+            });
+            el.append(g);
+          });
+        });
+
+        dash.draw("maptable", (tb) => {
+          const d = dash.data("mapy_tab");
+          tb.replaceChildren();
+          if (d.status !== "ok") {
+            const c = tb.insertRow().insertCell();
+            c.colSpan = 12;
+            c.textContent =
+              d.status === "error" ? "Nie udało się wczytać map." : "—";
+            return;
+          }
+          d.data.forEach((m) => {
+            const tr = tb.insertRow();
+            tr.dataset.key = encodeURIComponent(m.mapa);
+            const td = (t, c) => {
+              const x = tr.insertCell();
+              x.textContent = t;
+              if (c) x.className = c;
+              return x;
+            };
+            td(m.mapa);
+            td(m.mecze);
+            const w = tr.insertCell();
+            const wr = mk("div", "fc-wr");
+            wr.append(
+              bar(m.winrate, m.winrate >= 50),
+              mk("span", null, pl(m.winrate) + "%"),
+            );
+            w.append(wr);
+            td(pl(m.kd));
+            td(pl(m.adr));
+            td(pl(m.hs) + "%");
+            td(m.entry == null ? "–" : pl(m.entry) + "%");
+            td(m.clutch1v1 == null ? "–" : pl(m.clutch1v1) + "%");
+            td(m.flash == null ? "–" : pl(m.flash) + "%");
+            td(m.ost_mecze);
+            td(
+              m.ost_winrate == null ? "–" : pl(m.ost_winrate) + "%",
+              m.ost_winrate == null
+                ? ""
+                : m.ost_winrate >= 50
+                  ? "fc-w"
+                  : "fc-l",
+            );
+            td(
+              m.ost_mecze ? sg(m.ost_elo) : "–",
+              !m.ost_mecze ? "" : m.ost_elo >= 0 ? "fc-w" : "fc-l",
+            );
+          });
+        });
+
+        let metric = "kd";
+        for (const b of document.querySelectorAll("#fc-metric button"))
+          b.addEventListener("click", () => {
+            metric = b.dataset.m;
+            for (const o of document.querySelectorAll("#fc-metric button"))
+              o.setAttribute("aria-pressed", String(o === b));
+            dash.draw("trendchart");
+          });
+        const MN = {
+          kd: "K/D",
+          adr: "ADR",
+          hs_proc: "HS%",
+          kille: "Zabójstwa",
+          win: "Winrate %",
+        };
+
+        function axes(svg, x, y, W, H, mg, xf) {
+          svg
+            .append("g")
+            .attr("transform", `translate(0,${H - mg.b})`)
+            .call(
+              d3
+                .axisBottom(x)
+                .ticks(Math.max(2, Math.floor(W / 110)))
+                .tickFormat(xf),
+            )
+            .call((g) =>
+              g
+                .selectAll(".domain,line")
+                .style("stroke", "var(--cds-chart-axis)"),
+            );
+          svg
+            .append("g")
+            .attr("transform", `translate(${mg.l},0)`)
+            .call(
+              d3
+                .axisLeft(y)
+                .ticks(5)
+                .tickSize(-(W - mg.l - mg.r))
+                .tickFormat((v) => pl(v)),
+            )
+            .call((g) => g.select(".domain").remove())
+            .call((g) =>
+              g.selectAll("line").style("stroke", "var(--cds-chart-grid)"),
+            );
+        }
+        dash.draw("trendchart", (el) => {
+          const d = dash.data("mecze");
+          el.replaceChildren();
+          if (d.status !== "ok") {
+            el.textContent =
+              d.status === "error" ? "Nie udało się wczytać meczów." : "—";
+            return;
+          }
+          const ms = [...d.data].reverse(),
+            val = (m) =>
+              metric === "win" ? (m.wynik === "W" ? 100 : 0) : +m[metric];
+          const agg = (a) =>
+            metric === "kd"
+              ? a.reduce((s, m) => s + +m.kille, 0) /
+                Math.max(
+                  1,
+                  a.reduce((s, m) => s + +m.smierci, 0),
+                )
+              : d3.mean(a, val);
+          const pts = [];
+          for (let i = 9; i < ms.length; i++)
+            pts.push({ i: i + 1, m: ms[i], v: agg(ms.slice(i - 9, i + 1)) });
+          if (pts.length < 2) {
+            el.textContent = "Za mało meczów, żeby pokazać trend.";
+            return;
+          }
+          const avg = agg(ms);
+          const W = el.clientWidth || 600,
+            H = 240,
+            mg = { t: 10, r: 12, b: 26, l: 44 };
+          const x = d3
+            .scaleLinear()
+            .domain([pts[0].i, pts[pts.length - 1].i])
+            .range([mg.l, W - mg.r]);
+          const ext = d3.extent(pts.map((p) => p.v).concat(avg)),
+            pad = (ext[1] - ext[0]) * 0.1 || 1;
+          const y = d3
+            .scaleLinear()
+            .domain([ext[0] - pad, ext[1] + pad])
+            .nice()
+            .range([H - mg.b, mg.t]);
+          const svg = d3
+            .select(el)
+            .append("svg")
+            .attr("viewBox", `0 0 ${W} ${H}`)
+            .attr("height", H)
+            .attr("role", "img")
+            .attr("aria-label", `Średnia krocząca ${MN[metric]} z 10 meczów`);
+          axes(svg, x, y, W, H, mg, (v) => "#" + v);
+          svg
+            .append("line")
+            .attr("x1", mg.l)
+            .attr("x2", W - mg.r)
+            .attr("y1", y(avg))
+            .attr("y2", y(avg))
+            .style("stroke", "var(--cds-chart-reference)")
+            .attr("stroke-dasharray", "4 4");
+          svg
+            .append("path")
+            .datum(pts)
+            .attr("fill", "none")
+            .style("stroke", "#ff5500")
+            .attr("stroke-width", 2)
+            .attr(
+              "d",
+              d3
+                .line()
+                .x((p) => x(p.i))
+                .y((p) => y(p.v)),
+            );
+          const tip = mk("div", "fc-tip");
+          tip.hidden = true;
+          el.append(tip);
+          const dot = svg
+            .append("circle")
+            .attr("r", 4)
+            .style("fill", "#ff5500")
+            .attr("opacity", 0);
+          svg
+            .append("rect")
+            .attr("x", mg.l)
+            .attr("y", mg.t)
+            .attr("width", W - mg.l - mg.r)
+            .attr("height", H - mg.t - mg.b)
+            .attr("fill", "transparent")
+            .on("pointermove", (ev) => {
+              const [px] = d3.pointer(ev);
+              const i = Math.round(x.invert(px));
+              const p = pts.find((q) => q.i === i) || pts[pts.length - 1];
+              dot.attr("cx", x(p.i)).attr("cy", y(p.v)).attr("opacity", 1);
+              tip.hidden = false;
+              tip.textContent = `Mecz #${p.i} (${dt(p.m.data)}): ${MN[metric]} ${pl(R(p.v, 2))} · średnia ${pl(R(avg, 2))}`;
+              tip.style.left =
+                Math.max(0, Math.min(x(p.i) + 8, W - tip.offsetWidth - 4)) +
+                "px";
+              tip.style.top = Math.max(0, y(p.v) - 40) + "px";
+            })
+            .on("pointerleave", () => {
+              tip.hidden = true;
+              dot.attr("opacity", 0);
+            });
+        });
+
+        dash.draw("elochart", (el) => {
+          const d = dash.data("mecze");
+          el.replaceChildren();
+          if (d.status !== "ok") {
+            el.textContent =
+              d.status === "error" ? "Nie udało się wczytać meczów." : "—";
+            return;
+          }
+          const pts = d.data
+            .filter((m) => N(m.elo) != null)
+            .map((m) => ({ ...m, t: new Date(m.data), e: +m.elo }))
+            .reverse();
+          const W = el.clientWidth || 600,
+            H = 240,
+            mg = { t: 10, r: 12, b: 26, l: 48 };
+          const x = d3
+            .scaleTime()
+            .domain(d3.extent(pts, (p) => p.t))
+            .range([mg.l, W - mg.r]);
+          const y = d3
+            .scaleLinear()
+            .domain(d3.extent(pts, (p) => p.e))
+            .nice()
+            .range([H - mg.b, mg.t]);
+          const svg = d3
+            .select(el)
+            .append("svg")
+            .attr("viewBox", `0 0 ${W} ${H}`)
+            .attr("height", H)
+            .attr("role", "img")
+            .attr("aria-label", "Wykres ELO w ostatnich meczach");
+          axes(svg, x, y, W, H, mg, (v) =>
+            v.toLocaleDateString("pl-PL", { day: "numeric", month: "short" }),
+          );
+          if (y.domain()[0] <= 2001 && y.domain()[1] >= 2001)
+            svg
+              .append("line")
+              .attr("x1", mg.l)
+              .attr("x2", W - mg.r)
+              .attr("y1", y(2001))
+              .attr("y2", y(2001))
+              .style("stroke", "var(--cds-chart-reference)")
+              .attr("stroke-dasharray", "4 4");
+          svg
+            .append("path")
+            .datum(pts)
+            .attr("fill", "none")
+            .style("stroke", "#ff5500")
+            .attr("stroke-width", 2)
+            .attr(
+              "d",
+              d3
+                .line()
+                .x((p) => x(p.t))
+                .y((p) => y(p.e)),
+            );
+          const tip = mk("div", "fc-tip");
+          tip.hidden = true;
+          el.append(tip);
+          svg
+            .append("g")
+            .selectAll("circle")
+            .data(pts)
+            .join("circle")
+            .attr("cx", (p) => x(p.t))
+            .attr("cy", (p) => y(p.e))
+            .attr("r", 3.5)
+            .style("fill", (p) =>
+              p.wynik === "W" ? "var(--color-ok)" : "var(--color-bad)",
+            )
+            .on("pointerenter", (ev, p) => {
+              tip.hidden = false;
+              tip.textContent = `${dt(p.data)} · ${p.mapa} ${p.rundy_my}:${p.rundy_oni} · ELO ${p.e} (${sg(+p.elo_zmiana)})`;
+              tip.style.left =
+                Math.max(0, Math.min(x(p.t) + 8, W - tip.offsetWidth - 4)) +
+                "px";
+              tip.style.top = Math.max(0, y(p.e) - 36) + "px";
+            })
+            .on("pointerleave", () => {
+              tip.hidden = true;
+            });
+        });
+
+        dash.draw("mapsel", (sel) => {
+          const d = dash.data("mecze");
+          const cur = sel.value;
+          sel.replaceChildren(
+            new Option("Wszystkie mapy", ""),
+            ...(d.status === "ok"
+              ? [...new Set(d.data.map((m) => m.mapa))].sort()
+              : []
+            ).map((m) => new Option(m)),
+          );
+          sel.value = cur;
+          sel.onchange = () => dash.draw("rows");
+        });
+        for (const s of document.querySelectorAll("#fc-res"))
+          s.addEventListener("change", () => dash.draw("rows"));
+
+        dash.draw("rows", (tb) => {
+          const d = dash.data("mecze");
+          tb.replaceChildren();
+          if (d.status !== "ok") {
+            const c = tb.insertRow().insertCell();
+            c.colSpan = 13;
+            c.textContent =
+              d.status === "error" ? "Nie udało się wczytać meczów." : "—";
+            return;
+          }
+          const mp =
+              document.querySelector('[data-draw="mapsel"]')?.value || "",
+            rs = document.querySelector("#fc-res")?.value || "";
+          d.data
+            .filter((m) => (!mp || m.mapa === mp) && (!rs || m.wynik === rs))
+            .forEach((m) => {
+              const tr = tb.insertRow();
+              tr.dataset.key = m.mecz;
+              const td = (t, c) => {
+                const x = tr.insertCell();
+                x.textContent = t;
+                if (c) x.className = c;
+                return x;
+              };
+              td(dt(m.data));
+              td(m.mapa);
+              td(
+                m.wynik + " " + m.rundy_my + ":" + m.rundy_oni,
+                m.wynik === "W" ? "fc-w" : "fc-l",
+              );
+              td(`${m.kille} / ${m.smierci} / ${m.asysty}`);
+              td(pl(m.kd));
+              td(pl(m.kr));
+              td(pl(m.adr));
+              td(m.hs_proc + "%");
+              td(m.mvp);
+              td(
+                [
+                  +m["5k"] ? m["5k"] + "×ACE" : "",
+                  +m["4k"] ? m["4k"] + "×4K" : "",
+                  +m["3k"] ? m["3k"] + "×3K" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ") || "–",
+              );
+              td(m.elo ?? "");
+              const e = N(m.elo_zmiana);
+              td(
+                e == null ? "" : sg(e),
+                e == null ? "" : e > 0 ? "fc-w" : "fc-l",
+              );
+              const c = tr.insertCell();
+              if (/^https:\/\//.test(m.link)) {
+                const a = mk("a", null, "Otwórz");
+                a.href = m.link;
+                a.target = "_blank";
+                a.rel = "noopener";
+                c.append(a);
+              }
+            });
+        });
+      }
+
+      runAll();
+      loadLive();
+    </script>
+  </body>
+</html>
