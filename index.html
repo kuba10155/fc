@@ -4867,6 +4867,7 @@
           new Date(s).toLocaleString("pl-PL", {
             day: "numeric",
             month: "short",
+            year: "numeric",
             hour: "2-digit",
             minute: "2-digit",
           });
@@ -7048,9 +7049,12 @@
         });
 
         // ranking wspólnych gier
-        const CO = { k: "all", d: -1 };
+        const CO = { k: "all", d: -1, n: 50 };
         for (const q of document.querySelectorAll("#fc-co-q"))
-          q.addEventListener("input", () => runDraw("coplayers"));
+          q.addEventListener("input", () => {
+            CO.n = 50;
+            runDraw("coplayers");
+          });
         dash.draw("coplayers", (el) => {
           el.replaceChildren();
           if (needStore(el)) return;
@@ -7090,11 +7094,13 @@
             .filter(
               (o) => o.all >= 2 && (!q || o.nick.toLowerCase().includes(q)),
             );
-          list.sort(
-            (a, b) =>
-              (a[CO.k] > b[CO.k] ? 1 : a[CO.k] < b[CO.k] ? -1 : 0) * CO.d ||
-              b.all - a.all,
-          );
+          list.sort((a, b) => {
+            const x = a[CO.k],
+              y = b[CO.k];
+            if (x === -1 && y !== -1) return 1;
+            if (y === -1 && x !== -1) return -1;
+            return (x > y ? 1 : x < y ? -1 : 0) * CO.d || b.all - a.all;
+          });
           const cols = [
             ["nick", "Gracz"],
             ["all", "Wspólne mecze"],
@@ -7125,7 +7131,7 @@
             hd.append(th);
           });
           const tb = t.createTBody();
-          list.slice(0, 100).forEach((o, i) => {
+          list.slice(0, CO.n).forEach((o, i) => {
             const tr = tb.insertRow();
             const c = tr.insertCell(),
               a = mk("a", null, o.nick);
@@ -7151,11 +7157,34 @@
           const w = mk("div", "fc-tw");
           w.append(t);
           el.append(w);
+          {
+            const shown = Math.min(CO.n, list.length),
+              mo = mk("div", "fc-more");
+            mo.append(
+              mk("span", null, `Pokazano ${shown} z ${list.length} graczy`),
+            );
+            if (shown < list.length) {
+              const b = mk("button", null, "Pokaż kolejne 50");
+              b.type = "button";
+              b.addEventListener("click", () => {
+                CO.n += 50;
+                runDraw("coplayers");
+              });
+              const b2 = mk("button", null, "Pokaż wszystkich");
+              b2.type = "button";
+              b2.addEventListener("click", () => {
+                CO.n = 1e9;
+                runDraw("coplayers");
+              });
+              mo.append(b, b2);
+            }
+            el.append(mo);
+          }
           el.append(
             mk(
               "p",
               "fc-note",
-              `Gracze, z którymi zagrałeś co najmniej 2 mecze (pokazuję do 100). Przeanalizowano ${xs.length} meczów. ` +
+              `Gracze, z którymi zagrałeś co najmniej 2 mecze Przeanalizowano ${xs.length} meczów. ` +
                 progress(),
             ),
           );
