@@ -435,9 +435,15 @@
         font-weight: var(--cds-font-weight-medium);
         font-size: var(--cds-font-size-caption);
       }
-      .fc-hist th:nth-child(-n + 3),
-      .fc-hist td:nth-child(-n + 3) {
+      .fc-hist th:nth-child(-n + 4),
+      .fc-hist td:nth-child(-n + 4) {
         text-align: left;
+      }
+      .fc-hist .fc-nr {
+        color: var(--color-fg-muted);
+        font-size: 12px;
+        width: 1%;
+        padding-right: 2px;
       }
       .fc-w {
         color: var(--color-ok);
@@ -1488,6 +1494,7 @@
             >
               <thead>
                 <tr>
+                  <th class="fc-nr">#</th>
                   <th data-field="data" data-sort="data">Data</th>
                   <th data-field="mapa" data-sort="mapa">Mapa</th>
                   <th data-field="wynik" data-sort="wynik">Wynik</th>
@@ -5522,7 +5529,7 @@
           tb.replaceChildren();
           if (d.status !== "ok") {
             const c = tb.insertRow().insertCell();
-            c.colSpan = 14;
+            c.colSpan = 15;
             c.textContent =
               d.status === "error" ? "Nie udało się wczytać meczów." : "—";
             return;
@@ -5541,6 +5548,7 @@
                 if (c) x.className = c;
                 return x;
               };
+              td(d.data.length - m.mecz + 1, "fc-nr");
               td(dt(m.data));
               td(m.mapa);
               td(
