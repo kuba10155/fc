@@ -433,6 +433,37 @@
         color: #fff;
         cursor: pointer;
       }
+      .fc-steps {
+        margin: 0 0 var(--cds-gap-md);
+        padding-left: 22px;
+        display: grid;
+        gap: 6px;
+      }
+      .fc-steps a {
+        color: #ff5500;
+      }
+      .fc-bm {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #ff5500;
+        color: #fff !important;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: grab;
+      }
+      .fc-imp textarea {
+        width: 100%;
+        font:
+          13px/1.4 ui-monospace,
+          monospace;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid var(--color-border-line);
+        background: var(--color-panel);
+        color: var(--color-fg);
+        margin-bottom: 8px;
+      }
       .fc-t td.fc-w {
         color: var(--color-ok);
       }
@@ -797,19 +828,33 @@
           ></div>
         </section>
 
-        <div class="fc-two">
-          <section class="fc-card" id="elo-wykres" data-embeddable>
-            <h2 class="fc-h">ELO mecz po meczu</h2>
-            <p class="fc-note">
-              Mecze z zapisanym ELO; najedź na punkt po szczegóły. Linia
-              przerywana to próg 10 poziomu (2001 ELO).
-            </p>
-            <div
-              class="fc-chart"
-              data-draw="elochart"
-              data-source="mecze"
-            ></div>
-          </section>
+        <section class="fc-card" id="elo-wykres" data-embeddable>
+          <h2 class="fc-h">ELO mecz po meczu</h2>
+          <p class="fc-note">
+            Każdy krok w prawo to jeden mecz z rankingiem (mecze bez rankingu są
+            pominięte). Najedź lub dotknij wykresu, żeby zobaczyć szczegóły
+            meczu. Przerywana linia to próg 10 poziomu (2001 ELO).
+          </p>
+          <div
+            class="fc-ctl fc-pills"
+            id="fc-elorange"
+            role="group"
+            aria-label="Zakres"
+          >
+            <button type="button" data-n="30" aria-pressed="false">
+              30 meczów
+            </button>
+            <button type="button" data-n="100" aria-pressed="true">
+              100 meczów
+            </button>
+            <button type="button" data-n="0" aria-pressed="false">
+              Wszystkie
+            </button>
+          </div>
+          <div class="fc-chart" data-draw="elochart" data-source="mecze"></div>
+        </section>
+
+        <div>
           <section class="fc-card" id="rekordy" data-embeddable>
             <h2 class="fc-h">Rekordy z ostatnich 100 meczów</h2>
             <p class="fc-note">Najlepsze pojedyncze mecze i serie.</p>
@@ -1256,6 +1301,50 @@
             liczby już się nie zmieniają.
           </p>
           <div data-draw="csgo"></div>
+        </section>
+
+        <section class="fc-card" id="import-ratingow" data-embeddable>
+          <h2 class="fc-h">Prawdziwe ratingi FACEIT</h2>
+          <p class="fc-note">
+            Oficjalne API FACEIT nie podaje ratingu meczu, ale strona FACEIT
+            pokazuje go zalogowanym graczom. Tym przyciskiem przeniesiesz
+            prawdziwe ratingi (i dokładne zmiany ELO) z całej historii do swojej
+            strony. Po nowych meczach powtórz kroki 2–4.
+          </p>
+          <ol class="fc-steps">
+            <li>
+              Przeciągnij ten przycisk na pasek zakładek:
+              <a
+                class="fc-bm"
+                href="javascript:(async()=>{const%20NICK=%27Zborson%27;if(!/faceit%5C.com%24/.test(location.hostname)){alert(%27Kliknij%20ten%20przycisk%20na%20stronie%20faceit.com%20(zalogowany).%27);return}const%20box=document.createElement(%27div%27);box.style.cssText=%27position:fixed;inset:24px;z-index:2147483647;background:%2316171a;color:%23fff;padding:18px;border-radius:12px;font:15px/1.4%20system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0%2010px%2040px%20rgba(0,0,0,.6)%27;const%20msg=document.createElement(%27b%27);msg.textContent=%27Pobieram%20ratingi%20z%20FACEIT%E2%80%A6%27;box.append(msg);document.body.append(box);const%20close=document.createElement(%27button%27);close.textContent=%27Zamknij%27;close.style.cssText=%27align-self:flex-end;padding:8px%2014px;border-radius:8px;border:0;background:%23333;color:%23fff;cursor:pointer%27;close.onclick=()=>box.remove();box.prepend(close);try{const%20u=await%20fetch(%27/api/users/v1/nicknames/%27%2BNICK,{credentials:%27include%27}).then(r=>r.json());const%20id=(u.payload%7C%7Cu).id;if(!id)throw%20new%20Error(%27nie%20znaleziono%20gracza%27);const%20out=%5B%5D,seen=new%20Set();let%20tok=null;for(let%20i=0;i%3C80;i%2B%2B){const%20r=await%20fetch(%60/api/statistics/v1/cs2/players/%24{id}/match-rounds?limit=30%60%2B(tok?%27%26offsetToken=%27%2BencodeURIComponent(tok):%27%27),{credentials:%27include%27});if(!r.ok)throw%20new%20Error(%27FACEIT%20odpowiedzia%C5%82%20HTTP%20%27%2Br.status%2B(out.length?%27%20(po%20%27%2Bout.length%2B%27%20meczach)%27:%27%27));const%20j=await%20r.json(),p=j.payload%7C%7Cj,c=p.cs2%7C%7C{},rows=c.matchRounds%7C%7C%5B%5D;for(const%20m%20of%20rows){if(seen.has(m.matchId)%7C%7Cm.gameMode!==%275v5%27)continue;seen.add(m.matchId);const%20ranked=m.eloDelta!=null%26%26m.eloBefore!=null;out.push({id:m.matchId,r:m.faceitRating!=null?Math.round(m.faceitRating*1000)/1000:null,elo:ranked?m.eloBefore%2Bm.eloDelta:null,d:ranked?m.eloDelta:null,u:ranked?0:1})}msg.textContent=%27Pobrano%20%27%2Bout.length%2B%27%20mecz%C3%B3w%E2%80%A6%27;tok=p.nextOffsetToken%7C%7Cc.nextOffsetToken%7C%7Cj.nextOffsetToken;if(!tok%7C%7C!rows.length)break;await%20new%20Promise(r=>setTimeout(r,300));}if(!out.length)throw%20new%20Error(%27nie%20znaleziono%20mecz%C3%B3w%27);msg.textContent=%27Gotowe:%20%27%2Bout.length%2B%27%20mecz%C3%B3w.%20Kliknij%20%E2%80%9EKopiuj%E2%80%9D,%20a%20potem%20wklej%20to%20na%20swojej%20stronie%20ze%20statystykami%20w%20sekcji%20%E2%80%9EPrawdziwe%20ratingi%20FACEIT%E2%80%9D.%27;const%20ta=document.createElement(%27textarea%27);ta.value=JSON.stringify({v:1,items:out});ta.readOnly=true;ta.style.cssText=%27flex:1;width:100%25;background:%23000;color:%239f9;border:1px%20solid%20%23444;border-radius:8px;padding:8px;font:12px%20monospace%27;const%20cp=document.createElement(%27button%27);cp.textContent=%27Kopiuj%27;cp.style.cssText=%27align-self:flex-start;padding:10px%2018px;border-radius:8px;border:0;background:%23ff5500;color:%23fff;font-weight:700;cursor:pointer%27;cp.onclick=async()=>{ta.select();try{await%20navigator.clipboard.writeText(ta.value);cp.textContent=%27Skopiowano%20%E2%9C%93%27}catch(e){document.execCommand(%27copy%27);cp.textContent=%27Skopiowano%20%E2%9C%93%27}};box.append(cp,ta);}catch(e){msg.textContent=%27Nie%20uda%C5%82o%20si%C4%99:%20%27%2Be.message%2B%27.%20Upewnij%20si%C4%99,%20%C5%BCe%20jeste%C5%9B%20zalogowany%20na%20faceit.com,%20i%20spr%C3%B3buj%20jeszcze%20raz.%27}})();"
+                >Ratingi FACEIT</a
+              >
+            </li>
+            <li>
+              Wejdź na
+              <a href="https://www.faceit.com" target="_blank" rel="noopener"
+                >faceit.com</a
+              >, zaloguj się i kliknij zakładkę „Ratingi FACEIT”.
+            </li>
+            <li>Gdy pojawi się „Gotowe”, kliknij „Kopiuj”.</li>
+            <li>Wklej poniżej, wpisz swój kod importu i kliknij „Zapisz”.</li>
+          </ol>
+          <form class="fc-imp" id="fc-imp">
+            <textarea
+              rows="4"
+              placeholder="Wklej tutaj skopiowane dane"
+              aria-label="Dane ratingów z FACEIT"
+            ></textarea>
+            <div class="fc-cmpf">
+              <input
+                type="password"
+                placeholder="Kod importu"
+                aria-label="Kod importu"
+                autocomplete="off"
+              /><button type="submit">Zapisz</button>
+            </div>
+            <p class="fc-note" id="fc-imp-msg" aria-live="polite"></p>
+          </form>
         </section>
 
         <section class="fc-card" id="historia" data-embeddable>
@@ -4010,17 +4099,17 @@
         if (REAL_RATING[id] != null) {
           m.rating = REAL_RATING[id];
           m.rating_est = 0;
+        } else if (
+          STORE &&
+          STORE.ratings &&
+          STORE.ratings[id] &&
+          STORE.ratings[id].r != null
+        ) {
+          m.rating = Math.round(STORE.ratings[id].r * 100) / 100;
+          m.rating_est = 0;
         } else {
-          m.rating =
-            Math.round(
-              (0.911 +
-                (0.241 * m.kille) / rd -
-                (0.637 * m.smierci) / rd +
-                (0.535 * (+m.adr || 0)) / 100 +
-                0.064 * (m.wynik === "W" ? 1 : 0)) *
-                100,
-            ) / 100;
-          m.rating_est = 1;
+          m.rating = null;
+          m.rating_est = 0;
         }
       }
       SNAP.mecze.forEach((r) => {
@@ -4272,6 +4361,13 @@
       function finishRows(all, elo) {
         const mem = eloMemory();
         if (STORE && STORE.elo) Object.assign(mem, STORE.elo);
+        const impDelta = {};
+        if (STORE && STORE.ratings)
+          for (const [k, v] of Object.entries(STORE.ratings)) {
+            if (v.elo != null) mem[k] = v.elo;
+            if (v.d != null) impDelta[k] = v.d;
+            if (v.unranked) UNRANKED.add(k);
+          }
         if (elo && all[0] && mem[all[0]._id] == null) {
           mem[all[0]._id] = elo;
           saveElo(all[0]._id, elo);
@@ -4286,7 +4382,8 @@
         });
         all.forEach((m, i) => {
           const prev = all[i + 1];
-          if (snapDelta[m._id] != null && snapDelta[m._id] !== "")
+          if (impDelta[m._id] != null) m.elo_zmiana = impDelta[m._id];
+          else if (snapDelta[m._id] != null && snapDelta[m._id] !== "")
             m.elo_zmiana = snapDelta[m._id];
           else if (m.elo !== "" && prev && prev.elo !== "")
             m.elo_zmiana = m.elo - prev.elo;
@@ -4910,7 +5007,9 @@
               d.status === "error" ? "Nie udało się wczytać meczów." : "—";
             return;
           }
-          const ms = [...d.data].reverse(),
+          const ms = [...d.data]
+              .reverse()
+              .filter((m) => metric !== "rating" || m.rating != null),
             val = (m) =>
               metric === "win" ? (m.wynik === "W" ? 100 : 0) : +m[metric];
           const agg = (a) =>
@@ -5005,41 +5104,88 @@
             });
         });
 
+        let eloN = 100;
+        for (const b of document.querySelectorAll("#fc-elorange button"))
+          b.addEventListener("click", () => {
+            eloN = +b.dataset.n;
+            for (const o of document.querySelectorAll("#fc-elorange button"))
+              o.setAttribute("aria-pressed", String(o === b));
+            dash.draw("elochart");
+          });
         dash.draw("elochart", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           el.replaceChildren();
           if (d.status !== "ok") {
             el.textContent =
               d.status === "error" ? "Nie udało się wczytać meczów." : "—";
             return;
           }
-          const pts = d.data
+          let pts = d.data
             .filter((m) => N(m.elo) != null)
-            .map((m) => ({ ...m, t: new Date(m.data), e: +m.elo }))
-            .reverse();
+            .map((m) => ({ ...m, e: +m.elo }));
+          if (eloN) pts = pts.slice(0, eloN);
+          pts = pts.reverse().map((p, i) => ({ ...p, i }));
+          if (pts.length < 2) {
+            el.textContent = "Za mało meczów z zapisanym ELO.";
+            return;
+          }
           const W = el.clientWidth || 600,
-            H = 240,
-            mg = { t: 10, r: 12, b: 26, l: 48 };
+            H = 280,
+            mg = { t: 16, r: 16, b: 28, l: 48 };
           const x = d3
-            .scaleTime()
-            .domain(d3.extent(pts, (p) => p.t))
-            .range([mg.l, W - mg.r]);
-          const y = d3
             .scaleLinear()
-            .domain(d3.extent(pts, (p) => p.e))
-            .nice()
-            .range([H - mg.b, mg.t]);
+            .domain([0, pts.length - 1])
+            .range([mg.l, W - mg.r]);
+          const ext = d3.extent(pts, (p) => p.e),
+            y = d3
+              .scaleLinear()
+              .domain([ext[0] - 15, ext[1] + 15])
+              .nice()
+              .range([H - mg.b, mg.t]);
           const svg = d3
             .select(el)
             .append("svg")
             .attr("viewBox", `0 0 ${W} ${H}`)
             .attr("height", H)
             .attr("role", "img")
-            .attr("aria-label", "Wykres ELO w ostatnich meczach");
-          axes(svg, x, y, W, H, mg, (v) =>
-            v.toLocaleDateString("pl-PL", { day: "numeric", month: "short" }),
-          );
-          if (y.domain()[0] <= 2001 && y.domain()[1] >= 2001)
+            .attr("aria-label", "Wykres ELO po kolejnych meczach");
+          const nt = Math.max(2, Math.min(6, Math.floor(W / 130))),
+            step = Math.max(1, Math.round((pts.length - 1) / nt));
+          const ticks = d3.range(0, pts.length, step);
+          svg
+            .append("g")
+            .attr("transform", `translate(0,${H - mg.b})`)
+            .call(
+              d3
+                .axisBottom(x)
+                .tickValues(ticks)
+                .tickFormat((i) =>
+                  new Date(pts[i].data).toLocaleDateString("pl-PL", {
+                    day: "numeric",
+                    month: "short",
+                  }),
+                ),
+            )
+            .call((g) =>
+              g
+                .selectAll(".domain,line")
+                .style("stroke", "var(--cds-chart-axis)"),
+            );
+          svg
+            .append("g")
+            .attr("transform", `translate(${mg.l},0)`)
+            .call(
+              d3
+                .axisLeft(y)
+                .ticks(5)
+                .tickSize(-(W - mg.l - mg.r))
+                .tickFormat((v) => String(v)),
+            )
+            .call((g) => g.select(".domain").remove())
+            .call((g) =>
+              g.selectAll("line").style("stroke", "var(--cds-chart-grid)"),
+            );
+          if (y.domain()[0] <= 2001 && y.domain()[1] >= 2001) {
             svg
               .append("line")
               .attr("x1", mg.l)
@@ -5048,43 +5194,142 @@
               .attr("y2", y(2001))
               .style("stroke", "var(--cds-chart-reference)")
               .attr("stroke-dasharray", "4 4");
+            svg
+              .append("text")
+              .attr("x", W - mg.r - 4)
+              .attr("y", y(2001) - 5)
+              .attr("text-anchor", "end")
+              .text("poziom 10");
+          }
+          const grad = "fcEloGrad" + Math.random().toString(36).slice(2, 7);
+          const lg = svg
+            .append("defs")
+            .append("linearGradient")
+            .attr("id", grad)
+            .attr("x1", 0)
+            .attr("x2", 0)
+            .attr("y1", 0)
+            .attr("y2", 1);
+          lg.append("stop")
+            .attr("offset", "0%")
+            .attr("stop-color", "#ff5500")
+            .attr("stop-opacity", 0.25);
+          lg.append("stop")
+            .attr("offset", "100%")
+            .attr("stop-color", "#ff5500")
+            .attr("stop-opacity", 0);
+          svg
+            .append("path")
+            .datum(pts)
+            .attr("fill", `url(#${grad})`)
+            .attr(
+              "d",
+              d3
+                .area()
+                .x((p) => x(p.i))
+                .y0(H - mg.b)
+                .y1((p) => y(p.e)),
+            );
           svg
             .append("path")
             .datum(pts)
             .attr("fill", "none")
             .style("stroke", "#ff5500")
-            .attr("stroke-width", 2)
+            .attr("stroke-width", 2.5)
+            .attr("stroke-linejoin", "round")
             .attr(
               "d",
               d3
                 .line()
-                .x((p) => x(p.t))
+                .x((p) => x(p.i))
                 .y((p) => y(p.e)),
             );
+          const last = pts[pts.length - 1];
+          svg
+            .append("circle")
+            .attr("cx", x(last.i))
+            .attr("cy", y(last.e))
+            .attr("r", 4.5)
+            .style("fill", "#ff5500");
+          svg
+            .append("text")
+            .attr("x", x(last.i) - 8)
+            .attr("y", y(last.e) - 10)
+            .attr("text-anchor", "end")
+            .style("font-weight", "700")
+            .style("fill", "var(--color-fg)")
+            .text(last.e);
+          const hi = pts.reduce((b, p) => (p.e > b.e ? p : b)),
+            lo = pts.reduce((b, p) => (p.e < b.e ? p : b));
+          [
+            [hi, "max", -10],
+            [lo, "min", 18],
+          ].forEach(([p, l, dy]) => {
+            if (p === last) return;
+            svg
+              .append("circle")
+              .attr("cx", x(p.i))
+              .attr("cy", y(p.e))
+              .attr("r", 3)
+              .style("fill", "var(--color-fg-muted)");
+            svg
+              .append("text")
+              .attr("x", Math.min(Math.max(x(p.i), mg.l + 30), W - mg.r - 30))
+              .attr("y", y(p.e) + dy)
+              .attr("text-anchor", "middle")
+              .text(`${l} ${p.e}`);
+          });
           const tip = mk("div", "fc-tip");
           tip.hidden = true;
           el.append(tip);
+          const vline = svg
+            .append("line")
+            .attr("y1", mg.t)
+            .attr("y2", H - mg.b)
+            .style("stroke", "var(--cds-chart-axis)")
+            .attr("opacity", 0);
+          const dot = svg
+            .append("circle")
+            .attr("r", 5)
+            .style("stroke", "var(--color-panel)")
+            .attr("stroke-width", 2)
+            .attr("opacity", 0);
+          const show = (ev) => {
+            const [px] = d3.pointer(ev);
+            const p =
+              pts[
+                Math.max(0, Math.min(pts.length - 1, Math.round(x.invert(px))))
+              ];
+            vline.attr("x1", x(p.i)).attr("x2", x(p.i)).attr("opacity", 1);
+            dot
+              .attr("cx", x(p.i))
+              .attr("cy", y(p.e))
+              .style(
+                "fill",
+                p.wynik === "W" ? "var(--color-ok)" : "var(--color-bad)",
+              )
+              .attr("opacity", 1);
+            tip.hidden = false;
+            tip.textContent = `${dt(p.data)} · ${p.mapa} ${p.rundy_my}:${p.rundy_oni} (${p.wynik === "W" ? "wygrana" : "porażka"}) · ELO ${p.e}${p.elo_zmiana !== "" && p.elo_zmiana != null ? " (" + sg(+p.elo_zmiana) + ")" : ""}`;
+            tip.style.left =
+              Math.max(0, Math.min(x(p.i) + 10, W - tip.offsetWidth - 4)) +
+              "px";
+            tip.style.top = Math.max(0, y(p.e) - 44) + "px";
+          };
           svg
-            .append("g")
-            .selectAll("circle")
-            .data(pts)
-            .join("circle")
-            .attr("cx", (p) => x(p.t))
-            .attr("cy", (p) => y(p.e))
-            .attr("r", 3.5)
-            .style("fill", (p) =>
-              p.wynik === "W" ? "var(--color-ok)" : "var(--color-bad)",
-            )
-            .on("pointerenter", (ev, p) => {
-              tip.hidden = false;
-              tip.textContent = `${dt(p.data)} · ${p.mapa} ${p.rundy_my}:${p.rundy_oni} · ELO ${p.e} (${sg(+p.elo_zmiana)})`;
-              tip.style.left =
-                Math.max(0, Math.min(x(p.t) + 8, W - tip.offsetWidth - 4)) +
-                "px";
-              tip.style.top = Math.max(0, y(p.e) - 36) + "px";
-            })
+            .append("rect")
+            .attr("x", mg.l)
+            .attr("y", mg.t)
+            .attr("width", W - mg.l - mg.r)
+            .attr("height", H - mg.t - mg.b)
+            .attr("fill", "transparent")
+            .style("touch-action", "pan-y")
+            .on("pointermove", show)
+            .on("pointerdown", show)
             .on("pointerleave", () => {
               tip.hidden = true;
+              vline.attr("opacity", 0);
+              dot.attr("opacity", 0);
             });
         });
 
@@ -6812,6 +7057,64 @@
           );
         });
       }
+
+      // ===== IMPORT PRAWDZIWYCH RATINGÓW =====
+      for (const f of document.querySelectorAll("#fc-imp"))
+        f.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const msg = document.querySelector("#fc-imp-msg"),
+            say = (t) => {
+              if (msg) msg.textContent = t;
+            };
+          let data;
+          try {
+            data = JSON.parse(f.querySelector("textarea").value.trim());
+          } catch (err) {
+            say(
+              "To nie wygląda na skopiowane dane – skopiuj je jeszcze raz przyciskiem „Kopiuj” na FACEIT.",
+            );
+            return;
+          }
+          if (!data || !Array.isArray(data.items) || !data.items.length) {
+            say("Brak meczów w wklejonych danych.");
+            return;
+          }
+          const token = f.querySelector("input").value.trim();
+          if (!token) {
+            say(
+              "Wpisz kod importu (ten sam, który ustawiłeś w Cloudflare jako IMPORT_TOKEN).",
+            );
+            return;
+          }
+          if (!/^https:\/\//.test(WORKER_URL)) {
+            say("Brak adresu Workera w pliku.");
+            return;
+          }
+          say("Zapisuję…");
+          try {
+            const r = await fetch(API + "/import", {
+              method: "POST",
+              headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({ token, items: data.items }),
+            });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) {
+              say(
+                r.status === 403
+                  ? "Zły kod importu."
+                  : "Nie udało się zapisać (" + (j.error || r.status) + ").",
+              );
+              return;
+            }
+            say(
+              `Zapisano ${j.saved} meczów z prawdziwym ratingiem. Odświeżam stronę…`,
+            );
+            f.querySelector("textarea").value = "";
+            setTimeout(() => loadLive(), 800);
+          } catch (err) {
+            say("Nie udało się połączyć z Workerem (" + err.message + ").");
+          }
+        });
 
       runAll();
       loadLive();
