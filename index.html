@@ -5452,16 +5452,17 @@
             return;
           }
           const W = el.clientWidth || 600,
-            H = 280,
-            mg = { t: 16, r: 16, b: 28, l: 48 };
+            H = 300,
+            mg = { t: 30, r: 16, b: 28, l: 48 };
           const x = d3
             .scaleLinear()
             .domain([0, pts.length - 1])
             .range([mg.l, W - mg.r]);
           const ext = d3.extent(pts, (p) => p.e),
+            pad = Math.max(15, (ext[1] - ext[0]) * 0.1),
             y = d3
               .scaleLinear()
-              .domain([ext[0] - 15, ext[1] + 15])
+              .domain([ext[0] - pad, ext[1] + pad])
               .nice()
               .range([H - mg.b, mg.t]);
           const svg = d3
@@ -5499,7 +5500,14 @@
               g
                 .selectAll(".domain,line")
                 .style("stroke", "var(--cds-chart-axis)"),
-            );
+            )
+            .call((g) => {
+              const t = g.selectAll(".tick text");
+              t.filter(
+                (d, i, n) => i === n.length - 1 && x(d) > W - mg.r - 40,
+              ).attr("text-anchor", "end");
+              t.filter((d, i) => i === 0).attr("text-anchor", "start");
+            });
           svg
             .append("g")
             .attr("transform", `translate(${mg.l},0)`)
@@ -5586,6 +5594,10 @@
             .attr("y", y(last.e) - 10)
             .attr("text-anchor", "end")
             .style("font-weight", "700")
+            .style("paint-order", "stroke")
+            .style("stroke", "var(--color-panel)")
+            .attr("stroke-width", 4)
+            .attr("stroke-linejoin", "round")
             .style("fill", "var(--color-fg)")
             .text(last.e);
           const hi = pts.reduce((b, p) => (p.e > b.e ? p : b)),
@@ -5601,18 +5613,24 @@
               .attr("cy", y(p.e))
               .attr("r", 3)
               .style("fill", "var(--color-fg-muted)");
+            const tx = x(p.i),
+              anc =
+                tx < mg.l + 40
+                  ? "start"
+                  : tx > W - mg.r - 40
+                    ? "end"
+                    : "middle";
             svg
               .append("text")
-              .attr("x", Math.min(Math.max(x(p.i), mg.l + 30), W - mg.r - 30))
-              .attr(
-                "y",
-                y(p.e) + dy > H - mg.b - 6
-                  ? y(p.e) - 10
-                  : y(p.e) + dy < mg.t + 10
-                    ? y(p.e) + 18
-                    : y(p.e) + dy,
-              )
-              .attr("text-anchor", "middle")
+              .attr("x", anc === "start" ? tx - 4 : anc === "end" ? tx + 4 : tx)
+              .attr("y", l === "max" ? y(p.e) - 10 : y(p.e) + 18)
+              .attr("text-anchor", anc)
+              .style("font-weight", "600")
+              .style("paint-order", "stroke")
+              .style("stroke", "var(--color-panel)")
+              .attr("stroke-width", 4)
+              .attr("stroke-linejoin", "round")
+              .style("fill", "var(--color-fg)")
               .text(`${l} ${p.e}`);
           });
           const tip = mk("div", "fc-tip");
