@@ -1662,6 +1662,16 @@
             <div data-draw="csgo-rek"></div>
           </section>
 
+          <section class="fc-card" id="csgo-hs" data-embeddable>
+            <h2 class="fc-h">CS:GO – headshoty, MVP i multi-kille</h2>
+            <p class="fc-note">
+              FACEIT nie zapisywał w CS:GO zabójstw według broni, ale ma
+              headshoty, MVP i zabójstwa kilku rywali w jednej rundzie. Kliknij
+              rekord, żeby otworzyć mecz.
+            </p>
+            <div data-draw="csgo-ext"></div>
+          </section>
+
           <section class="fc-card" id="csgo-mapy" data-embeddable>
             <h2 class="fc-h">CS:GO – mapy</h2>
             <p class="fc-note">
@@ -8594,6 +8604,187 @@
           ]);
         });
 
+        // --- headshoty, MVP, multi-kille (z oficjalnego API przez Workera) ---
+        const EX = (m) => {
+          const x =
+            typeof STORE !== "undefined" &&
+            STORE &&
+            STORE.csgo &&
+            STORE.csgo[m.id];
+          return x && x.hs != null ? x : null;
+        };
+        const XS = { k: "n", d: -1 },
+          XY = { k: "y", d: -1 };
+        dash.draw("csgo-ext", (el) => {
+          el.replaceChildren();
+          const xs = M.map((m) => ({ m, x: EX(m) })).filter((o) => o.x);
+          if (!xs.length) {
+            el.textContent =
+              typeof STORE !== "undefined" && STORE
+                ? "Worker jeszcze pobiera headshoty, MVP i multi-kille z FACEIT – zajrzyj za kilka minut."
+                : "Ta sekcja potrzebuje danych z Workera – po wczytaniu pojawi się tutaj.";
+            return;
+          }
+          const S = (a, f) => a.reduce((s, o) => s + (+o.x[f] || 0), 0),
+            K = (a) => a.reduce((s, o) => s + o.m.k, 0);
+          const n = xs.length,
+            hs = S(xs, "hs"),
+            k = K(xs);
+          const L = (o) => roomUrl(o.m.id),
+            by = (f) =>
+              xs.reduce((b, o) => ((+o.x[f] || 0) > (+b.x[f] || 0) ? o : b));
+          const bh = by("hs"),
+            bm = by("mvp"),
+            b3 = by("k3"),
+            b4 = by("k4");
+          const hsp = xs
+            .filter((o) => o.m.k >= 10)
+            .reduce(
+              (b, o) => (o.x.hs / o.m.k > b.x.hs / b.m.k ? o : b),
+              xs.find((o) => o.m.k >= 10) || xs[0],
+            );
+          kp(el, [
+            ["Headshoty", pl(hs), `${fp((hs / k) * 100)} wszystkich zabójstw`],
+            ["Śr. headshotów na mecz", f1(hs / n), ""],
+            ["MVP", pl(S(xs, "mvp")), `${f1(S(xs, "mvp") / n)} na mecz`],
+            ["Mecze z tymi danymi", pl(n), `z ${pl(M.length)} meczów 5v5`],
+            [
+              "Podwójne zabójstwa",
+              pl(S(xs, "k2")),
+              `${f1(S(xs, "k2") / n)} na mecz`,
+            ],
+            [
+              "Potrójne zabójstwa",
+              pl(S(xs, "k3")),
+              `${f2(S(xs, "k3") / n)} na mecz`,
+            ],
+            [
+              "Poczwórne zabójstwa",
+              pl(S(xs, "k4")),
+              `w ${xs.filter((o) => o.x.k4 > 0).length} meczach`,
+            ],
+            [
+              "Asy (5 zabójstw w rundzie)",
+              pl(S(xs, "k5")),
+              `w ${xs.filter((o) => o.x.k5 > 0).length} meczach`,
+            ],
+          ]);
+          el.append(mk("h3", "fc-sub2", "Rekordy"));
+          kp(el, [
+            ["Najwięcej headshotów", bh.x.hs, desc(bh.m), null, L(bh)],
+            [
+              "Najwyższy HS% (min. 10 zabójstw)",
+              fp((hsp.x.hs / hsp.m.k) * 100),
+              `${hsp.x.hs}/${hsp.m.k} · ${desc(hsp.m)}`,
+              null,
+              L(hsp),
+            ],
+            ["Najwięcej MVP", bm.x.mvp, desc(bm.m), null, L(bm)],
+            ["Najwięcej potrójnych", b3.x.k3, desc(b3.m), null, L(b3)],
+            [
+              "Najwięcej poczwórnych",
+              b4.x.k4 || 0,
+              b4.x.k4 ? desc(b4.m) : "",
+              null,
+              b4.x.k4 ? L(b4) : null,
+            ],
+          ]);
+          const aces = xs.filter((o) => o.x.k5 > 0);
+          if (aces.length) {
+            el.append(mk("h3", "fc-sub2", "Mecze z asem"));
+            sortTable(
+              el,
+              [
+                { h: "Data", f: (o) => dd(o.m.t) },
+                { h: "Mapa", f: (o) => o.m.mapa },
+                {
+                  h: "Wynik",
+                  f: (o, td) => {
+                    td.className = o.m.w ? "fc-w" : "fc-l";
+                    return `${o.m.own}:${o.m.opp}`;
+                  },
+                },
+                { h: "Asy", f: (o) => o.x.k5 },
+                { h: "Z / A / Ś", f: (o) => `${o.m.k} / ${o.m.as} / ${o.m.d}` },
+                { h: "HLTV", f: (o) => hl(o.m.hltv) },
+                {
+                  h: "Mecz",
+                  f: (o) => {
+                    const a = mk("a", null, "Otwórz");
+                    a.href = L(o);
+                    a.target = "_blank";
+                    a.rel = "noopener";
+                    return a;
+                  },
+                },
+              ],
+              aces.slice().reverse(),
+              {},
+              () => {},
+            );
+          }
+          const grp = (key) => {
+            const g = new Map();
+            xs.forEach((o) => {
+              const kk = key(o);
+              if (!g.has(kk)) g.set(kk, []);
+              g.get(kk).push(o);
+            });
+            return [...g].map(([y, a]) => {
+              const kk = K(a);
+              return {
+                y,
+                n: a.length,
+                hsp: kk ? (S(a, "hs") / kk) * 100 : 0,
+                mvp: S(a, "mvp") / a.length,
+                k3: S(a, "k3"),
+                k4: S(a, "k4"),
+                k5: S(a, "k5"),
+              };
+            });
+          };
+          const cols = (lab) => [
+            { h: lab, k: "y", v: (r) => r.y, asc: 1, f: (r) => r.lab || r.y },
+            { h: "Mecze", k: "n", v: (r) => r.n, f: (r) => r.n },
+            { h: "HS%", k: "hsp", v: (r) => r.hsp, f: (r) => fp(r.hsp) },
+            {
+              h: "MVP na mecz",
+              k: "mvp",
+              v: (r) => r.mvp,
+              f: (r) => f1(r.mvp),
+            },
+            { h: "Potrójne", k: "k3", v: (r) => r.k3, f: (r) => r.k3 },
+            { h: "Poczwórne", k: "k4", v: (r) => r.k4, f: (r) => r.k4 },
+            { h: "Asy", k: "k5", v: (r) => r.k5, f: (r) => r.k5 },
+          ];
+          el.append(mk("h3", "fc-sub2", "Według mapy"));
+          sortTable(
+            el,
+            cols("Mapa"),
+            grp((o) => o.m.mapa),
+            XS,
+            () => runDraw("csgo-ext"),
+          );
+          el.append(mk("h3", "fc-sub2", "Według roku"));
+          sortTable(
+            el,
+            cols("Rok"),
+            grp((o) => new Date(o.m.t).getFullYear()),
+            XY,
+            () => runDraw("csgo-ext"),
+          );
+          el.append(
+            mk(
+              "p",
+              "fc-note",
+              `Źródło: oficjalne API FACEIT (przez Workera), ${pl(n)} z ${pl(M.length)} meczów.` +
+                (n < M.length
+                  ? " Brakujące mecze Worker uzupełnia automatycznie."
+                  : ""),
+            ),
+          );
+        });
+
         // --- mapy ---
         const MS = { k: "n", d: -1 };
         dash.draw("csgo-maps", (el) => {
@@ -8887,6 +9078,18 @@
               },
               { h: "K/D", k: "kd", v: (r) => r.kd, f: (r) => f2(r.kd) },
               { h: "HLTV", k: "hltv", v: (r) => r.hltv, f: (r) => hl(r.hltv) },
+              {
+                h: "HS%",
+                k: "hs",
+                v: (r) => {
+                  const x = EX(r);
+                  return x && r.k ? x.hs / r.k : -1;
+                },
+                f: (r) => {
+                  const x = EX(r);
+                  return x && r.k ? Math.round((x.hs / r.k) * 100) + "%" : "–";
+                },
+              },
               { h: "ELO", k: "elo", v: (r) => r.elo, f: (r) => pl(r.elo) },
               {
                 h: "±",
