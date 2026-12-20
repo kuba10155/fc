@@ -732,6 +732,46 @@
         gap: 4px;
         flex-wrap: wrap;
       }
+      .fc-game {
+        display: contents;
+      }
+      .fc [hidden] {
+        display: none !important;
+      }
+      .fc-gamesw {
+        position: sticky;
+        top: 8px;
+        z-index: 5;
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 999px;
+        background: var(--color-panel);
+        border: 1px solid var(--color-border-line);
+        justify-self: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      }
+      .fc-gamesw button {
+        font: inherit;
+        font-weight: 600;
+        font-size: 15px;
+        min-width: 110px;
+        min-height: 40px;
+        padding: 6px 20px;
+        border-radius: 999px;
+        border: 0;
+        background: transparent;
+        color: var(--color-fg);
+        cursor: pointer;
+      }
+      .fc-gamesw button[aria-pressed="true"] {
+        background: var(--acc);
+        color: #fff;
+      }
+      .fc-gamesw button:focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 2px;
+      }
       .fc-pills button {
         font: inherit;
         font-size: 13px;
@@ -759,7 +799,7 @@
         </div>
       </div>
       <div class="fc">
-        <section class="fc-hero" id="profil" data-embeddable>
+        <section class="fc-hero" id="profil" data-game="cs2" data-embeddable>
           <div
             class="fc-lvl dash-skeleton"
             data-draw="lvl"
@@ -805,838 +845,886 @@
           </div>
         </section>
 
-        <div class="fc-statusbar">
-          <span id="fc-status" class="fc-status">Wczytuję dane z FACEIT…</span
-          ><button type="button" id="fc-reload">Odśwież</button>
+        <section class="fc-hero" id="profil-csgo" data-game="csgo" hidden>
+          <div class="fc-lvl" id="fc-csgo-lvl">7</div>
+          <div>
+            <h1 class="fc-name">Zborson</h1>
+            <p class="fc-sub">
+              CS:GO 5v5 · 2019–2023 · <span id="fc-csgo-n">926</span> meczów ·
+              rozdział zamknięty
+            </p>
+            <p class="fc-sub" id="fc-csgo-peak">
+              Najwyższe ELO: 2099 (29 paź 2022)
+            </p>
+          </div>
+          <div class="fc-elo">
+            <span class="fc-sub">Końcowe ELO</span><b>1672</b>
+          </div>
+        </section>
+
+        <div
+          class="fc-gamesw"
+          id="fc-gamesw"
+          role="group"
+          aria-label="Wybór gry"
+        >
+          <button type="button" data-g="cs2" aria-pressed="true">CS2</button>
+          <button type="button" data-g="csgo" aria-pressed="false">
+            CS:GO
+          </button>
         </div>
 
-        <p class="fc-take" id="podsumowanie">
-          W ostatnich
-          <b
-            data-draw="t-n"
-            data-source="ostatnie30"
-            data-field="mecze"
-            data-row="0"
-            >—</b
-          >
-          meczach wygrałeś
-          <b
-            data-draw="t-w"
-            data-source="ostatnie30"
-            data-field="wygrane"
-            data-row="0"
-            >—</b
-          >, a ELO zmieniło się o
-          <b
-            data-draw="t-e"
-            data-source="ostatnie30"
-            data-field="elo_zmiana"
-            data-row="0"
-            >—</b
-          >. Najlepiej idzie Ci na
-          <b data-draw="t-map" data-source="mapy_tab">—</b>.
-        </p>
-
-        <section class="fc-card" id="forma" data-embeddable>
-          <h2 class="fc-h">Forma – ostatnie 30 meczów</h2>
-          <p class="fc-note">
-            Wszystkie liczby tylko z meczów 5v5. K/D to suma zabójstw podzielona
-            przez sumę śmierci, ADR to średnie obrażenia na rundę, K/R to
-            zabójstwa na rundę.
-          </p>
-          <div class="fc-kpis c4">
-            <div class="fc-k">
-              <span>Procent wygranych</span
-              ><b
-                class="dash-skeleton"
-                data-draw="k-wr"
-                data-source="ostatnie30"
-                data-field="winrate"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>K/D</span
-              ><b
-                class="dash-skeleton"
-                data-draw="k-kd"
-                data-source="ostatnie30"
-                data-field="kd"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>K/R</span
-              ><b
-                class="dash-skeleton"
-                data-draw="k-kr"
-                data-source="ostatnie30"
-                data-field="kr"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>ADR</span
-              ><b
-                class="dash-skeleton"
-                data-draw="k-adr"
-                data-source="ostatnie30"
-                data-field="adr"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>HS%</span
-              ><b
-                class="dash-skeleton"
-                data-draw="k-hs"
-                data-source="ostatnie30"
-                data-field="hs"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>Śr. Z / Ś / A</span
-              ><b
-                class="dash-skeleton fc-sm"
-                data-draw="k-kda"
-                data-source="ostatnie30"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>Śr. rating</span><b data-draw="k-rating">—</b>
-            </div>
-            <div class="fc-k">
-              <span>MVP na mecz</span
-              ><b
-                class="dash-skeleton"
-                data-draw="k-mvp"
-                data-source="ostatnie30"
-                data-field="mvp_mecz"
-                data-row="0"
-                >—</b
-              >
-            </div>
+        <div class="fc-game" data-game="cs2">
+          <div class="fc-statusbar">
+            <span id="fc-status" class="fc-status">Wczytuję dane z FACEIT…</span
+            ><button type="button" id="fc-reload">Odśwież</button>
           </div>
-          <p class="fc-note" style="margin: var(--cds-gap-md) 0 6px">
-            Ostatnie wyniki (od najnowszego)
-          </p>
-          <div class="fc-form" data-draw="form" data-source="mecze"></div>
-        </section>
 
-        <section class="fc-card" id="trend" data-embeddable>
-          <h2 class="fc-h">Trend formy – średnia z 10 meczów</h2>
-          <p class="fc-note">
-            Wykres pokazuje, czy grasz lepiej czy gorzej niż zwykle. Każdy punkt
-            to Twój wynik z 10 meczów rozegranych do tego momentu: im dalej w
-            prawo, tym świeższe mecze. Pomarańczowa linia nad przerywaną
-            oznacza, że jesteś w formie powyżej swojej średniej ze 100 meczów, a
-            pod nią – że poniżej.
+          <p class="fc-take" id="podsumowanie">
+            W ostatnich
+            <b
+              data-draw="t-n"
+              data-source="ostatnie30"
+              data-field="mecze"
+              data-row="0"
+              >—</b
+            >
+            meczach wygrałeś
+            <b
+              data-draw="t-w"
+              data-source="ostatnie30"
+              data-field="wygrane"
+              data-row="0"
+              >—</b
+            >, a ELO zmieniło się o
+            <b
+              data-draw="t-e"
+              data-source="ostatnie30"
+              data-field="elo_zmiana"
+              data-row="0"
+              >—</b
+            >. Najlepiej idzie Ci na
+            <b data-draw="t-map" data-source="mapy_tab">—</b>.
           </p>
-          <div
-            class="fc-ctl fc-pills"
-            id="fc-metric"
-            role="group"
-            aria-label="Statystyka"
-          >
-            <button type="button" data-m="kd" aria-pressed="true">K/D</button>
-            <button type="button" data-m="adr" aria-pressed="false">ADR</button>
-            <button type="button" data-m="hs_proc" aria-pressed="false">
-              HS%
-            </button>
-            <button type="button" data-m="kille" aria-pressed="false">
-              Zabójstwa
-            </button>
-            <button type="button" data-m="win" aria-pressed="false">
-              Winrate
-            </button>
-            <button type="button" data-m="rating" aria-pressed="false">
-              Rating
-            </button>
+
+          <section class="fc-card" id="forma" data-embeddable>
+            <h2 class="fc-h">Forma – ostatnie 30 meczów</h2>
+            <p class="fc-note">
+              Wszystkie liczby tylko z meczów 5v5. K/D to suma zabójstw
+              podzielona przez sumę śmierci, ADR to średnie obrażenia na rundę,
+              K/R to zabójstwa na rundę.
+            </p>
+            <div class="fc-kpis c4">
+              <div class="fc-k">
+                <span>Procent wygranych</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="k-wr"
+                  data-source="ostatnie30"
+                  data-field="winrate"
+                  data-row="0"
+                  >—</b
+                >
+              </div>
+              <div class="fc-k">
+                <span>K/D</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="k-kd"
+                  data-source="ostatnie30"
+                  data-field="kd"
+                  data-row="0"
+                  >—</b
+                >
+              </div>
+              <div class="fc-k">
+                <span>K/R</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="k-kr"
+                  data-source="ostatnie30"
+                  data-field="kr"
+                  data-row="0"
+                  >—</b
+                >
+              </div>
+              <div class="fc-k">
+                <span>ADR</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="k-adr"
+                  data-source="ostatnie30"
+                  data-field="adr"
+                  data-row="0"
+                  >—</b
+                >
+              </div>
+              <div class="fc-k">
+                <span>HS%</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="k-hs"
+                  data-source="ostatnie30"
+                  data-field="hs"
+                  data-row="0"
+                  >—</b
+                >
+              </div>
+              <div class="fc-k">
+                <span>Śr. Z / Ś / A</span
+                ><b
+                  class="dash-skeleton fc-sm"
+                  data-draw="k-kda"
+                  data-source="ostatnie30"
+                  >—</b
+                >
+              </div>
+              <div class="fc-k">
+                <span>Śr. rating</span><b data-draw="k-rating">—</b>
+              </div>
+              <div class="fc-k">
+                <span>MVP na mecz</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="k-mvp"
+                  data-source="ostatnie30"
+                  data-field="mvp_mecz"
+                  data-row="0"
+                  >—</b
+                >
+              </div>
+            </div>
+            <p class="fc-note" style="margin: var(--cds-gap-md) 0 6px">
+              Ostatnie wyniki (od najnowszego)
+            </p>
+            <div class="fc-form" data-draw="form" data-source="mecze"></div>
+          </section>
+
+          <section class="fc-card" id="trend" data-embeddable>
+            <h2 class="fc-h">Trend formy – średnia z 10 meczów</h2>
+            <p class="fc-note">
+              Wykres pokazuje, czy grasz lepiej czy gorzej niż zwykle. Każdy
+              punkt to Twój wynik z 10 meczów rozegranych do tego momentu: im
+              dalej w prawo, tym świeższe mecze. Pomarańczowa linia nad
+              przerywaną oznacza, że jesteś w formie powyżej swojej średniej ze
+              100 meczów, a pod nią – że poniżej.
+            </p>
+            <div
+              class="fc-ctl fc-pills"
+              id="fc-metric"
+              role="group"
+              aria-label="Statystyka"
+            >
+              <button type="button" data-m="kd" aria-pressed="true">K/D</button>
+              <button type="button" data-m="adr" aria-pressed="false">
+                ADR
+              </button>
+              <button type="button" data-m="hs_proc" aria-pressed="false">
+                HS%
+              </button>
+              <button type="button" data-m="kille" aria-pressed="false">
+                Zabójstwa
+              </button>
+              <button type="button" data-m="win" aria-pressed="false">
+                Winrate
+              </button>
+              <button type="button" data-m="rating" aria-pressed="false">
+                Rating
+              </button>
+            </div>
+            <div
+              class="fc-chart"
+              data-draw="trendchart"
+              data-source="mecze"
+            ></div>
+          </section>
+
+          <section class="fc-card" id="elo-wykres" data-embeddable>
+            <h2 class="fc-h">ELO mecz po meczu</h2>
+            <p class="fc-note">
+              Każdy krok w prawo to jeden mecz z rankingiem (mecze bez rankingu
+              są pominięte). Najedź lub dotknij wykresu, żeby zobaczyć szczegóły
+              meczu. Przerywana linia to próg 10 poziomu (2001 ELO).
+            </p>
+            <div
+              class="fc-ctl fc-pills"
+              id="fc-elorange"
+              role="group"
+              aria-label="Zakres"
+            >
+              <button type="button" data-n="30" aria-pressed="false">
+                30 meczów
+              </button>
+              <button type="button" data-n="100" aria-pressed="true">
+                100 meczów
+              </button>
+              <button type="button" data-n="0" aria-pressed="false">
+                Wszystkie
+              </button>
+            </div>
+            <div
+              class="fc-chart"
+              data-draw="elochart"
+              data-source="mecze"
+            ></div>
+          </section>
+
+          <div>
+            <section class="fc-card" id="rekordy" data-embeddable>
+              <h2 class="fc-h">Rekordy z ostatnich 100 meczów</h2>
+              <p class="fc-note">Najlepsze pojedyncze mecze i serie.</p>
+              <div class="fc-kpis c5">
+                <div class="fc-k">
+                  <span>Najwięcej zabójstw</span
+                  ><b
+                    class="dash-skeleton"
+                    data-draw="r-k"
+                    data-source="rekordy"
+                    data-field="max_kille"
+                    data-row="0"
+                    >—</b
+                  ><small data-draw="r-k2">—</small>
+                </div>
+                <div class="fc-k">
+                  <span>Najwyższy ADR</span
+                  ><b
+                    class="dash-skeleton"
+                    data-draw="r-adr"
+                    data-source="rekordy"
+                    data-field="max_adr"
+                    data-row="0"
+                    >—</b
+                  ><small data-draw="r-adr2">—</small>
+                </div>
+                <div class="fc-k">
+                  <span>Najlepsze K/D</span
+                  ><b
+                    class="dash-skeleton"
+                    data-draw="r-kd"
+                    data-source="rekordy"
+                    data-field="max_kd"
+                    data-row="0"
+                    >—</b
+                  ><small data-draw="r-kd2">—</small>
+                </div>
+                <div class="fc-k">
+                  <span>Seria wygranych</span
+                  ><b
+                    class="dash-skeleton"
+                    data-draw="r-ws"
+                    data-source="rekordy"
+                    data-field="seria_w"
+                    data-row="0"
+                    >—</b
+                  ><small>najdłuższa</small>
+                </div>
+                <div class="fc-k">
+                  <span>Seria porażek</span
+                  ><b
+                    class="dash-skeleton"
+                    data-draw="r-ls"
+                    data-source="rekordy"
+                    data-field="seria_p"
+                    data-row="0"
+                    >—</b
+                  ><small>najdłuższa</small>
+                </div>
+                <div class="fc-k">
+                  <span>Obecna seria</span
+                  ><b
+                    class="dash-skeleton"
+                    data-draw="r-cur"
+                    data-source="rekordy"
+                    data-field="seria_teraz"
+                    data-row="0"
+                    >—</b
+                  ><small>&nbsp;</small>
+                </div>
+                <div class="fc-k">
+                  <span>3K / 4K / ACE</span
+                  ><b
+                    class="dash-skeleton fc-sm"
+                    data-draw="r-multi"
+                    data-source="rekordy"
+                    >—</b
+                  ><small>łącznie</small>
+                </div>
+                <div class="fc-k">
+                  <span>Bilans ELO</span
+                  ><b
+                    class="dash-skeleton"
+                    data-draw="r-elo"
+                    data-source="rekordy"
+                    data-field="elo_bilans"
+                    data-row="0"
+                    >—</b
+                  ><small>mecze z zapisanym ELO</small>
+                </div>
+                <div class="fc-k">
+                  <span>Najwyższy rating</span><b data-draw="r-rating">—</b
+                  ><small data-draw="r-rating2">—</small>
+                </div>
+                <div class="fc-k">
+                  <span>Najwięcej obrażeń</span><b data-draw="r-dmg">—</b
+                  ><small data-draw="r-dmg2">—</small>
+                </div>
+              </div>
+            </section>
           </div>
-          <div
-            class="fc-chart"
-            data-draw="trendchart"
-            data-source="mecze"
-          ></div>
-        </section>
 
-        <section class="fc-card" id="elo-wykres" data-embeddable>
-          <h2 class="fc-h">ELO mecz po meczu</h2>
-          <p class="fc-note">
-            Każdy krok w prawo to jeden mecz z rankingiem (mecze bez rankingu są
-            pominięte). Najedź lub dotknij wykresu, żeby zobaczyć szczegóły
-            meczu. Przerywana linia to próg 10 poziomu (2001 ELO).
-          </p>
-          <div
-            class="fc-ctl fc-pills"
-            id="fc-elorange"
-            role="group"
-            aria-label="Zakres"
-          >
-            <button type="button" data-n="30" aria-pressed="false">
-              30 meczów
-            </button>
-            <button type="button" data-n="100" aria-pressed="true">
-              100 meczów
-            </button>
-            <button type="button" data-n="0" aria-pressed="false">
-              Wszystkie
-            </button>
+          <section class="fc-card" id="ostatnie10" data-embeddable>
+            <h2 class="fc-h">Ostatnie 10 meczów kontra poprzednie 10</h2>
+            <p class="fc-note">
+              Duża liczba to ostatnie 10 meczów. Pod nią wynik z 10 meczów
+              wcześniej: zielona strzałka – poprawa, czerwona – spadek.
+            </p>
+            <div class="fc-kpis c4" data-draw="cmp10"></div>
+          </section>
+
+          <div class="fc-two">
+            <section class="fc-card" id="dni" data-embeddable>
+              <h2 class="fc-h">Dzień tygodnia</h2>
+              <p class="fc-note">
+                Ostatnie 100 meczów według dnia, w którym je grałeś.
+              </p>
+              <div data-draw="days"></div>
+            </section>
+            <section class="fc-card" id="pory" data-embeddable>
+              <h2 class="fc-h">Pora dnia</h2>
+              <p class="fc-note">
+                Ostatnie 100 meczów według godziny, o której się skończyły (Twój
+                czas).
+              </p>
+              <div data-draw="hours"></div>
+            </section>
           </div>
-          <div class="fc-chart" data-draw="elochart" data-source="mecze"></div>
-        </section>
 
-        <div>
-          <section class="fc-card" id="rekordy" data-embeddable>
-            <h2 class="fc-h">Rekordy z ostatnich 100 meczów</h2>
-            <p class="fc-note">Najlepsze pojedyncze mecze i serie.</p>
+          <div class="fc-two">
+            <section class="fc-card" id="sesje" data-embeddable>
+              <h2 class="fc-h">Forma w trakcie sesji</h2>
+              <p class="fc-note">
+                Jak grasz w 1., 2., 3. meczu z rzędu. Nowa sesja zaczyna się po
+                ponad 3 godzinach przerwy. Jeśli dalsze mecze wychodzą gorzej,
+                to znak, kiedy kończyć.
+              </p>
+              <div data-draw="session"></div>
+            </section>
+            <section class="fc-card" id="styk" data-embeddable>
+              <h2 class="fc-h">Mecze na styk i jednostronne</h2>
+              <p class="fc-note">
+                Mecze pogrupowane według różnicy rund, niezależnie od tego, kto
+                wygrał.
+              </p>
+              <div data-draw="close"></div>
+            </section>
+          </div>
+
+          <div class="fc-two">
+            <section class="fc-card" id="wygrane-przegrane" data-embeddable>
+              <h2 class="fc-h">Twoja gra w wygranych i przegranych</h2>
+              <p class="fc-note">
+                Średnie z ostatnich 100 meczów, osobno dla wygranych i
+                przegranych.
+              </p>
+              <div data-draw="wl"></div>
+            </section>
+            <section class="fc-card" id="rozklad" data-embeddable>
+              <h2 class="fc-h">Rozkład zabójstw</h2>
+              <p class="fc-note">
+                W ilu z ostatnich 100 meczów zrobiłeś daną liczbę fragów i jak
+                często wtedy wygrywałeś.
+              </p>
+              <div data-draw="kills"></div>
+            </section>
+          </div>
+
+          <section class="fc-card" id="polowy" data-embeddable>
+            <h2 class="fc-h">Połowy i comebacki</h2>
+            <p class="fc-note">
+              Jak kończą się mecze, w zależności od wyniku po pierwszej połowie
+              (12 rund). Comeback to wygrany mecz po przegranej pierwszej
+              połowie.
+            </p>
+            <div data-draw="halves"></div>
+          </section>
+
+          <section class="fc-card" id="dni-grania" data-embeddable>
+            <h2 class="fc-h">Dni grania</h2>
+            <p class="fc-note">
+              Rekordy pojedynczych dni (najlepszy i najgorszy dzień liczone dla
+              dni z co najmniej 3 meczami) oraz ostatnie 10 dni, w które grałeś.
+            </p>
+            <div data-draw="gdays"></div>
+          </section>
+
+          <div class="fc-two">
+            <section class="fc-card" id="rola" data-embeddable>
+              <h2 class="fc-h">Twoja rola w drużynie</h2>
+              <p class="fc-note">
+                Na podstawie tabel wyników całych meczów: które miejsce w
+                drużynie zajmujesz i ile obrażeń drużyny robisz.
+              </p>
+              <div data-draw="role"></div>
+            </section>
+            <section class="fc-card" id="przeciwnicy" data-embeddable>
+              <h2 class="fc-h">Poziom przeciwników</h2>
+              <p class="fc-note">
+                Średni poziom FACEIT drużyny przeciwnej w porównaniu ze średnim
+                poziomem Twojej drużyny.
+              </p>
+              <div data-draw="opplvl"></div>
+            </section>
+          </div>
+
+          <section class="fc-card" id="bronie" data-embeddable>
+            <h2 class="fc-h">Zabójstwa według rodzaju broni</h2>
+            <p class="fc-note">
+              Z tabel wyników FACEIT dla każdego meczu CS2: snajperka,
+              pistolety, nóż, Zeus i pozostałe. Kliknij rekord, żeby otworzyć
+              mecz.
+            </p>
+            <div data-draw="weapons"></div>
+          </section>
+
+          <div class="fc-two">
+            <section class="fc-card" id="czas" data-embeddable>
+              <h2 class="fc-h">Czas gry</h2>
+              <p class="fc-note">
+                Od startu meczu do jego końca, według FACEIT.
+              </p>
+              <div data-draw="duration"></div>
+            </section>
+            <section class="fc-card" id="mapy-czestosc" data-embeddable>
+              <h2 class="fc-h">Mapy w Twoich meczach</h2>
+              <p class="fc-note">
+                Jak często gra się każdą mapę: w ostatnich 100 meczach i w całej
+                historii CS2.
+              </p>
+              <div data-draw="mapfreq"></div>
+            </section>
+          </div>
+
+          <section class="fc-card" id="miesiace" data-embeddable>
+            <h2 class="fc-h">Cała historia CS2 miesiąc po miesiącu</h2>
+            <p class="fc-note">
+              Wszystkie Twoje mecze 5v5 w CS2, pogrupowane według miesięcy – od
+              najnowszego. Wykres pokazuje procent wygranych i K/D w kolejnych
+              miesiącach.
+            </p>
+            <div class="fc-chart" data-draw="monthchart"></div>
+            <div data-draw="monthly"></div>
+          </section>
+
+          <section class="fc-card" id="kariera" data-embeddable>
+            <h2 class="fc-h">Cała kariera w CS2 (5v5)</h2>
+            <p class="fc-note">
+              Wszystkie mecze 5v5 w matchmakingu FACEIT od premiery CS2.
+            </p>
             <div class="fc-kpis c5">
               <div class="fc-k">
-                <span>Najwięcej zabójstw</span
+                <span>Mecze</span
                 ><b
                   class="dash-skeleton"
-                  data-draw="r-k"
-                  data-source="rekordy"
-                  data-field="max_kille"
+                  data-draw="c-n"
+                  data-source="profil"
+                  data-field="mecze"
                   data-row="0"
                   >—</b
-                ><small data-draw="r-k2">—</small>
+                >
               </div>
               <div class="fc-k">
-                <span>Najwyższy ADR</span
+                <span>Procent wygranych</span
                 ><b
                   class="dash-skeleton"
-                  data-draw="r-adr"
-                  data-source="rekordy"
-                  data-field="max_adr"
+                  data-draw="c-wr"
+                  data-source="kariera"
+                  data-field="winrate"
                   data-row="0"
                   >—</b
-                ><small data-draw="r-adr2">—</small>
+                >
               </div>
               <div class="fc-k">
-                <span>Najlepsze K/D</span
+                <span>K/D</span
                 ><b
                   class="dash-skeleton"
-                  data-draw="r-kd"
-                  data-source="rekordy"
-                  data-field="max_kd"
+                  data-draw="c-kd"
+                  data-source="kariera"
+                  data-field="kd"
                   data-row="0"
                   >—</b
-                ><small data-draw="r-kd2">—</small>
+                >
               </div>
               <div class="fc-k">
-                <span>Seria wygranych</span
+                <span>ADR</span
                 ><b
                   class="dash-skeleton"
-                  data-draw="r-ws"
-                  data-source="rekordy"
-                  data-field="seria_w"
+                  data-draw="c-adr"
+                  data-source="profil"
+                  data-field="adr"
                   data-row="0"
                   >—</b
-                ><small>najdłuższa</small>
+                >
               </div>
               <div class="fc-k">
-                <span>Seria porażek</span
+                <span>HS%</span
                 ><b
                   class="dash-skeleton"
-                  data-draw="r-ls"
-                  data-source="rekordy"
-                  data-field="seria_p"
+                  data-draw="c-hs"
+                  data-source="kariera"
+                  data-field="hs"
                   data-row="0"
                   >—</b
-                ><small>najdłuższa</small>
+                >
               </div>
               <div class="fc-k">
-                <span>Obecna seria</span
+                <span>Śr. zabójstw</span
                 ><b
                   class="dash-skeleton"
-                  data-draw="r-cur"
-                  data-source="rekordy"
-                  data-field="seria_teraz"
+                  data-draw="c-ak"
+                  data-source="kariera"
+                  data-field="sr_kille"
                   data-row="0"
                   >—</b
-                ><small>&nbsp;</small>
+                >
+              </div>
+              <div class="fc-k">
+                <span>Zabójstwa</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="c-k"
+                  data-source="profil"
+                  data-field="kille"
+                  data-row="0"
+                  >—</b
+                >
+              </div>
+              <div class="fc-k">
+                <span>Asysty</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="c-a"
+                  data-source="profil"
+                  data-field="asysty"
+                  data-row="0"
+                  >—</b
+                >
+              </div>
+              <div class="fc-k">
+                <span>MVP</span
+                ><b
+                  class="dash-skeleton"
+                  data-draw="c-mvp"
+                  data-source="profil"
+                  data-field="mvp"
+                  data-row="0"
+                  >—</b
+                >
               </div>
               <div class="fc-k">
                 <span>3K / 4K / ACE</span
                 ><b
                   class="dash-skeleton fc-sm"
-                  data-draw="r-multi"
-                  data-source="rekordy"
+                  data-draw="c-multi"
+                  data-source="profil"
                   >—</b
-                ><small>łącznie</small>
-              </div>
-              <div class="fc-k">
-                <span>Bilans ELO</span
-                ><b
-                  class="dash-skeleton"
-                  data-draw="r-elo"
-                  data-source="rekordy"
-                  data-field="elo_bilans"
-                  data-row="0"
-                  >—</b
-                ><small>mecze z zapisanym ELO</small>
-              </div>
-              <div class="fc-k">
-                <span>Najwyższy rating</span><b data-draw="r-rating">—</b
-                ><small data-draw="r-rating2">—</small>
-              </div>
-              <div class="fc-k">
-                <span>Najwięcej obrażeń</span><b data-draw="r-dmg">—</b
-                ><small data-draw="r-dmg2">—</small>
+                >
               </div>
             </div>
           </section>
-        </div>
 
-        <section class="fc-card" id="ostatnie10" data-embeddable>
-          <h2 class="fc-h">Ostatnie 10 meczów kontra poprzednie 10</h2>
-          <p class="fc-note">
-            Duża liczba to ostatnie 10 meczów. Pod nią wynik z 10 meczów
-            wcześniej: zielona strzałka – poprawa, czerwona – spadek.
-          </p>
-          <div class="fc-kpis c4" data-draw="cmp10"></div>
-        </section>
-
-        <div class="fc-two">
-          <section class="fc-card" id="dni" data-embeddable>
-            <h2 class="fc-h">Dzień tygodnia</h2>
+          <section class="fc-card" id="szczegoly" data-embeddable>
+            <h2 class="fc-h">Szczegółowe statystyki z całej kariery</h2>
             <p class="fc-note">
-              Ostatnie 100 meczów według dnia, w którym je grałeś.
+              Wejścia, clutche, granaty i AWP – liczone ze wszystkich rund, w
+              których FACEIT zbierał rozszerzone statystyki.
             </p>
-            <div data-draw="days"></div>
+            <div
+              class="fc-adv"
+              data-draw="adv"
+              data-source="zaawansowane"
+            ></div>
           </section>
-          <section class="fc-card" id="pory" data-embeddable>
-            <h2 class="fc-h">Pora dnia</h2>
+
+          <section class="fc-card" id="mapy" data-embeddable>
+            <h2 class="fc-h">Statystyki na mapach</h2>
             <p class="fc-note">
-              Ostatnie 100 meczów według godziny, o której się skończyły (Twój
-              czas).
+              Cała kariera 5v5 i osobno ostatnie 100 meczów. Entry to odsetek
+              wygranych pierwszych pojedynków, flash to odsetek flashy, które
+              kogoś oślepiły.
             </p>
-            <div data-draw="hours"></div>
+            <div class="fc-tw">
+              <table
+                class="fc-t"
+                data-sortable="map"
+                data-source="mapy_tab"
+                data-row-key="mapa"
+              >
+                <thead>
+                  <tr>
+                    <th data-field="mapa" data-sort="mapa">Mapa</th>
+                    <th data-field="mecze" data-sort="mecze">Mecze</th>
+                    <th data-field="winrate" data-sort="winrate">Winrate</th>
+                    <th data-field="kd" data-sort="kd">K/D</th>
+                    <th data-field="adr" data-sort="adr">ADR</th>
+                    <th data-field="hs" data-sort="hs">HS%</th>
+                    <th data-field="entry" data-sort="entry">Entry</th>
+                    <th data-field="clutch1v1" data-sort="clutch1v1">1v1</th>
+                    <th data-field="flash" data-sort="flash">Flash</th>
+                    <th data-field="ost_mecze" data-sort="ost_mecze">
+                      Ost. 100: mecze
+                    </th>
+                    <th data-field="ost_winrate" data-sort="ost_winrate">
+                      Ost. 100: winrate
+                    </th>
+                    <th data-field="ost_elo" data-sort="ost_elo">
+                      Ost. 100: ELO
+                    </th>
+                  </tr>
+                </thead>
+                <tbody data-draw="maptable"></tbody>
+              </table>
+            </div>
           </section>
-        </div>
 
-        <div class="fc-two">
-          <section class="fc-card" id="sesje" data-embeddable>
-            <h2 class="fc-h">Forma w trakcie sesji</h2>
+          <section class="fc-card" id="wspolgracze" data-embeddable>
+            <h2 class="fc-h">Ranking wspólnych gier – cała historia CS2</h2>
             <p class="fc-note">
-              Jak grasz w 1., 2., 3. meczu z rzędu. Nowa sesja zaczyna się po
-              ponad 3 godzinach przerwy. Jeśli dalsze mecze wychodzą gorzej, to
-              znak, kiedy kończyć.
+              Z kim grałeś najwięcej meczów 5v5: w jednej drużynie i przeciwko
+              sobie. Kliknij nagłówek, żeby posortować.
             </p>
-            <div data-draw="session"></div>
-          </section>
-          <section class="fc-card" id="styk" data-embeddable>
-            <h2 class="fc-h">Mecze na styk i jednostronne</h2>
-            <p class="fc-note">
-              Mecze pogrupowane według różnicy rund, niezależnie od tego, kto
-              wygrał.
-            </p>
-            <div data-draw="close"></div>
-          </section>
-        </div>
-
-        <div class="fc-two">
-          <section class="fc-card" id="wygrane-przegrane" data-embeddable>
-            <h2 class="fc-h">Twoja gra w wygranych i przegranych</h2>
-            <p class="fc-note">
-              Średnie z ostatnich 100 meczów, osobno dla wygranych i
-              przegranych.
-            </p>
-            <div data-draw="wl"></div>
-          </section>
-          <section class="fc-card" id="rozklad" data-embeddable>
-            <h2 class="fc-h">Rozkład zabójstw</h2>
-            <p class="fc-note">
-              W ilu z ostatnich 100 meczów zrobiłeś daną liczbę fragów i jak
-              często wtedy wygrywałeś.
-            </p>
-            <div data-draw="kills"></div>
-          </section>
-        </div>
-
-        <section class="fc-card" id="polowy" data-embeddable>
-          <h2 class="fc-h">Połowy i comebacki</h2>
-          <p class="fc-note">
-            Jak kończą się mecze, w zależności od wyniku po pierwszej połowie
-            (12 rund). Comeback to wygrany mecz po przegranej pierwszej połowie.
-          </p>
-          <div data-draw="halves"></div>
-        </section>
-
-        <section class="fc-card" id="dni-grania" data-embeddable>
-          <h2 class="fc-h">Dni grania</h2>
-          <p class="fc-note">
-            Rekordy pojedynczych dni (najlepszy i najgorszy dzień liczone dla
-            dni z co najmniej 3 meczami) oraz ostatnie 10 dni, w które grałeś.
-          </p>
-          <div data-draw="gdays"></div>
-        </section>
-
-        <div class="fc-two">
-          <section class="fc-card" id="rola" data-embeddable>
-            <h2 class="fc-h">Twoja rola w drużynie</h2>
-            <p class="fc-note">
-              Na podstawie tabel wyników całych meczów: które miejsce w drużynie
-              zajmujesz i ile obrażeń drużyny robisz.
-            </p>
-            <div data-draw="role"></div>
-          </section>
-          <section class="fc-card" id="przeciwnicy" data-embeddable>
-            <h2 class="fc-h">Poziom przeciwników</h2>
-            <p class="fc-note">
-              Średni poziom FACEIT drużyny przeciwnej w porównaniu ze średnim
-              poziomem Twojej drużyny.
-            </p>
-            <div data-draw="opplvl"></div>
-          </section>
-        </div>
-
-        <section class="fc-card" id="bronie" data-embeddable>
-          <h2 class="fc-h">Zabójstwa według rodzaju broni</h2>
-          <p class="fc-note">
-            Z tabel wyników FACEIT dla każdego meczu CS2: snajperka, pistolety,
-            nóż, Zeus i pozostałe. Kliknij rekord, żeby otworzyć mecz.
-          </p>
-          <div data-draw="weapons"></div>
-        </section>
-
-        <div class="fc-two">
-          <section class="fc-card" id="czas" data-embeddable>
-            <h2 class="fc-h">Czas gry</h2>
-            <p class="fc-note">Od startu meczu do jego końca, według FACEIT.</p>
-            <div data-draw="duration"></div>
-          </section>
-          <section class="fc-card" id="mapy-czestosc" data-embeddable>
-            <h2 class="fc-h">Mapy w Twoich meczach</h2>
-            <p class="fc-note">
-              Jak często gra się każdą mapę: w ostatnich 100 meczach i w całej
-              historii CS2.
-            </p>
-            <div data-draw="mapfreq"></div>
-          </section>
-        </div>
-
-        <section class="fc-card" id="miesiace" data-embeddable>
-          <h2 class="fc-h">Cała historia CS2 miesiąc po miesiącu</h2>
-          <p class="fc-note">
-            Wszystkie Twoje mecze 5v5 w CS2, pogrupowane według miesięcy – od
-            najnowszego. Wykres pokazuje procent wygranych i K/D w kolejnych
-            miesiącach.
-          </p>
-          <div class="fc-chart" data-draw="monthchart"></div>
-          <div data-draw="monthly"></div>
-        </section>
-
-        <section class="fc-card" id="kariera" data-embeddable>
-          <h2 class="fc-h">Cała kariera w CS2 (5v5)</h2>
-          <p class="fc-note">
-            Wszystkie mecze 5v5 w matchmakingu FACEIT od premiery CS2.
-          </p>
-          <div class="fc-kpis c5">
-            <div class="fc-k">
-              <span>Mecze</span
-              ><b
-                class="dash-skeleton"
-                data-draw="c-n"
-                data-source="profil"
-                data-field="mecze"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>Procent wygranych</span
-              ><b
-                class="dash-skeleton"
-                data-draw="c-wr"
-                data-source="kariera"
-                data-field="winrate"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>K/D</span
-              ><b
-                class="dash-skeleton"
-                data-draw="c-kd"
-                data-source="kariera"
-                data-field="kd"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>ADR</span
-              ><b
-                class="dash-skeleton"
-                data-draw="c-adr"
-                data-source="profil"
-                data-field="adr"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>HS%</span
-              ><b
-                class="dash-skeleton"
-                data-draw="c-hs"
-                data-source="kariera"
-                data-field="hs"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>Śr. zabójstw</span
-              ><b
-                class="dash-skeleton"
-                data-draw="c-ak"
-                data-source="kariera"
-                data-field="sr_kille"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>Zabójstwa</span
-              ><b
-                class="dash-skeleton"
-                data-draw="c-k"
-                data-source="profil"
-                data-field="kille"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>Asysty</span
-              ><b
-                class="dash-skeleton"
-                data-draw="c-a"
-                data-source="profil"
-                data-field="asysty"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>MVP</span
-              ><b
-                class="dash-skeleton"
-                data-draw="c-mvp"
-                data-source="profil"
-                data-field="mvp"
-                data-row="0"
-                >—</b
-              >
-            </div>
-            <div class="fc-k">
-              <span>3K / 4K / ACE</span
-              ><b
-                class="dash-skeleton fc-sm"
-                data-draw="c-multi"
-                data-source="profil"
-                >—</b
-              >
-            </div>
-          </div>
-        </section>
-
-        <section class="fc-card" id="szczegoly" data-embeddable>
-          <h2 class="fc-h">Szczegółowe statystyki z całej kariery</h2>
-          <p class="fc-note">
-            Wejścia, clutche, granaty i AWP – liczone ze wszystkich rund, w
-            których FACEIT zbierał rozszerzone statystyki.
-          </p>
-          <div class="fc-adv" data-draw="adv" data-source="zaawansowane"></div>
-        </section>
-
-        <section class="fc-card" id="mapy" data-embeddable>
-          <h2 class="fc-h">Statystyki na mapach</h2>
-          <p class="fc-note">
-            Cała kariera 5v5 i osobno ostatnie 100 meczów. Entry to odsetek
-            wygranych pierwszych pojedynków, flash to odsetek flashy, które
-            kogoś oślepiły.
-          </p>
-          <div class="fc-tw">
-            <table
-              class="fc-t"
-              data-sortable="map"
-              data-source="mapy_tab"
-              data-row-key="mapa"
-            >
-              <thead>
-                <tr>
-                  <th data-field="mapa" data-sort="mapa">Mapa</th>
-                  <th data-field="mecze" data-sort="mecze">Mecze</th>
-                  <th data-field="winrate" data-sort="winrate">Winrate</th>
-                  <th data-field="kd" data-sort="kd">K/D</th>
-                  <th data-field="adr" data-sort="adr">ADR</th>
-                  <th data-field="hs" data-sort="hs">HS%</th>
-                  <th data-field="entry" data-sort="entry">Entry</th>
-                  <th data-field="clutch1v1" data-sort="clutch1v1">1v1</th>
-                  <th data-field="flash" data-sort="flash">Flash</th>
-                  <th data-field="ost_mecze" data-sort="ost_mecze">
-                    Ost. 100: mecze
-                  </th>
-                  <th data-field="ost_winrate" data-sort="ost_winrate">
-                    Ost. 100: winrate
-                  </th>
-                  <th data-field="ost_elo" data-sort="ost_elo">
-                    Ost. 100: ELO
-                  </th>
-                </tr>
-              </thead>
-              <tbody data-draw="maptable"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="fc-card" id="wspolgracze" data-embeddable>
-          <h2 class="fc-h">Ranking wspólnych gier – cała historia CS2</h2>
-          <p class="fc-note">
-            Z kim grałeś najwięcej meczów 5v5: w jednej drużynie i przeciwko
-            sobie. Kliknij nagłówek, żeby posortować.
-          </p>
-          <div class="fc-ctl">
-            <input
-              type="search"
-              id="fc-co-q"
-              class="fc-search"
-              placeholder="Szukaj gracza"
-              aria-label="Szukaj gracza"
-            />
-          </div>
-          <div data-draw="coplayers"></div>
-        </section>
-
-        <section class="fc-card" id="porownanie" data-embeddable>
-          <h2 class="fc-h">Porównaj się z innym graczem</h2>
-          <p class="fc-note">
-            Statystyki z całej kariery CS2 w meczach 5v5. Na zielono lepszy
-            wynik w danym wierszu.
-          </p>
-          <form class="fc-cmpf" id="fc-cmp-form">
-            <input
-              type="text"
-              placeholder="Nick na FACEIT"
-              aria-label="Nick gracza do porównania"
-              autocomplete="off"
-            /><button type="submit">Porównaj</button>
-          </form>
-          <div data-draw="cmp"></div>
-        </section>
-
-        <section class="fc-card" id="import-ratingow" data-embeddable>
-          <h2 class="fc-h">Prawdziwe ratingi FACEIT</h2>
-          <p class="fc-note">
-            Oficjalne API FACEIT nie podaje ratingu meczu, ale strona FACEIT
-            pokazuje go zalogowanym graczom. Tym przyciskiem przeniesiesz
-            prawdziwe ratingi (i dokładne zmiany ELO) z całej historii CS2 do
-            swojej strony. Po nowych meczach kliknij „Nowe ratingi CS2” i
-            powtórz kroki 3–4. Jeśli FACEIT każe zwolnić, przycisk sam odczeka.
-          </p>
-          <ol class="fc-steps">
-            <li>
-              Przeciągnij przycisk na pasek zakładek:
-              <a
-                class="fc-bm"
-                href="javascript:(async()=>{const%20NICK=%27Zborson%27;if(!/faceit%5C.com%24/.test(location.hostname)){alert(%27Kliknij%20ten%20przycisk%20na%20stronie%20faceit.com%20(zalogowany).%27);return}const%20box=document.createElement(%27div%27);box.style.cssText=%27position:fixed;inset:24px;z-index:2147483647;background:%2316171a;color:%23fff;padding:18px;border-radius:12px;font:15px/1.4%20system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0%2010px%2040px%20rgba(0,0,0,.6)%27;const%20msg=document.createElement(%27b%27);msg.textContent=%27Start%E2%80%A6%27;box.append(msg);document.body.append(box);const%20close=document.createElement(%27button%27);close.textContent=%27Zamknij%27;close.style.cssText=%27align-self:flex-end;padding:8px%2014px;border-radius:8px;border:0;background:%23333;color:%23fff;cursor:pointer%27;close.onclick=()=>box.remove();box.prepend(close);const%20sleep=ms=>new%20Promise(x=>setTimeout(x,ms));const%20get=async(url,label)=>{let%20r,wait=5;for(let%20a=0;a%3C8;a%2B%2B){r=await%20fetch(url,{credentials:%27include%27});if(r.status!==429%26%26r.status!==403)return%20r;for(let%20s=wait;s>0;s--){msg.textContent=label%2B%27%20FACEIT%20kaza%C5%82%20zwolni%C4%87,%20czekam%20%27%2Bs%2B%27%20s%27;await%20sleep(1000)}wait=Math.min(wait*2,60)}return%20r};const%20done=(text,data)=>{msg.textContent=text;const%20ta=document.createElement(%27textarea%27);ta.value=JSON.stringify(data);ta.readOnly=true;ta.style.cssText=%27flex:1;width:100%25;background:%23000;color:%239f9;border:1px%20solid%20%23444;border-radius:8px;padding:8px;font:12px%20monospace%27;const%20cp=document.createElement(%27button%27);cp.textContent=%27Kopiuj%27;cp.style.cssText=%27align-self:flex-start;padding:10px%2018px;border-radius:8px;border:0;background:%23ff5500;color:%23fff;font-weight:700;cursor:pointer%27;cp.onclick=async()=>{ta.select();try{await%20navigator.clipboard.writeText(ta.value)}catch(e){document.execCommand(%27copy%27)}cp.textContent=%27Skopiowano%20%E2%9C%93%27};box.append(cp,ta)};try{const%20u=await%20fetch(%27/api/users/v1/nicknames/%27%2BNICK,{credentials:%27include%27}).then(r=>r.json());const%20id=(u.payload%7C%7Cu).id;if(!id)throw%20new%20Error(%27nie%20znaleziono%20gracza%27);let%20last=0;try{last=%2BlocalStorage.getItem(%27fcRatingsLastT%27)%7C%7C0}catch(e){}const%20out=%5B%5D,seen=new%20Set();let%20tok=null,newest=0,partial=null;for(let%20i=0;i%3C40;i%2B%2B){const%20r=await%20get(%60/api/statistics/v1/cs2/players/%24{id}/match-rounds?limit=30%60%2B(tok?%27%26offsetToken=%27%2BencodeURIComponent(tok):%27%27),%27Pobrano%20%27%2Bout.length%2B%27%20mecz%C3%B3w%E2%80%A6%27);if(!r.ok){partial=%27HTTP%20%27%2Br.status;break}const%20j=await%20r.json(),p=j.payload%7C%7Cj,c=p.cs2%7C%7C{},rows=c.matchRounds%7C%7Cc.match_rounds%7C%7C%5B%5D;let%20older=false;for(const%20m%20of%20rows){const%20mid=m.matchId??m.match_id,mode=m.gameMode??m.game_mode,fr=m.faceitRating??m.faceit_rating,eb=m.eloBefore??m.elo_before,ed=m.eloDelta??m.elo_delta,et=Date.parse(m.endTime??m.end_time)%7C%7C0;if(et>newest)newest=et;if(last%26%26et%26%26et%3Clast-36e5)older=true;if(!mid%7C%7Cseen.has(mid)%7C%7C(mode%26%26mode!==%275v5%27))continue;if(last%26%26et%26%26et%3C=last)continue;seen.add(mid);const%20ranked=ed!=null%26%26eb!=null%26%26eb>0;out.push({id:mid,r:fr!=null?Math.round(fr*1000)/1000:null,elo:ranked?eb%2Bed:null,d:ranked?ed:null,u:ranked?0:1})}msg.textContent=%27Pobrano%20%27%2Bout.length%2B%27%20mecz%C3%B3w%E2%80%A6%27;tok=p.nextOffsetToken%7C%7Cp.next_offset_token%7C%7Cc.nextOffsetToken%7C%7Cc.next_offset_token;if(!tok%7C%7C!rows.length%7C%7Colder%7C%7C(!last%26%26i>=2))break;await%20sleep(1200);}if(!out.length){if(partial)throw%20new%20Error(partial);msg.textContent=%27Brak%20nowych%20mecz%C3%B3w%20od%20ostatniego%20pobrania%20%E2%80%93%20nie%20musisz%20niczego%20zapisywa%C4%87.%27;return}if(!partial%26%26newest){try{localStorage.setItem(%27fcRatingsLastT%27,String(newest))}catch(e){}}done((partial?%27Pobrano%20tylko%20%27%2Bout.length%2B%27%20mecz%C3%B3w%20(%27%2Bpartial%2B%27)%20%E2%80%93%20zapisz%20je,%20a%20reszt%C4%99%20dograsz,%20klikaj%C4%85c%20przycisk%20ponownie%20za%20kilka%20minut.%20%27:%27Gotowe:%20%27%2Bout.length%2B%27%20najnowszych%20mecz%C3%B3w%20CS2.%20%27)%2B%27Kliknij%20%E2%80%9EKopiuj%E2%80%9D,%20wklej%20na%20swojej%20stronie%20w%20sekcji%20%E2%80%9EPrawdziwe%20ratingi%20FACEIT%E2%80%9D%20i%20kliknij%20%E2%80%9EZapisz%E2%80%9D.%27,{v:2,items:out,csgo:%5B%5D});}catch(e){msg.textContent=%27Nie%20uda%C5%82o%20si%C4%99:%20%27%2Be.message%2B%27.%20Upewnij%20si%C4%99,%20%C5%BCe%20jeste%C5%9B%20zalogowany%20na%20faceit.com,%20i%20spr%C3%B3buj%20jeszcze%20raz%20za%20kilka%20minut.%27}})();"
-                >Nowe ratingi CS2</a
-              >
-            </li>
-            <li>
-              Wejdź na
-              <a href="https://www.faceit.com" target="_blank" rel="noopener"
-                >faceit.com</a
-              >, zaloguj się i kliknij zakładkę „Nowe ratingi CS2” – pobiera
-              tylko mecze rozegrane od poprzedniego razu.
-            </li>
-            <li>Gdy pojawi się „Gotowe”, kliknij „Kopiuj”.</li>
-            <li>Wklej poniżej, wpisz swój kod importu i kliknij „Zapisz”.</li>
-          </ol>
-          <form class="fc-imp" id="fc-imp">
-            <textarea
-              rows="4"
-              placeholder="Wklej tutaj skopiowane dane"
-              aria-label="Dane ratingów z FACEIT"
-            ></textarea>
-            <div class="fc-cmpf">
+            <div class="fc-ctl">
               <input
-                type="password"
-                placeholder="Kod importu"
-                aria-label="Kod importu"
-                autocomplete="off"
-              /><button type="submit">Zapisz</button>
+                type="search"
+                id="fc-co-q"
+                class="fc-search"
+                placeholder="Szukaj gracza"
+                aria-label="Szukaj gracza"
+              />
             </div>
-            <p class="fc-note" id="fc-imp-msg" aria-live="polite"></p>
-          </form>
-        </section>
-
-        <section class="fc-card" id="historia" data-embeddable>
-          <h2 class="fc-h">Historia wszystkich meczów CS2 (5v5)</h2>
-          <div class="fc-ctl">
-            <select
-              class="dash-select"
-              data-draw="mapsel"
-              aria-label="Mapa"
-              data-source="mecze"
-            ></select>
-            <select class="dash-select" id="fc-res" aria-label="Wynik">
-              <option value="">Wszystkie wyniki</option>
-              <option value="W">Tylko wygrane</option>
-              <option value="P">Tylko przegrane</option>
-            </select>
-          </div>
-          <div class="fc-tw fc-scroll">
-            <table
-              class="fc-t fc-hist"
-              data-sortable="hist"
-              data-source="mecze"
-              data-row-key="mecz"
-            >
-              <thead>
-                <tr>
-                  <th class="fc-nr">#</th>
-                  <th data-field="data" data-sort="data">Data</th>
-                  <th data-field="mapa" data-sort="mapa">Mapa</th>
-                  <th data-field="wynik" data-sort="wynik">Wynik</th>
-                  <th data-sort="rating">Rating</th>
-                  <th data-sort="kille">Z / Ś / A</th>
-                  <th data-field="kd" data-sort="kd">K/D</th>
-                  <th data-field="kr" data-sort="kr">K/R</th>
-                  <th data-field="adr" data-sort="adr">ADR</th>
-                  <th data-field="hs_proc" data-sort="hs_proc">HS%</th>
-                  <th data-field="mvp" data-sort="mvp">MVP</th>
-                  <th data-sort="multi">Multi</th>
-                  <th data-field="elo" data-sort="elo">ELO</th>
-                  <th data-field="elo_zmiana" data-sort="elo_zmiana">±</th>
-                  <th>Pokój</th>
-                </tr>
-              </thead>
-              <tbody data-draw="rows"></tbody>
-            </table>
-          </div>
-          <div class="fc-more" data-draw="histmore"></div>
-        </section>
-
-        <section class="fc-card" id="csgo" data-embeddable>
-          <h2 class="fc-h">CS:GO – stare statystyki</h2>
-          <p class="fc-note">
-            Mecze 5v5 z czasów CS:GO na FACEIT, policzone z całej historii (nie
-            tylko z ostatnich 300 meczów). To zamknięty rozdział, więc te liczby
-            już się nie zmieniają.
-          </p>
-          <div data-draw="csgo"></div>
-          <h3 class="fc-sub2">Historia ELO i serie</h3>
-          <div data-draw="csgo-extra"></div>
-          <div class="fc-chart" data-draw="csgo-elo"></div>
-        </section>
-
-        <section class="fc-card" id="csgo-forma" data-embeddable>
-          <h2 class="fc-h">CS:GO – forma w czasie</h2>
-          <p class="fc-note">
-            Średnia z 50 kolejnych meczów, przesuwana mecz po meczu. Linia
-            przerywana to średnia z całej historii. Najedź na wykres, żeby
-            zobaczyć wartość.
-          </p>
-          <div
-            class="fc-ctl fc-pills"
-            id="fc-cstr"
-            role="group"
-            aria-label="Statystyka"
-          >
-            <button type="button" data-m="kd" aria-pressed="true">K/D</button>
-            <button type="button" data-m="hltv" aria-pressed="false">
-              Rating HLTV
-            </button>
-            <button type="button" data-m="k" aria-pressed="false">
-              Zabójstwa
-            </button>
-            <button type="button" data-m="wr" aria-pressed="false">
-              Winrate
-            </button>
-          </div>
-          <div class="fc-chart" data-draw="csgo-trend"></div>
-        </section>
-
-        <section class="fc-card" id="csgo-rekordy" data-embeddable>
-          <h2 class="fc-h">CS:GO – rekordy</h2>
-          <div data-draw="csgo-rek"></div>
-        </section>
-
-        <section class="fc-card" id="csgo-mapy" data-embeddable>
-          <h2 class="fc-h">CS:GO – mapy</h2>
-          <p class="fc-note">
-            Wszystkie mecze 5v5 według mapy. Kliknij nagłówek kolumny, żeby
-            posortować.
-          </p>
-          <div data-draw="csgo-maps"></div>
-        </section>
-
-        <div class="fc-two">
-          <section class="fc-card" id="csgo-wyniki" data-embeddable>
-            <h2 class="fc-h">CS:GO – wygrane, porażki i mecze na styk</h2>
-            <div data-draw="csgo-wyn"></div>
+            <div data-draw="coplayers"></div>
           </section>
-          <section class="fc-card" id="csgo-dni" data-embeddable>
-            <h2 class="fc-h">CS:GO – dzień tygodnia</h2>
-            <div data-draw="csgo-dni"></div>
+
+          <section class="fc-card" id="porownanie" data-embeddable>
+            <h2 class="fc-h">Porównaj się z innym graczem</h2>
+            <p class="fc-note">
+              Statystyki z całej kariery CS2 w meczach 5v5. Na zielono lepszy
+              wynik w danym wierszu.
+            </p>
+            <form class="fc-cmpf" id="fc-cmp-form">
+              <input
+                type="text"
+                placeholder="Nick na FACEIT"
+                aria-label="Nick gracza do porównania"
+                autocomplete="off"
+              /><button type="submit">Porównaj</button>
+            </form>
+            <div data-draw="cmp"></div>
+          </section>
+
+          <section class="fc-card" id="import-ratingow" data-embeddable>
+            <h2 class="fc-h">Prawdziwe ratingi FACEIT</h2>
+            <p class="fc-note">
+              Oficjalne API FACEIT nie podaje ratingu meczu, ale strona FACEIT
+              pokazuje go zalogowanym graczom. Tym przyciskiem przeniesiesz
+              prawdziwe ratingi (i dokładne zmiany ELO) z całej historii CS2 do
+              swojej strony. Po nowych meczach kliknij „Nowe ratingi CS2” i
+              powtórz kroki 3–4. Jeśli FACEIT każe zwolnić, przycisk sam
+              odczeka.
+            </p>
+            <ol class="fc-steps">
+              <li>
+                Przeciągnij przycisk na pasek zakładek:
+                <a
+                  class="fc-bm"
+                  href="javascript:(async()=>{const%20NICK=%27Zborson%27;if(!/faceit%5C.com%24/.test(location.hostname)){alert(%27Kliknij%20ten%20przycisk%20na%20stronie%20faceit.com%20(zalogowany).%27);return}const%20box=document.createElement(%27div%27);box.style.cssText=%27position:fixed;inset:24px;z-index:2147483647;background:%2316171a;color:%23fff;padding:18px;border-radius:12px;font:15px/1.4%20system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;box-shadow:0%2010px%2040px%20rgba(0,0,0,.6)%27;const%20msg=document.createElement(%27b%27);msg.textContent=%27Start%E2%80%A6%27;box.append(msg);document.body.append(box);const%20close=document.createElement(%27button%27);close.textContent=%27Zamknij%27;close.style.cssText=%27align-self:flex-end;padding:8px%2014px;border-radius:8px;border:0;background:%23333;color:%23fff;cursor:pointer%27;close.onclick=()=>box.remove();box.prepend(close);const%20sleep=ms=>new%20Promise(x=>setTimeout(x,ms));const%20get=async(url,label)=>{let%20r,wait=5;for(let%20a=0;a%3C8;a%2B%2B){r=await%20fetch(url,{credentials:%27include%27});if(r.status!==429%26%26r.status!==403)return%20r;for(let%20s=wait;s>0;s--){msg.textContent=label%2B%27%20FACEIT%20kaza%C5%82%20zwolni%C4%87,%20czekam%20%27%2Bs%2B%27%20s%27;await%20sleep(1000)}wait=Math.min(wait*2,60)}return%20r};const%20done=(text,data)=>{msg.textContent=text;const%20ta=document.createElement(%27textarea%27);ta.value=JSON.stringify(data);ta.readOnly=true;ta.style.cssText=%27flex:1;width:100%25;background:%23000;color:%239f9;border:1px%20solid%20%23444;border-radius:8px;padding:8px;font:12px%20monospace%27;const%20cp=document.createElement(%27button%27);cp.textContent=%27Kopiuj%27;cp.style.cssText=%27align-self:flex-start;padding:10px%2018px;border-radius:8px;border:0;background:%23ff5500;color:%23fff;font-weight:700;cursor:pointer%27;cp.onclick=async()=>{ta.select();try{await%20navigator.clipboard.writeText(ta.value)}catch(e){document.execCommand(%27copy%27)}cp.textContent=%27Skopiowano%20%E2%9C%93%27};box.append(cp,ta)};try{const%20u=await%20fetch(%27/api/users/v1/nicknames/%27%2BNICK,{credentials:%27include%27}).then(r=>r.json());const%20id=(u.payload%7C%7Cu).id;if(!id)throw%20new%20Error(%27nie%20znaleziono%20gracza%27);let%20last=0;try{last=%2BlocalStorage.getItem(%27fcRatingsLastT%27)%7C%7C0}catch(e){}const%20out=%5B%5D,seen=new%20Set();let%20tok=null,newest=0,partial=null;for(let%20i=0;i%3C40;i%2B%2B){const%20r=await%20get(%60/api/statistics/v1/cs2/players/%24{id}/match-rounds?limit=30%60%2B(tok?%27%26offsetToken=%27%2BencodeURIComponent(tok):%27%27),%27Pobrano%20%27%2Bout.length%2B%27%20mecz%C3%B3w%E2%80%A6%27);if(!r.ok){partial=%27HTTP%20%27%2Br.status;break}const%20j=await%20r.json(),p=j.payload%7C%7Cj,c=p.cs2%7C%7C{},rows=c.matchRounds%7C%7Cc.match_rounds%7C%7C%5B%5D;let%20older=false;for(const%20m%20of%20rows){const%20mid=m.matchId??m.match_id,mode=m.gameMode??m.game_mode,fr=m.faceitRating??m.faceit_rating,eb=m.eloBefore??m.elo_before,ed=m.eloDelta??m.elo_delta,et=Date.parse(m.endTime??m.end_time)%7C%7C0;if(et>newest)newest=et;if(last%26%26et%26%26et%3Clast-36e5)older=true;if(!mid%7C%7Cseen.has(mid)%7C%7C(mode%26%26mode!==%275v5%27))continue;if(last%26%26et%26%26et%3C=last)continue;seen.add(mid);const%20ranked=ed!=null%26%26eb!=null%26%26eb>0;out.push({id:mid,r:fr!=null?Math.round(fr*1000)/1000:null,elo:ranked?eb%2Bed:null,d:ranked?ed:null,u:ranked?0:1})}msg.textContent=%27Pobrano%20%27%2Bout.length%2B%27%20mecz%C3%B3w%E2%80%A6%27;tok=p.nextOffsetToken%7C%7Cp.next_offset_token%7C%7Cc.nextOffsetToken%7C%7Cc.next_offset_token;if(!tok%7C%7C!rows.length%7C%7Colder%7C%7C(!last%26%26i>=2))break;await%20sleep(1200);}if(!out.length){if(partial)throw%20new%20Error(partial);msg.textContent=%27Brak%20nowych%20mecz%C3%B3w%20od%20ostatniego%20pobrania%20%E2%80%93%20nie%20musisz%20niczego%20zapisywa%C4%87.%27;return}if(!partial%26%26newest){try{localStorage.setItem(%27fcRatingsLastT%27,String(newest))}catch(e){}}done((partial?%27Pobrano%20tylko%20%27%2Bout.length%2B%27%20mecz%C3%B3w%20(%27%2Bpartial%2B%27)%20%E2%80%93%20zapisz%20je,%20a%20reszt%C4%99%20dograsz,%20klikaj%C4%85c%20przycisk%20ponownie%20za%20kilka%20minut.%20%27:%27Gotowe:%20%27%2Bout.length%2B%27%20najnowszych%20mecz%C3%B3w%20CS2.%20%27)%2B%27Kliknij%20%E2%80%9EKopiuj%E2%80%9D,%20wklej%20na%20swojej%20stronie%20w%20sekcji%20%E2%80%9EPrawdziwe%20ratingi%20FACEIT%E2%80%9D%20i%20kliknij%20%E2%80%9EZapisz%E2%80%9D.%27,{v:2,items:out,csgo:%5B%5D});}catch(e){msg.textContent=%27Nie%20uda%C5%82o%20si%C4%99:%20%27%2Be.message%2B%27.%20Upewnij%20si%C4%99,%20%C5%BCe%20jeste%C5%9B%20zalogowany%20na%20faceit.com,%20i%20spr%C3%B3buj%20jeszcze%20raz%20za%20kilka%20minut.%27}})();"
+                  >Nowe ratingi CS2</a
+                >
+              </li>
+              <li>
+                Wejdź na
+                <a href="https://www.faceit.com" target="_blank" rel="noopener"
+                  >faceit.com</a
+                >, zaloguj się i kliknij zakładkę „Nowe ratingi CS2” – pobiera
+                tylko mecze rozegrane od poprzedniego razu.
+              </li>
+              <li>Gdy pojawi się „Gotowe”, kliknij „Kopiuj”.</li>
+              <li>Wklej poniżej, wpisz swój kod importu i kliknij „Zapisz”.</li>
+            </ol>
+            <form class="fc-imp" id="fc-imp">
+              <textarea
+                rows="4"
+                placeholder="Wklej tutaj skopiowane dane"
+                aria-label="Dane ratingów z FACEIT"
+              ></textarea>
+              <div class="fc-cmpf">
+                <input
+                  type="password"
+                  placeholder="Kod importu"
+                  aria-label="Kod importu"
+                  autocomplete="off"
+                /><button type="submit">Zapisz</button>
+              </div>
+              <p class="fc-note" id="fc-imp-msg" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="fc-card" id="historia" data-embeddable>
+            <h2 class="fc-h">Historia wszystkich meczów CS2 (5v5)</h2>
+            <div class="fc-ctl">
+              <select
+                class="dash-select"
+                data-draw="mapsel"
+                aria-label="Mapa"
+                data-source="mecze"
+              ></select>
+              <select class="dash-select" id="fc-res" aria-label="Wynik">
+                <option value="">Wszystkie wyniki</option>
+                <option value="W">Tylko wygrane</option>
+                <option value="P">Tylko przegrane</option>
+              </select>
+            </div>
+            <div class="fc-tw fc-scroll">
+              <table
+                class="fc-t fc-hist"
+                data-sortable="hist"
+                data-source="mecze"
+                data-row-key="mecz"
+              >
+                <thead>
+                  <tr>
+                    <th class="fc-nr">#</th>
+                    <th data-field="data" data-sort="data">Data</th>
+                    <th data-field="mapa" data-sort="mapa">Mapa</th>
+                    <th data-field="wynik" data-sort="wynik">Wynik</th>
+                    <th data-sort="rating">Rating</th>
+                    <th data-sort="kille">Z / Ś / A</th>
+                    <th data-field="kd" data-sort="kd">K/D</th>
+                    <th data-field="kr" data-sort="kr">K/R</th>
+                    <th data-field="adr" data-sort="adr">ADR</th>
+                    <th data-field="hs_proc" data-sort="hs_proc">HS%</th>
+                    <th data-field="mvp" data-sort="mvp">MVP</th>
+                    <th data-sort="multi">Multi</th>
+                    <th data-field="elo" data-sort="elo">ELO</th>
+                    <th data-field="elo_zmiana" data-sort="elo_zmiana">±</th>
+                    <th>Pokój</th>
+                  </tr>
+                </thead>
+                <tbody data-draw="rows"></tbody>
+              </table>
+            </div>
+            <div class="fc-more" data-draw="histmore"></div>
           </section>
         </div>
 
-        <section class="fc-card" id="csgo-lata" data-embeddable>
-          <h2 class="fc-h">CS:GO – lata i miesiące</h2>
-          <div data-draw="csgo-lata"></div>
-          <h3 class="fc-sub2">Miesiąc po miesiącu</h3>
-          <div data-draw="csgo-mies"></div>
-        </section>
+        <div class="fc-game" data-game="csgo" hidden>
+          <section class="fc-card" id="csgo" data-embeddable>
+            <h2 class="fc-h">CS:GO – stare statystyki</h2>
+            <p class="fc-note">
+              Mecze 5v5 z czasów CS:GO na FACEIT, policzone z całej historii
+              (nie tylko z ostatnich 300 meczów). To zamknięty rozdział, więc te
+              liczby już się nie zmieniają.
+            </p>
+            <div data-draw="csgo"></div>
+            <h3 class="fc-sub2">Historia ELO i serie</h3>
+            <div data-draw="csgo-extra"></div>
+            <div class="fc-chart" data-draw="csgo-elo"></div>
+          </section>
 
-        <section class="fc-card" id="csgo-czas" data-embeddable>
-          <h2 class="fc-h">CS:GO – czas gry i współgracze</h2>
-          <p class="fc-note">
-            Te dwie części liczy Worker z oficjalnego API FACEIT (czas trwania i
-            składy meczów).
-          </p>
-          <h3 class="fc-sub2">Czas gry w CS:GO</h3>
-          <div data-draw="csgo-time"></div>
-          <h3 class="fc-sub2">Ranking wspólnych gier w CS:GO</h3>
-          <div class="fc-ctl">
-            <input
-              type="search"
-              id="fc-cs-q"
-              class="fc-search"
-              placeholder="Szukaj gracza"
-              aria-label="Szukaj gracza w CS:GO"
-            />
-          </div>
-          <div data-draw="csgo-co"></div>
-        </section>
+          <section class="fc-card" id="csgo-forma" data-embeddable>
+            <h2 class="fc-h">CS:GO – forma w czasie</h2>
+            <p class="fc-note">
+              Średnia z 50 kolejnych meczów, przesuwana mecz po meczu. Linia
+              przerywana to średnia z całej historii. Najedź na wykres, żeby
+              zobaczyć wartość.
+            </p>
+            <div
+              class="fc-ctl fc-pills"
+              id="fc-cstr"
+              role="group"
+              aria-label="Statystyka"
+            >
+              <button type="button" data-m="kd" aria-pressed="true">K/D</button>
+              <button type="button" data-m="hltv" aria-pressed="false">
+                Rating HLTV
+              </button>
+              <button type="button" data-m="k" aria-pressed="false">
+                Zabójstwa
+              </button>
+              <button type="button" data-m="wr" aria-pressed="false">
+                Winrate
+              </button>
+            </div>
+            <div class="fc-chart" data-draw="csgo-trend"></div>
+          </section>
 
-        <section class="fc-card" id="csgo-historia" data-embeddable>
-          <h2 class="fc-h">CS:GO – wszystkie mecze</h2>
-          <div class="fc-ctl">
-            <select class="dash-select" id="fc-csh-map" aria-label="Mapa">
-              <option value="">Wszystkie mapy</option>
-            </select>
-            <select class="dash-select" id="fc-csh-res" aria-label="Wynik">
-              <option value="">Wszystkie wyniki</option>
-              <option value="W">Tylko wygrane</option>
-              <option value="P">Tylko przegrane</option>
-            </select>
+          <section class="fc-card" id="csgo-rekordy" data-embeddable>
+            <h2 class="fc-h">CS:GO – rekordy</h2>
+            <div data-draw="csgo-rek"></div>
+          </section>
+
+          <section class="fc-card" id="csgo-mapy" data-embeddable>
+            <h2 class="fc-h">CS:GO – mapy</h2>
+            <p class="fc-note">
+              Wszystkie mecze 5v5 według mapy. Kliknij nagłówek kolumny, żeby
+              posortować.
+            </p>
+            <div data-draw="csgo-maps"></div>
+          </section>
+
+          <div class="fc-two">
+            <section class="fc-card" id="csgo-wyniki" data-embeddable>
+              <h2 class="fc-h">CS:GO – wygrane, porażki i mecze na styk</h2>
+              <div data-draw="csgo-wyn"></div>
+            </section>
+            <section class="fc-card" id="csgo-dni" data-embeddable>
+              <h2 class="fc-h">CS:GO – dzień tygodnia</h2>
+              <div data-draw="csgo-dni"></div>
+            </section>
           </div>
-          <div data-draw="csgo-hist"></div>
-        </section>
+
+          <section class="fc-card" id="csgo-lata" data-embeddable>
+            <h2 class="fc-h">CS:GO – lata i miesiące</h2>
+            <div data-draw="csgo-lata"></div>
+            <h3 class="fc-sub2">Miesiąc po miesiącu</h3>
+            <div data-draw="csgo-mies"></div>
+          </section>
+
+          <section class="fc-card" id="csgo-czas" data-embeddable>
+            <h2 class="fc-h">CS:GO – czas gry i współgracze</h2>
+            <p class="fc-note">
+              Te dwie części liczy Worker z oficjalnego API FACEIT (czas trwania
+              i składy meczów).
+            </p>
+            <h3 class="fc-sub2">Czas gry w CS:GO</h3>
+            <div data-draw="csgo-time"></div>
+            <h3 class="fc-sub2">Ranking wspólnych gier w CS:GO</h3>
+            <div class="fc-ctl">
+              <input
+                type="search"
+                id="fc-cs-q"
+                class="fc-search"
+                placeholder="Szukaj gracza"
+                aria-label="Szukaj gracza w CS:GO"
+              />
+            </div>
+            <div data-draw="csgo-co"></div>
+          </section>
+
+          <section class="fc-card" id="csgo-historia" data-embeddable>
+            <h2 class="fc-h">CS:GO – wszystkie mecze</h2>
+            <div class="fc-ctl">
+              <select class="dash-select" id="fc-csh-map" aria-label="Mapa">
+                <option value="">Wszystkie mapy</option>
+              </select>
+              <select class="dash-select" id="fc-csh-res" aria-label="Wynik">
+                <option value="">Wszystkie wyniki</option>
+                <option value="W">Tylko wygrane</option>
+                <option value="P">Tylko przegrane</option>
+              </select>
+            </div>
+            <div data-draw="csgo-hist"></div>
+          </section>
+        </div>
       </div>
 
       <p class="fc-foot">
@@ -8841,6 +8929,83 @@
               `${pl(xs.length)} ${xs.length === 1 ? "mecz" : "meczów"} – przewiń tabelę, żeby zobaczyć starsze. Kliknij nagłówek, żeby posortować.`,
             ),
           );
+        });
+      }
+
+      // ===== przełącznik CS2 / CS:GO =====
+      {
+        const sw = document.getElementById("fc-gamesw");
+        const lv = document.getElementById("fc-csgo-lvl");
+        if (lv) {
+          lv.style.color = "#ffc800";
+          lv.style.borderColor = "#ffc800";
+        }
+        if (window.CSGO_ALL) {
+          const n = document.getElementById("fc-csgo-n");
+          if (n) n.textContent = CSGO_ALL.length.toLocaleString("pl-PL");
+        }
+        const setGame = (g, redraw) => {
+          for (const b of sw.querySelectorAll("button"))
+            b.setAttribute("aria-pressed", String(b.dataset.g === g));
+          for (const e of document.querySelectorAll(".fc [data-game]"))
+            e.hidden = e.dataset.game !== g;
+          document.title =
+            g === "csgo"
+              ? "Zborson – statystyki CS:GO"
+              : "Zborson – statystyki FACEIT CS2";
+          try {
+            localStorage.setItem("fc-game", g);
+          } catch (e) {}
+          if (redraw) {
+            const names = new Set(
+              [
+                ...document.querySelectorAll(
+                  `.fc-game[data-game="${g}"] [data-draw], .fc-hero[data-game="${g}"] [data-draw]`,
+                ),
+              ].map((e) => e.dataset.draw),
+            );
+            names.forEach((n) => {
+              if (draws[n]) runDraw(n);
+            });
+          }
+        };
+        sw.addEventListener("click", (ev) => {
+          const b = ev.target.closest("button");
+          if (!b) return;
+          setGame(b.dataset.g, true);
+          try {
+            history.replaceState(
+              null,
+              "",
+              b.dataset.g === "csgo"
+                ? "#csgo"
+                : location.pathname + location.search,
+            );
+          } catch (e) {}
+          if (sw.getBoundingClientRect().top <= 1)
+            window.scrollTo({ top: sw.offsetTop - 8, behavior: "smooth" });
+        });
+        const fromHash = () => {
+          const h = decodeURIComponent(location.hash.slice(1));
+          if (!h) return null;
+          const el = document.getElementById(h);
+          const w = el && el.closest("[data-game]");
+          return w ? w.dataset.game : null;
+        };
+        let start = fromHash();
+        if (!start) {
+          try {
+            start = localStorage.getItem("fc-game");
+          } catch (e) {}
+        }
+        setGame(start === "csgo" ? "csgo" : "cs2", false);
+        window.addEventListener("hashchange", () => {
+          const g = fromHash();
+          if (g) {
+            setGame(g, true);
+            const el = document.getElementById(location.hash.slice(1));
+            if (el) el.scrollIntoView();
+          }
         });
       }
 
