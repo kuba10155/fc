@@ -1145,7 +1145,7 @@
 
           <div>
             <section class="fc-card" id="rekordy" data-embeddable>
-              <h2 class="fc-h">Rekordy z ostatnich 100 meczów</h2>
+              <h2 class="fc-h">Rekordy ze wszystkich meczów CS2</h2>
               <p class="fc-note">Najlepsze pojedyncze mecze i serie.</p>
               <div class="fc-kpis c5">
                 <div class="fc-k">
@@ -1259,14 +1259,14 @@
             <section class="fc-card" id="dni" data-embeddable>
               <h2 class="fc-h">Dzień tygodnia</h2>
               <p class="fc-note">
-                Ostatnie 100 meczów według dnia, w którym je grałeś.
+                Wszystkie mecze CS2 według dnia, w którym je grałeś.
               </p>
               <div data-draw="days"></div>
             </section>
             <section class="fc-card" id="pory" data-embeddable>
               <h2 class="fc-h">Pora dnia</h2>
               <p class="fc-note">
-                Ostatnie 100 meczów według godziny, o której się skończyły (Twój
+                Wszystkie mecze CS2 według godziny, o której się skończyły (Twój
                 czas).
               </p>
               <div data-draw="hours"></div>
@@ -1297,7 +1297,7 @@
             <section class="fc-card" id="wygrane-przegrane" data-embeddable>
               <h2 class="fc-h">Twoja gra w wygranych i przegranych</h2>
               <p class="fc-note">
-                Średnie z ostatnich 100 meczów, osobno dla wygranych i
+                Średnie ze wszystkich meczów CS2, osobno dla wygranych i
                 przegranych.
               </p>
               <div data-draw="wl"></div>
@@ -1305,7 +1305,7 @@
             <section class="fc-card" id="rozklad" data-embeddable>
               <h2 class="fc-h">Rozkład zabójstw</h2>
               <p class="fc-note">
-                W ilu z ostatnich 100 meczów zrobiłeś daną liczbę fragów i jak
+                W ilu ze wszystkich meczów CS2 zrobiłeś daną liczbę fragów i jak
                 często wtedy wygrywałeś.
               </p>
               <div data-draw="kills"></div>
@@ -1571,9 +1571,10 @@
           <section class="fc-card" id="mapy" data-embeddable>
             <h2 class="fc-h">Statystyki na mapach</h2>
             <p class="fc-note">
-              Cała kariera 5v5 i osobno ostatnie 100 meczów. Entry to odsetek
-              wygranych pierwszych pojedynków, flash to odsetek flashy, które
-              kogoś oślepiły.
+              Cała kariera 5v5 według FACEIT, a w trzech ostatnich kolumnach
+              wszystkie mecze z bazy Workera (z bilansem ELO na każdej mapie).
+              Entry to odsetek wygranych pierwszych pojedynków, flash to odsetek
+              flashy, które kogoś oślepiły.
             </p>
             <div class="fc-tw">
               <table
@@ -1594,14 +1595,12 @@
                     <th data-field="clutch1v1" data-sort="clutch1v1">1v1</th>
                     <th data-field="flash" data-sort="flash">Flash</th>
                     <th data-field="ost_mecze" data-sort="ost_mecze">
-                      Ost. 100: mecze
+                      Mecze w bazie
                     </th>
                     <th data-field="ost_winrate" data-sort="ost_winrate">
-                      Ost. 100: winrate
+                      Winrate w bazie
                     </th>
-                    <th data-field="ost_elo" data-sort="ost_elo">
-                      Ost. 100: ELO
-                    </th>
+                    <th data-field="ost_elo" data-sort="ost_elo">Bilans ELO</th>
                   </tr>
                 </thead>
                 <tbody data-draw="maptable"></tbody>
@@ -5146,8 +5145,8 @@
           },
         });
         dash.calc("rekordy", {
-          inputs: ["mecze"],
-          title: "Rekordy z ostatnich 100 meczów",
+          inputs: ["wszystkie"],
+          title: "Rekordy ze wszystkich meczów CS2",
           description: "Najlepsze mecze, serie i suma multikilli.",
           fn: (mecze) => {
             const top = (f) =>
@@ -5239,10 +5238,10 @@
           },
         });
         dash.calc("mapy_tab", {
-          inputs: ["mapy", "mecze"],
+          inputs: ["mapy", "wszystkie"],
           title: "Statystyki na mapach",
           description:
-            "Kariera z pliku map oraz ostatnie 100 meczów z historii, połączone po nazwie mapy.",
+            "Kariera z FACEIT oraz bilans ELO ze wszystkich meczów w bazie, połączone po nazwie mapy.",
           fn: (mapy, mecze) => {
             const pc = (a, b) => (b ? R((a / b) * 100, 1) : null);
             return mapy.map((m) => {
@@ -6246,7 +6245,7 @@
           "Niedziela",
         ];
         dash.draw("days", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           if (empty(el, d)) return;
           groupTable(
             el,
@@ -6264,7 +6263,7 @@
           ["Noc (0–6)", 0, 6],
         ];
         dash.draw("hours", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           if (empty(el, d)) return;
           groupTable(
             el,
@@ -6281,7 +6280,7 @@
 
         // --- mecz w sesji (przerwa > 3 h = nowa sesja) ---
         dash.draw("session", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           if (empty(el, d)) return;
           const ch = [...d.data].sort(
             (a, b) => new Date(a.data) - new Date(b.data),
@@ -6308,7 +6307,7 @@
 
         // --- wygrane vs przegrane ---
         dash.draw("wl", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           if (empty(el, d)) return;
           const w = agg(d.data.filter((m) => m.wynik === "W")),
             p = agg(d.data.filter((m) => m.wynik === "P"));
@@ -6354,7 +6353,7 @@
           ["Jednostronne (8+)", (m) => Math.abs(m.rundy_my - m.rundy_oni) >= 8],
         ];
         dash.draw("close", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           if (empty(el, d)) return;
           groupTable(
             el,
@@ -6373,7 +6372,7 @@
           [30, 99, "30+"],
         ];
         dash.draw("kills", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           if (empty(el, d)) return;
           const mx = Math.max(
             ...BINS.map(
@@ -6893,7 +6892,7 @@
         const dmgOf = (m) =>
           +m.dmg || Math.round((+m.adr || 0) * (+m.rundy_my + +m.rundy_oni));
         dash.draw("r-rating", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           el.replaceChildren();
           if (d.status !== "ok") {
             el.textContent = "—";
@@ -6903,7 +6902,7 @@
           el.append(ratingEl(b));
         });
         dash.draw("r-rating2", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           if (d.status !== "ok") {
             el.textContent = "—";
             return;
@@ -6912,7 +6911,7 @@
           el.textContent = `${b.mapa}, ${b.kille}/${b.smierci}`;
         });
         dash.draw("r-dmg", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           if (d.status !== "ok") {
             el.textContent = "—";
             return;
@@ -6920,7 +6919,7 @@
           el.textContent = pl(dmgOf(best(d.data, dmgOf)));
         });
         dash.draw("r-dmg2", (el) => {
-          const d = dash.data("mecze");
+          const d = dash.data("wszystkie");
           if (d.status !== "ok") {
             el.textContent = "—";
             return;
@@ -8091,7 +8090,7 @@
               "fc-note",
               `Liczone z ${pl(n)} meczów, dla których FACEIT podaje zabójstwa według broni.` +
                 (missing
-                  ? ` ${pl(missing)} meczów jeszcze nie sprawdzono albo FACEIT nie ma dla nich tych danych – Worker uzupełnia je co 5 minut.`
+                  ? ` Pozostałe ${pl(missing)} meczów to najstarsze mecze CS2 (sprzed lipca 2024) – FACEIT nie zapisywał wtedy tych danych.`
                   : "") +
                 " FACEIT nie rozbija zabójstw na pojedyncze bronie (AK, M4, Deagle) – „pozostałe” to wszystkie zabójstwa minus snajperka, pistolety, nóż i Zeus.",
             ),
