@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -854,6 +854,397 @@
         border-color: var(--acc);
         color: #fff;
       }
+
+      /* ===== wygląd v2: ciemny motyw meczowy, krój Barlow Condensed do liczb i tytułów ===== */
+      :root {
+        color-scheme: dark;
+        --color-bg: #151a21;
+        --color-panel: #1b2129;
+        --color-panel-2: #222a35;
+        --color-fg: #e8edf3;
+        --color-fg-muted: #8f9bab;
+        --color-border-line: #2a333e;
+        --color-ok: #35d07f;
+        --color-bad: #ff4f5e;
+        --cds-chart-grid: #252d38;
+        --cds-chart-axis: #38424f;
+        --cds-chart-reference: #7d8896;
+        --cds-chart-muted: #3f4956;
+        --cds-text-secondary: #8f9bab;
+        --cds-surface-popover: #252e3a;
+        --cds-border: #364250;
+        --cds-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.5);
+        --font-display: "Barlow Condensed", "Inter", system-ui, sans-serif;
+        --font-anthropic-serif: var(--font-display);
+        --cds-radius: 14px;
+        --rt-poor: #ff3b3b;
+        --rt-okay: #fff;
+        --rt-good: #6ade43;
+        --rt-high1: #ff7300;
+        --rt-high2: #fcd92a;
+      }
+      body {
+        background:
+          radial-gradient(
+            1100px 520px at 8% -160px,
+            rgba(255, 85, 0, 0.16),
+            transparent 65%
+          ),
+          radial-gradient(
+            800px 420px at 105% -80px,
+            rgba(255, 85, 0, 0.06),
+            transparent 70%
+          ),
+          var(--color-bg);
+        background-repeat: no-repeat;
+      }
+      main {
+        padding-top: 0;
+      }
+      ::selection {
+        background: rgba(255, 85, 0, 0.35);
+      }
+      .fc {
+        gap: 22px;
+      }
+      .fc-card {
+        background: linear-gradient(
+          180deg,
+          var(--color-panel-2),
+          var(--color-panel) 160px
+        );
+        border-color: var(--color-border-line);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+      }
+      .fc-h {
+        font: 600 27px/1.1 var(--font-display);
+        letter-spacing: 0.005em;
+        margin-bottom: 6px;
+      }
+      .fc-sub2 {
+        font: 600 20px/1.2 var(--font-display);
+        letter-spacing: 0.005em;
+      }
+      .fc-k b {
+        font: 700 34px/1.05 var(--font-display);
+        letter-spacing: 0.005em;
+      }
+      .fc-k b.fc-sm {
+        font-size: 28px;
+      }
+      .fc-k span {
+        font-size: 13px;
+      }
+      .fc-t {
+        font-size: 14px;
+      }
+      .fc-t th {
+        font-weight: 500;
+        font-size: 12.5px;
+      }
+      .fc-t tbody tr {
+        transition: background-color 0.15s;
+      }
+      .fc-t tbody tr:hover td {
+        background: rgba(255, 255, 255, 0.028);
+      }
+      .fc-scroll {
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.12);
+      }
+      .fc-scroll thead th {
+        background: #1d242e;
+      }
+      .fc-bar {
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .fc-bar i {
+        border-radius: 99px;
+        transform-origin: left center;
+        transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .fc-card:not(.fc-in) .fc-bar i {
+        transform: scaleX(0);
+      }
+      .fc-tip {
+        border-radius: 8px;
+        backdrop-filter: blur(6px);
+      }
+      .fc-pills button {
+        transition:
+          background-color 0.2s,
+          border-color 0.2s,
+          color 0.2s;
+      }
+      .fc-pills button:hover {
+        border-color: #4a5563;
+      }
+      .fc-take {
+        font-size: 18px;
+        color: var(--color-fg-muted);
+      }
+      .fc-take b {
+        color: var(--color-fg);
+        font-weight: 600;
+      }
+      .fc-statusbar {
+        color: var(--color-fg-muted);
+      }
+      .fc-loader {
+        min-height: 80vh;
+      }
+      .fc-spin {
+        border-width: 3px;
+        border-color: rgba(255, 255, 255, 0.08);
+        border-top-color: #ff5500;
+        width: 52px;
+        height: 52px;
+      }
+
+      /* pasek u góry: przełącznik gry i spis sekcji */
+      .fc-top {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        margin: 0 -16px;
+        padding: 10px 16px 0;
+        background: rgba(21, 26, 33, 0.78);
+        backdrop-filter: blur(14px) saturate(150%);
+        -webkit-backdrop-filter: blur(14px) saturate(150%);
+        border-bottom: 1px solid transparent;
+        transition:
+          border-color 0.25s,
+          background-color 0.25s;
+      }
+      .fc-top.is-stuck {
+        border-bottom-color: var(--color-border-line);
+        background: rgba(21, 26, 33, 0.9);
+      }
+      .fc-top-in {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 48px;
+      }
+      .fc-mini {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition:
+          opacity 0.25s,
+          transform 0.25s;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .fc-top.is-stuck .fc-mini {
+        opacity: 1;
+        transform: none;
+      }
+      .fc-mini-lvl {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        display: grid;
+        place-items: center;
+        font: 700 15px/1 var(--font-display);
+      }
+      .fc-mini-name {
+        font: 600 21px/1 var(--font-display);
+      }
+      .fc-mini-elo {
+        font: 700 21px/1 var(--font-display);
+        color: var(--acc);
+        font-variant-numeric: tabular-nums;
+      }
+      .fc-gamesw {
+        position: relative;
+        margin-left: auto;
+        top: auto;
+        box-shadow: none;
+        background: rgba(0, 0, 0, 0.25);
+        justify-self: auto;
+      }
+      .fc-gamesw button {
+        position: relative;
+        z-index: 1;
+        transition: color 0.25s;
+      }
+      .fc-gamesw button[aria-pressed="true"] {
+        background: transparent;
+        color: #fff;
+      }
+      .fc-gamesw-ind {
+        position: absolute;
+        z-index: 0;
+        top: 4px;
+        bottom: 4px;
+        left: 0;
+        width: 0;
+        border-radius: 999px;
+        background: var(--acc);
+        box-shadow: 0 4px 18px rgba(255, 85, 0, 0.35);
+        transition:
+          transform 0.4s cubic-bezier(0.3, 0.75, 0.2, 1),
+          width 0.4s cubic-bezier(0.3, 0.75, 0.2, 1);
+      }
+      .fc-chips {
+        display: flex;
+        gap: 2px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 8px 0 9px;
+        -webkit-mask-image: linear-gradient(
+          90deg,
+          transparent,
+          #000 12px,
+          #000 calc(100% - 28px),
+          transparent
+        );
+        mask-image: linear-gradient(
+          90deg,
+          transparent,
+          #000 12px,
+          #000 calc(100% - 28px),
+          transparent
+        );
+      }
+      .fc-chips::-webkit-scrollbar {
+        display: none;
+      }
+      .fc-chips a {
+        flex: none;
+        font-size: 13px;
+        line-height: 1;
+        padding: 8px 12px;
+        border-radius: 999px;
+        color: var(--color-fg-muted);
+        text-decoration: none;
+        transition:
+          color 0.2s,
+          background-color 0.2s;
+      }
+      .fc-chips a:hover {
+        color: var(--color-fg);
+      }
+      .fc-chips a[aria-current="true"] {
+        color: var(--color-fg);
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .fc section[id] {
+        scroll-margin-top: 118px;
+      }
+
+      /* nagłówek z profilem */
+      .fc-hero {
+        padding: 34px 0 10px;
+        gap: 26px;
+        align-items: center;
+      }
+      .fc-badge {
+        position: relative;
+        width: 118px;
+        height: 118px;
+        flex: none;
+        display: grid;
+        place-items: center;
+      }
+      .fc-badge .fc-lvl {
+        width: auto;
+        height: auto;
+        border: 0 !important;
+        background: none !important;
+        font: 700 50px/1 var(--font-display);
+        border-radius: 0;
+      }
+      .fc-ring {
+        position: absolute;
+        inset: 0;
+        overflow: visible;
+      }
+      .fc-name {
+        font: 700 clamp(46px, 7.5vw, 78px)/0.92 var(--font-display);
+        letter-spacing: 0.003em;
+      }
+      .fc-hero .fc-sub {
+        font-size: 15px;
+      }
+      .fc-elo {
+        display: grid;
+        justify-items: end;
+        gap: 2px;
+      }
+      .fc-elo b {
+        font: 700 clamp(60px, 9vw, 96px)/0.88 var(--font-display);
+        letter-spacing: 0.005em;
+        text-shadow: 0 6px 40px rgba(255, 85, 0, 0.25);
+      }
+      .fc-spark {
+        width: 230px;
+        height: 54px;
+      }
+      .fc-spark svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .fc-elo-delta {
+        font-size: 13px;
+        color: var(--color-fg-muted);
+        min-height: 1.2em;
+      }
+      @media (max-width: 700px) {
+        .fc-hero {
+          padding-top: 22px;
+          gap: 16px;
+        }
+        .fc-badge {
+          width: 84px;
+          height: 84px;
+        }
+        .fc-badge .fc-lvl {
+          font-size: 36px;
+        }
+        .fc-elo {
+          margin-left: 0;
+          justify-items: start;
+          width: 100%;
+        }
+        .fc-spark {
+          width: 100%;
+        }
+        .fc-mini-name {
+          display: none;
+        }
+        .fc-gamesw button {
+          min-width: 0;
+          padding: 6px 14px;
+          font-size: 14px;
+        }
+      }
+      /* zmiana zakładki: krótkie pojawienie się treści */
+      .fc-swap .fc-game:not([hidden]) > *,
+      .fc-swap .fc-hero:not([hidden]) {
+        animation: fcIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      @keyframes fcIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fc-bar i {
+          transition: none;
+        }
+        .fc-card:not(.fc-in) .fc-bar i {
+          transform: none;
+        }
+      }
     </style>
   </head>
   <body class="fc-loading">
@@ -871,14 +1262,17 @@
           data-game="cs2 cmp"
           data-embeddable
         >
-          <div
-            class="fc-lvl dash-skeleton"
-            data-draw="lvl"
-            data-source="profil"
-            data-field="poziom"
-            data-row="0"
-          >
-            —
+          <div class="fc-badge">
+            <svg class="fc-ring"></svg>
+            <div
+              class="fc-lvl dash-skeleton"
+              data-draw="lvl"
+              data-source="profil"
+              data-field="poziom"
+              data-row="0"
+            >
+              —
+            </div>
           </div>
           <div>
             <h1 class="fc-name">Zborson</h1>
@@ -913,11 +1307,16 @@
               data-row="0"
               >—</b
             >
+            <div class="fc-spark" data-draw="hero-spark"></div>
+            <span class="fc-elo-delta"></span>
           </div>
         </section>
 
         <section class="fc-hero" id="profil-csgo" data-game="csgo" hidden>
-          <div class="fc-lvl" id="fc-csgo-lvl">7</div>
+          <div class="fc-badge">
+            <svg class="fc-ring"></svg>
+            <div class="fc-lvl" id="fc-csgo-lvl">7</div>
+          </div>
           <div>
             <h1 class="fc-name">Zborson</h1>
             <p class="fc-sub">
@@ -930,22 +1329,41 @@
           </div>
           <div class="fc-elo">
             <span class="fc-sub">Końcowe ELO</span><b>1672</b>
+            <div class="fc-spark" data-draw="hero-spark-csgo"></div>
+            <span class="fc-elo-delta"></span>
           </div>
         </section>
 
-        <div
-          class="fc-gamesw"
-          id="fc-gamesw"
-          role="group"
-          aria-label="Wybór gry"
-        >
-          <button type="button" data-g="cs2" aria-pressed="true">CS2</button>
-          <button type="button" data-g="csgo" aria-pressed="false">
-            CS:GO
-          </button>
-          <button type="button" data-g="cmp" aria-pressed="false">
-            Porównanie
-          </button>
+        <div class="fc-top" id="fc-top">
+          <div class="fc-top-in">
+            <div class="fc-mini" aria-hidden="true">
+              <span class="fc-mini-lvl"></span
+              ><span class="fc-mini-name">Zborson</span
+              ><span class="fc-mini-elo"></span>
+            </div>
+            <div
+              class="fc-gamesw"
+              id="fc-gamesw"
+              role="group"
+              aria-label="Wybór gry"
+            >
+              <span class="fc-gamesw-ind" aria-hidden="true"></span>
+              <button type="button" data-g="cs2" aria-pressed="true">
+                CS2
+              </button>
+              <button type="button" data-g="csgo" aria-pressed="false">
+                CS:GO
+              </button>
+              <button type="button" data-g="cmp" aria-pressed="false">
+                Porównanie
+              </button>
+            </div>
+          </div>
+          <nav
+            class="fc-chips"
+            id="fc-chips"
+            aria-label="Sekcje na tej stronie"
+          ></nav>
         </div>
 
         <div class="fc-game" data-game="cs2">
@@ -10662,7 +11080,7 @@
           const n = document.getElementById("fc-csgo-n");
           if (n) n.textContent = CSGO_ALL.length.toLocaleString("pl-PL");
         }
-        const setGame = (g, redraw) => {
+        const setGame = (g, redraw, user) => {
           for (const b of sw.querySelectorAll("button"))
             b.setAttribute("aria-pressed", String(b.dataset.g === g));
           for (const e of document.querySelectorAll(".fc [data-game]"))
@@ -10688,11 +11106,14 @@
               if (draws[n]) runDraw(n);
             });
           }
+          dispatchEvent(
+            new CustomEvent("fc-game", { detail: { g, user: !!user } }),
+          );
         };
         sw.addEventListener("click", (ev) => {
           const b = ev.target.closest("button");
           if (!b) return;
-          setGame(b.dataset.g, true);
+          setGame(b.dataset.g, true, true);
           try {
             history.replaceState(
               null,
@@ -10702,8 +11123,6 @@
                 : location.pathname + location.search,
             );
           } catch (e) {}
-          if (sw.getBoundingClientRect().top <= 1)
-            window.scrollTo({ top: sw.offsetTop - 8, behavior: "smooth" });
         });
         const fromHash = () => {
           const h = decodeURIComponent(location.hash.slice(1));
@@ -10727,6 +11146,493 @@
             const el = document.getElementById(location.hash.slice(1));
             if (el) el.scrollIntoView();
           }
+        });
+      }
+
+      // ===== wygląd: pasek u góry, spis sekcji, pierścień poziomu, animacje =====
+      {
+        const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const LV = (l) =>
+          l >= 10
+            ? "#fe1f00"
+            : l >= 8
+              ? "#ff6309"
+              : l >= 4
+                ? "#ffc800"
+                : l >= 2
+                  ? "#1ce400"
+                  : "#eeeeee";
+        const topBar = document.getElementById("fc-top"),
+          sw = document.getElementById("fc-gamesw"),
+          ind = sw.querySelector(".fc-gamesw-ind"),
+          chips = document.getElementById("fc-chips");
+        const mini = topBar.querySelector(".fc-mini");
+        const game = () =>
+          (sw.querySelector("button[aria-pressed=true]") || {}).dataset?.g ||
+          "cs2";
+        let lastUser = 0;
+        ["pointerdown", "keydown"].forEach((t) =>
+          addEventListener(
+            t,
+            () => {
+              lastUser = Date.now();
+            },
+            true,
+          ),
+        );
+
+        // przesuwany wskaźnik w przełączniku
+        const moveInd = () => {
+          const b = sw.querySelector("button[aria-pressed=true]");
+          if (!b) return;
+          ind.style.width = b.offsetWidth + "px";
+          ind.style.transform = `translateX(${b.offsetLeft}px)`;
+        };
+
+        // pierścień poziomu: 10 odcinków jak na FACEIT
+        const ring = (svg, lvl, animate) => {
+          const S = d3.select(svg);
+          S.selectAll("*").remove();
+          S.attr("viewBox", "-60 -60 120 120").attr("aria-hidden", "true");
+          const arc = d3.arc().innerRadius(51).outerRadius(57).cornerRadius(2),
+            c = LV(lvl),
+            step = (2 * Math.PI) / 10,
+            gap = 0.07;
+          for (let i = 0; i < 10; i++) {
+            const p = S.append("path").attr(
+              "d",
+              arc({
+                startAngle: i * step + gap,
+                endAngle: (i + 1) * step - gap,
+              }),
+            );
+            const on = i < lvl;
+            p.style("fill", on ? c : "rgba(255,255,255,.08)");
+            if (on && animate && !RM)
+              p.node().animate(
+                [
+                  { opacity: 0, transform: "scale(.85)" },
+                  { opacity: 1, transform: "scale(1)" },
+                ],
+                {
+                  duration: 420,
+                  delay: 120 + i * 70,
+                  easing: "cubic-bezier(.2,.8,.2,1)",
+                  fill: "both",
+                },
+              );
+          }
+          if (on10(lvl))
+            S.append("circle")
+              .attr("r", 62)
+              .style("fill", "none")
+              .style("stroke", c)
+              .style("stroke-opacity", 0.18)
+              .style("stroke-width", 1);
+        };
+        const on10 = (l) => l >= 10;
+
+        // licznik ELO przy pierwszym wczytaniu
+        const countUp = (el, to) => {
+          if (RM) {
+            el.textContent = to.toLocaleString("pl-PL");
+            return;
+          }
+          const from = Math.max(0, to - 260),
+            t0 = performance.now(),
+            D = 1100;
+          const step = (t) => {
+            const k = Math.min(1, (t - t0) / D),
+              e = 1 - Math.pow(1 - k, 3);
+            el.textContent = Math.round(from + (to - from) * e).toLocaleString(
+              "pl-PL",
+            );
+            if (k < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        };
+
+        // CS2: pierścień i licznik startują, gdy pojawią się dane profilu
+        {
+          const lvl = document.querySelector("#profil .fc-lvl"),
+            svg = document.querySelector("#profil .fc-ring"),
+            elo = document.querySelector("#profil .fc-elo b");
+          let lastL = null,
+            counted = false,
+            busy = false;
+          const sync = () => {
+            const l = parseInt(lvl.textContent, 10);
+            if (l && l !== lastL) {
+              ring(svg, l, lastL == null);
+              lastL = l;
+              updMini();
+            }
+            const v = parseInt(String(elo.textContent).replace(/\D/g, ""), 10);
+            if (v && !counted && !busy) {
+              counted = true;
+              busy = true;
+              countUp(elo, v);
+              setTimeout(() => {
+                busy = false;
+              }, 1200);
+            }
+            updMini();
+          };
+          new MutationObserver(() => {
+            if (!busy) sync();
+          }).observe(lvl, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+          new MutationObserver(() => {
+            if (!busy) sync();
+          }).observe(elo, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+          sync();
+        }
+        // CS:GO: poziom 7 na stałe
+        const csgoRing = (animate) =>
+          ring(document.querySelector("#profil-csgo .fc-ring"), 7, animate);
+        csgoRing(false);
+
+        // wykres ELO w nagłówku
+        const spark = (el, vals, color) => {
+          el.replaceChildren();
+          if (vals.length < 2) return;
+          const W = 230,
+            H = 54;
+          const x = d3
+              .scaleLinear()
+              .domain([0, vals.length - 1])
+              .range([2, W - 4]),
+            y = d3
+              .scaleLinear()
+              .domain(d3.extent(vals))
+              .nice()
+              .range([H - 3, 4]);
+          const svg = d3
+            .select(el)
+            .append("svg")
+            .attr("viewBox", `0 0 ${W} ${H}`)
+            .attr("preserveAspectRatio", "none")
+            .attr("role", "img")
+            .attr(
+              "aria-label",
+              `ELO w ostatnich ${vals.length} meczach: od ${vals[0]} do ${vals[vals.length - 1]}`,
+            );
+          const id = "g" + Math.random().toString(36).slice(2);
+          const g = svg
+            .append("defs")
+            .append("linearGradient")
+            .attr("id", id)
+            .attr("x1", 0)
+            .attr("x2", 0)
+            .attr("y1", 0)
+            .attr("y2", 1);
+          g.append("stop")
+            .attr("offset", "0")
+            .attr("stop-color", color)
+            .attr("stop-opacity", 0.32);
+          g.append("stop")
+            .attr("offset", "1")
+            .attr("stop-color", color)
+            .attr("stop-opacity", 0);
+          svg
+            .append("path")
+            .datum(vals)
+            .attr(
+              "d",
+              d3
+                .area()
+                .x((v, i) => x(i))
+                .y0(H)
+                .y1((v) => y(v))
+                .curve(d3.curveMonotoneX),
+            )
+            .style("fill", `url(#${id})`);
+          const ln = svg
+            .append("path")
+            .datum(vals)
+            .attr(
+              "d",
+              d3
+                .line()
+                .x((v, i) => x(i))
+                .y((v) => y(v))
+                .curve(d3.curveMonotoneX),
+            )
+            .style("fill", "none")
+            .style("stroke", color)
+            .style("stroke-width", 2)
+            .attr("vector-effect", "non-scaling-stroke");
+          svg
+            .append("circle")
+            .attr("cx", x(vals.length - 1))
+            .attr("cy", y(vals[vals.length - 1]))
+            .attr("r", 3.5)
+            .style("fill", color);
+          if (!el.dataset.drawn && !RM) {
+            el.dataset.drawn = 1;
+            const L = ln.node().getTotalLength();
+            ln.node().animate(
+              [
+                { strokeDasharray: L, strokeDashoffset: L },
+                { strokeDasharray: L, strokeDashoffset: 0 },
+              ],
+              {
+                duration: 1300,
+                delay: 250,
+                easing: "cubic-bezier(.3,.7,.2,1)",
+              },
+            );
+          }
+        };
+        dash.draw("hero-spark", (el) => {
+          const d = dash.data("wszystkie");
+          const dl = document.querySelector("#profil .fc-elo-delta");
+          if (d.status !== "ok") {
+            el.replaceChildren();
+            return;
+          }
+          const v = d.data
+            .filter((m) => +m.elo > 0)
+            .slice(0, 50)
+            .map((m) => +m.elo)
+            .reverse();
+          spark(el, v, "#ff5500");
+          if (dl && v.length > 1) {
+            const df = v[v.length - 1] - v[0];
+            dl.textContent = `${df > 0 ? "+" : ""}${df} w ostatnich ${v.length} meczach`;
+          }
+        });
+        dash.draw("hero-spark-csgo", (el) => {
+          const M = window.CSGO_ALL;
+          if (!M) {
+            el.replaceChildren();
+            return;
+          }
+          spark(
+            el,
+            M.filter((m, i) => i % 3 === 0 || i === M.length - 1).map(
+              (m) => m.elo,
+            ),
+            "#ffc800",
+          );
+          const dl = document.querySelector("#profil-csgo .fc-elo-delta");
+          if (dl)
+            dl.textContent = `cała historia: ${M[0].elo} → ${M[M.length - 1].elo}`;
+        });
+
+        // mały profil w pasku po przewinięciu
+        function updMini() {
+          const g = game();
+          let l, e;
+          if (g === "csgo") {
+            l = 7;
+            e = "1672";
+          } else {
+            l =
+              parseInt(
+                document.querySelector("#profil .fc-lvl").textContent,
+                10,
+              ) || null;
+            e = (
+              document.querySelector("#profil .fc-elo b").textContent || ""
+            ).trim();
+          }
+          const ml = mini.querySelector(".fc-mini-lvl");
+          ml.textContent = l || "–";
+          ml.style.color = l ? LV(l) : "";
+          mini.querySelector(".fc-mini-elo").textContent =
+            e && e !== "—" ? e : "";
+        }
+
+        // spis sekcji z podświetlaniem bieżącej
+        let secs = [];
+        const label = (s) => {
+          let t = (s.querySelector("h2") || {}).textContent || s.id;
+          t = t
+            .replace(/^CS:GO\s*[–-]\s*/, "")
+            .replace(/\s*\(.*?\)\s*/g, " ")
+            .trim();
+          t = t.charAt(0).toUpperCase() + t.slice(1);
+          return t.length > 30 ? t.slice(0, 28).trim() + "…" : t;
+        };
+        const buildChips = () => {
+          const g = game();
+          chips.replaceChildren();
+          secs = [
+            ...document.querySelectorAll(
+              `.fc-game[data-game="${g}"] section.fc-card[id]`,
+            ),
+          ].filter((s) => s.querySelector("h2"));
+          secs.forEach((s) => {
+            const a = document.createElement("a");
+            a.href = "#" + s.id;
+            a.textContent = label(s);
+            a.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              s.scrollIntoView({
+                behavior: RM ? "auto" : "smooth",
+                block: "start",
+              });
+              try {
+                history.replaceState(null, "", "#" + s.id);
+              } catch (e) {}
+            });
+            chips.append(a);
+          });
+          spy();
+        };
+        let curIdx = -1;
+        function spy() {
+          const off = 130;
+          let i = -1;
+          secs.forEach((s, k) => {
+            if (s.getBoundingClientRect().top <= off) i = k;
+          });
+          if (i !== curIdx) {
+            curIdx = i;
+            [...chips.children].forEach((a, k) =>
+              a.setAttribute("aria-current", String(k === i)),
+            );
+            const a = chips.children[i];
+            if (a)
+              chips.scrollTo({
+                left: a.offsetLeft - chips.clientWidth / 2 + a.offsetWidth / 2,
+                behavior: RM ? "auto" : "smooth",
+              });
+          }
+        }
+        let tick = false;
+        const onScroll = () => {
+          if (tick) return;
+          tick = true;
+          requestAnimationFrame(() => {
+            tick = false;
+            const h = document.querySelector(".fc-hero:not([hidden])");
+            topBar.classList.toggle(
+              "is-stuck",
+              !!h && h.getBoundingClientRect().bottom < 70,
+            );
+            spy();
+          });
+        };
+        addEventListener("scroll", onScroll, { passive: true });
+        addEventListener("resize", () => {
+          moveInd();
+          onScroll();
+        });
+
+        // paski w tabelach rosną, gdy karta pojawi się na ekranie
+        const ioCards = new IntersectionObserver(
+          (es) =>
+            es.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add("fc-in");
+                ioCards.unobserve(e.target);
+              }
+            }),
+          { rootMargin: "0px 0px -8% 0px" },
+        );
+        document
+          .querySelectorAll(".fc-card")
+          .forEach((c) => ioCards.observe(c));
+
+        // linie wykresów rysują się przy pierwszym pokazaniu i po zmianie przez użytkownika
+        const drawLines = (el) => {
+          if (RM) return;
+          el.querySelectorAll("svg path").forEach((p) => {
+            const cs = getComputedStyle(p);
+            if (cs.fill !== "none" && p.getAttribute("fill") !== "none") return;
+            if (!p.getAttribute("d")) return;
+            let L = 0;
+            try {
+              L = p.getTotalLength();
+            } catch (e) {}
+            if (L < 80) return;
+            p.animate(
+              [
+                { strokeDasharray: L, strokeDashoffset: L },
+                { strokeDasharray: L, strokeDashoffset: 0 },
+              ],
+              { duration: 1100, easing: "cubic-bezier(.3,.7,.2,1)" },
+            );
+          });
+        };
+        const ioCharts = new IntersectionObserver(
+          (es) =>
+            es.forEach((e) => {
+              if (e.isIntersecting && !e.target.dataset.seen) {
+                e.target.dataset.seen = 1;
+                drawLines(e.target);
+              }
+            }),
+          { rootMargin: "0px 0px -10% 0px" },
+        );
+        document
+          .querySelectorAll(".fc-chart")
+          .forEach((c) => ioCharts.observe(c));
+        const origRun = runDraw;
+        runDraw = function (name) {
+          origRun(name);
+          if (Date.now() - lastUser > 1500) return;
+          document
+            .querySelectorAll(`.fc-chart[data-draw="${name}"]`)
+            .forEach((el) => {
+              if (el.dataset.seen) {
+                const r = el.getBoundingClientRect();
+                if (r.bottom > 0 && r.top < innerHeight) drawLines(el);
+              }
+            });
+        };
+
+        // reakcja na zmianę gry
+        addEventListener("fc-game", (ev) => {
+          const g = ev.detail.g;
+          moveInd();
+          buildChips();
+          updMini();
+          if (ev.detail.user) {
+            if (!RM) {
+              document.body.classList.remove("fc-swap");
+              void document.body.offsetWidth;
+              document.body.classList.add("fc-swap");
+              setTimeout(() => document.body.classList.remove("fc-swap"), 600);
+            }
+            if (g === "csgo") csgoRing(true);
+            const h = document.querySelector(".fc-hero:not([hidden])");
+            if (h && h.getBoundingClientRect().bottom < 70)
+              scrollTo({
+                top: h.offsetTop + h.offsetHeight - 60,
+                behavior: "auto",
+              });
+          }
+          document.querySelectorAll(".fc-chart").forEach((c) => {
+            if (!c.offsetParent) delete c.dataset.seen;
+          });
+          onScroll();
+        });
+        // pierwszy układ
+        requestAnimationFrame(() => {
+          moveInd();
+          buildChips();
+          updMini();
+          onScroll();
+        });
+        document.fonts && document.fonts.ready.then(moveInd);
+        new MutationObserver(() => {
+          if (!document.body.classList.contains("fc-loading")) {
+            moveInd();
+            onScroll();
+          }
+        }).observe(document.body, {
+          attributes: true,
+          attributeFilter: ["class"],
         });
       }
 
